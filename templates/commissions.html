@@ -134,8 +134,15 @@
         }
 
 
-        a.cm { text-decoration: none; color: inherit; }
-        a.cm:hover { text-decoration: none; color: inherit; }
+
+
+        .cm-more {
+            display: inline-block; margin-top: 4px;
+            font-size: .78rem; font-weight: 700; letter-spacing: 1px;
+            color: #5a6ea8; text-decoration: none;
+        }
+        .cm-more:hover { color: #3f56a0; text-decoration: underline; }
+        .cm-thumb { display: block; }
 
 </style>
 </head>
@@ -159,15 +166,15 @@
     {% if items %}
     <div class="grid">
         {% for c in items %}
-        <a class="cm{% if c.pinned %} is-pinned{% endif %}" href="{{ url_for('commission_detail', cid=c.id) }}">
-            <div class="cm-thumb">
+        <article class="cm{% if c.pinned %} is-pinned{% endif %}">
+            <a class="cm-thumb" href="{{ url_for('commission_detail', cid=c.id) }}" title="看详情">
                 {% if c.pinned %}<span class="cm-pin">置顶</span>{% endif %}
                 {% if c.thumb_url %}
                 <img src="{{ c.thumb_url }}" alt="{{ c.artist_name }}" loading="lazy" decoding="async">
                 {% else %}
                 <div class="cm-noimg">🖌️</div>
                 {% endif %}
-            </div>
+            </a>
             <div class="cm-body">
                 {% set qq = c.qq_link() %}
                 {% if qq %}
@@ -176,6 +183,7 @@
                 {% else %}
                 <div class="cm-artist">{{ c.artist_name }}</div>
                 {% endif %}
+                <a class="cm-more" href="{{ url_for('commission_detail', cid=c.id) }}">看详情与样图 →</a>
                 {% if c.style_desc %}
                 <div class="cm-style">{{ c.style_desc }}</div>
                 {% endif %}
@@ -194,7 +202,7 @@
                 </div>
                 {% endif %}
             </div>
-        </a>
+        </article>
         {% endfor %}
     </div>
     {% else %}

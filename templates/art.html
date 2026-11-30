@@ -44,92 +44,44 @@
             box-shadow: 0 6px 26px rgba(240, 165, 58, .26) !important;
         }
 
-</style>
-<div class="wrap">
-    <header class="bar">
-        <a class="back" href="/index.html">← 首页</a>
-        <span class="t">画家专区</span>
-        {% if logged_in %}
-        <a class="btn-upload" href="{{ url_for('art_upload') }}">+ 上传画作</a>
-        {% endif %}
-    </header>
 
-    <div class="hero">
-        <h1>画家专区</h1>
-        <p>群友们的画，都在这儿了 · 共 {{ total }} 张</p>
-        {% if my_pending %}
-        <div class="pending-tip">
-            你有 {{ my_pending }} 张画正在等审核，通过后就会出现在这里
-        </div>
-        {% endif %}
-    </div>
+        .bar-link {
+            display: inline-flex; align-items: center;
+            padding: 7px 16px; border-radius: 12px;
+            font-size: .82rem; font-weight: 700; letter-spacing: 1px;
+            color: #5b4a7a; text-decoration: none;
+            background: linear-gradient(135deg, rgba(232,216,255,.9), rgba(214,226,255,.9));
+            border: 1px solid rgba(150,130,210,.35);
+            transition: all .3s ease;
+        }
+        .bar-link:hover {
+            color: #46356b; text-decoration: none;
+            background: linear-gradient(135deg, rgba(224,204,255,1), rgba(202,218,255,1));
+            transform: translateY(-1px);
+        }
 
-    {% with msgs = get_flashed_messages(with_categories=true) %}
-    {% if msgs %}
-    <div class="flash-box">
-        {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
-    </div>
-    {% endif %}
-    {% endwith %}
 
-    {% if items %}
-    <div class="art-grid">
-        {% for it in items %}
-        <article class="art-card{% if it.pinned %} is-pinned{% endif %}">
-            <a class="art-thumb" href="{{ url_for('art_detail', aid=it.id) }}">
-                {% if it.pinned %}<span class="art-pin">置顶</span>{% endif %}
-                  <img src="{{ it.thumb_url }}" alt="{{ it.title }}" loading="lazy" decoding="async">
-            </a>
-            <div class="art-meta">
-                <a class="art-title" href="{{ url_for('art_detail', aid=it.id) }}">{{ it.title }}</a>
-                <a class="art-author" href="{{ url_for('user_profile', uid=it.author_id) }}">{{ it.author_name }}</a>
-                {% if it.tags %}
-                <div class="art-tags">
-                    {% for t in it.tags %}<span class="art-tag">{{ t }}</span>{% endfor %}
-                </div>
-                {% endif %}
-                {% if it.can_delete %}
-                <form method="post" action="{{ url_for('art_delete', aid=it.id) }}"
-                      onsubmit="return confirm('确定删除这张画？');">
-                    <button class="art-del" type="submit">删除</button>
-                </form>
-                {% endif %}
-            </div>
-        </article>
-        {% endfor %}
-    </div>
+        .btn-commission {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 7px 16px; border-radius: 12px;
+            font-size: .82rem; font-weight: 700; letter-spacing: 1px;
+            color: #7a4f2a; text-decoration: none; white-space: nowrap;
+            background: linear-gradient(135deg, rgba(255,232,198,.95), rgba(255,214,224,.95));
+            border: 1px solid rgba(210,160,130,.4);
+            box-shadow: 0 3px 12px rgb(200 150 120 / .2);
+            transition: all .3s ease;
+        }
+        .btn-commission:hover {
+            color: #5e3a1c; text-decoration: none;
+            background: linear-gradient(135deg, rgba(255,224,185,1), rgba(255,202,216,1));
+            box-shadow: 0 5px 18px rgb(200 150 120 / .34);
+            transform: translateY(-1px);
+        }
+        @media (max-width: 560px) {
+            .btn-commission { padding: 6px 11px; font-size: .76rem; }
+        }
 
-    {% if pages > 1 %}
-    <nav class="pager">
-        {% if page > 1 %}<a class="pg" href="{{ url_for('art_gallery', page=page-1) }}">‹</a>{% endif %}
-        {% for p in range(1, pages + 1) %}
-            {% if p == page %}
-            <span class="pg on">{{ p }}</span>
-            {% elif p <= 2 or p > pages - 2 or (p >= page - 1 and p <= page + 1) %}
-            <a class="pg" href="{{ url_for('art_gallery', page=p) }}">{{ p }}</a>
-            {% elif p == 3 and page > 4 %}
-            <span class="pg dots">…</span>
-            {% elif p == pages - 2 and page < pages - 3 %}
-            <span class="pg dots">…</span>
-            {% endif %}
-        {% endfor %}
-        {% if page < pages %}<a class="pg" href="{{ url_for('art_gallery', page=page+1) }}">›</a>{% endif %}
-    </nav>
-    {% endif %}
-
-    {% else %}
-    <div class="empty">
-        <p>还没有人上传画作</p>
-        {% if logged_in %}
-        <a class="btn-primary" href="{{ url_for('art_upload') }}">上传第一张</a>
-        {% else %}
-        <a class="btn-primary" href="{{ url_for('login', next=url_for('art_upload')) }}">登录后上传</a>
-        {% endif %}
-    </div>
-    {% endif %}
-</div>
-
-<style>
+</style><style>
     .wrap { width: min(1180px, 100%); margin: 0 auto; padding: 16px 16px 60px; }
     .bar {
         display: flex; align-items: center; gap: 12px; padding: 10px 16px;
@@ -258,6 +210,91 @@
 </style>
 </head>
 <body>
+<div class="wrap">
+    <header class="bar">
+        <a class="back" href="/index.html">← 首页</a>
+        <span class="t">画家专区</span>
+        <a class="btn-commission" href="{{ url_for('commission_list') }}" title="画师约稿">✏ 约稿</a>
+        {% if logged_in %}
+        <a class="btn-upload" href="{{ url_for('art_upload') }}">+ 上传画作</a>
+        {% endif %}
+    </header>
+
+    <div class="hero">
+        <h1>画家专区</h1>
+        <p>群友们的画，都在这儿了 · 共 {{ total }} 张</p>
+        {% if my_pending %}
+        <div class="pending-tip">
+            你有 {{ my_pending }} 张画正在等审核，通过后就会出现在这里
+        </div>
+        {% endif %}
+    </div>
+
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% if msgs %}
+    <div class="flash-box">
+        {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    {% if items %}
+    <div class="art-grid">
+        {% for it in items %}
+        <article class="art-card{% if it.pinned %} is-pinned{% endif %}">
+            <a class="art-thumb" href="{{ url_for('art_detail', aid=it.id) }}">
+                {% if it.pinned %}<span class="art-pin">置顶</span>{% endif %}
+                  <img src="{{ it.thumb_url }}" alt="{{ it.title }}" loading="lazy" decoding="async">
+            </a>
+            <div class="art-meta">
+                <a class="art-title" href="{{ url_for('art_detail', aid=it.id) }}">{{ it.title }}</a>
+                <a class="art-author" href="{{ url_for('user_profile', uid=it.author_id) }}">{{ it.author_name }}</a>
+                {% if it.tags %}
+                <div class="art-tags">
+                    {% for t in it.tags %}<span class="art-tag">{{ t }}</span>{% endfor %}
+                </div>
+                {% endif %}
+                {% if it.can_delete %}
+                <form method="post" action="{{ url_for('art_delete', aid=it.id) }}"
+                      onsubmit="return confirm('确定删除这张画？');">
+                    <button class="art-del" type="submit">删除</button>
+                </form>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    {% if pages > 1 %}
+    <nav class="pager">
+        {% if page > 1 %}<a class="pg" href="{{ url_for('art_gallery', page=page-1) }}">‹</a>{% endif %}
+        {% for p in range(1, pages + 1) %}
+            {% if p == page %}
+            <span class="pg on">{{ p }}</span>
+            {% elif p <= 2 or p > pages - 2 or (p >= page - 1 and p <= page + 1) %}
+            <a class="pg" href="{{ url_for('art_gallery', page=p) }}">{{ p }}</a>
+            {% elif p == 3 and page > 4 %}
+            <span class="pg dots">…</span>
+            {% elif p == pages - 2 and page < pages - 3 %}
+            <span class="pg dots">…</span>
+            {% endif %}
+        {% endfor %}
+        {% if page < pages %}<a class="pg" href="{{ url_for('art_gallery', page=page+1) }}">›</a>{% endif %}
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="empty">
+        <p>还没有人上传画作</p>
+        {% if logged_in %}
+        <a class="btn-primary" href="{{ url_for('art_upload') }}">上传第一张</a>
+        {% else %}
+        <a class="btn-primary" href="{{ url_for('login', next=url_for('art_upload')) }}">登录后上传</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
 {% block content %}{% endblock %}
 </body>
 </html>
