@@ -95,8 +95,12 @@
                 <input type="text" name="artist_name" maxlength="60" placeholder="例如 冻冻诗" required>
             </div>
             <div>
+                <label>QQ 号（可选，填了前台点画师名能直接弹 QQ）</label>
+                <input type="text" name="qq_id" maxlength="20" placeholder="例如 123456789">
+            </div>
+            <div>
                 <label>联系方式（可选）</label>
-                <input type="text" name="contact" maxlength="120" placeholder="QQ / 群昵称">
+                <input type="text" name="contact" maxlength="120" placeholder="群昵称 / 其他">
             </div>
         </div>
         <div style="margin-bottom:12px;">
@@ -135,6 +139,7 @@
         <div class="body">
             <div class="nm">{{ c.artist_name }}{% if c.pinned %} · 置顶{% endif %}</div>
             {% if c.style_desc %}<div class="st">{{ c.style_desc }}</div>{% endif %}
+            {% if c.qq_id %}<div class="st">QQ：{{ c.qq_id }}</div>{% endif %}
             {% if c.contact %}<div class="st">联系方式：{{ c.contact }}</div>{% endif %}
             {% set rows = c.price_rows() %}
             {% if rows %}

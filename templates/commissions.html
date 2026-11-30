@@ -118,7 +118,22 @@
             .hero h1 { font-size: 1.25rem; }
             .grid { grid-template-columns: 1fr; }
         }
-    </style>
+    
+        .cm-artist-link {
+            display: inline-flex; align-items: center; gap: 8px;
+            text-decoration: none; color: #1f1f1f;
+            transition: color .2s ease;
+        }
+        .cm-artist-link:hover { color: #2f7ae5; text-decoration: none; }
+        .cm-qq {
+            display: inline-grid; place-items: center;
+            padding: 1px 8px; border-radius: 999px;
+            font-size: .62rem; font-weight: 700; letter-spacing: .5px;
+            color: #fff; background: linear-gradient(135deg, #4fc3f7, #2f7ae5);
+            box-shadow: 0 2px 8px rgba(47,122,229,.32);
+        }
+
+</style>
 </head>
 <body>
 
@@ -150,7 +165,13 @@
                 {% endif %}
             </div>
             <div class="cm-body">
+                {% set qq = c.qq_link() %}
+                {% if qq %}
+                <a class="cm-artist cm-artist-link" href="{{ qq }}" target="_blank" rel="noopener noreferrer"
+                   title="点击找 TA 聊 QQ">{{ c.artist_name }} <span class="cm-qq">QQ</span></a>
+                {% else %}
                 <div class="cm-artist">{{ c.artist_name }}</div>
+                {% endif %}
                 {% if c.style_desc %}
                 <div class="cm-style">{{ c.style_desc }}</div>
                 {% endif %}

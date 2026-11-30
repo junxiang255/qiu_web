@@ -624,6 +624,8 @@ class Commission(db.Model):
     artist_name: Mapped[str] = mapped_column(String(60), nullable=False)
     style_desc: Mapped[str | None] = mapped_column(String(200), nullable=True)
     contact: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    # 画师的 QQ 号：填了之后前台点画师名能直接弹 QQ
+    qq_id: Mapped[str | None] = mapped_column("qq_id", String(20), nullable=True)
     # 价目：JSON 数组 [{"item": "全身", "price": "35"}, ...]
     prices: Mapped[str | None] = mapped_column(Text().with_variant(MEDIUMTEXT, "mysql"), nullable=True)
     img_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
@@ -641,6 +643,13 @@ class Commission(db.Model):
         if self.thumb_path:
             return "%s/%s" % (ART_URL_PREFIX, self.thumb_path)
         return self.image_url or ""
+
+    def qq_link(self):
+        """填了 QQ 就给一个能打开的聊天链接；没填返回空串。"""
+        qq = (self.qq_id or "").strip()
+        if not qq.isdigit():
+            return ""
+        return "https://wpa.qq.com/msgrd?v=3&uin=%s&site=qq&menu=yes" % qq
 
     def price_rows(self):
         """解析价目 JSON，坏数据当空。"""
@@ -2208,6 +2217,7 @@ def commission_new():
         artist_name=artist[:60],
         style_desc=(request.form.get("style_desc") or "").strip()[:200] or None,
         contact=(request.form.get("contact") or "").strip()[:120] or None,
+        qq_id=((request.form.get("qq_id") or "").strip()[:20] or None),
         prices=_parse_prices(request.form),
         user_id=g.user.id,
         status="visible",
