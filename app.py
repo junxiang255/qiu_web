@@ -616,6 +616,48 @@ class GroupMember(db.Model):
         return gained
 
 
+class Commission(db.Model):
+    """约稿：画师接稿的画风与价目。"""
+    __tablename__ = "commission"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    artist_name: Mapped[str] = mapped_column(String(60), nullable=False)
+    style_desc: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    contact: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    # 价目：JSON 数组 [{"item": "全身", "price": "35"}, ...]
+    prices: Mapped[str | None] = mapped_column(Text().with_variant(MEDIUMTEXT, "mysql"), nullable=True)
+    img_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    thumb_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="visible")
+    pinned: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="0")
+    created_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, default=datetime.now)
+
+    @property
+    def image_url(self):
+        return "%s/%s" % (ART_URL_PREFIX, self.img_path) if self.img_path else ""
+
+    @property
+    def thumb_url(self):
+        if self.thumb_path:
+            return "%s/%s" % (ART_URL_PREFIX, self.thumb_path)
+        return self.image_url or ""
+
+    def price_rows(self):
+        """解析价目 JSON，坏数据当空。"""
+        if not self.prices:
+            return []
+        try:
+            data = json.loads(self.prices)
+            if isinstance(data, list):
+                return [d for d in data if isinstance(d, dict) and d.get("item")]
+        except Exception:
+            pass
+        return []
+
+    def __repr__(self) -> str:
+        return f"<Commission {self.id} {self.artist_name}>"
+
+
 class ArtComment(db.Model):
     """画作评论。"""
     __tablename__ = "art_comment"
@@ -2109,6 +2151,123 @@ def _art_owner_or_admin(art):
     if g.user is None:
         return False
     return art.user_id == g.user.id or g.user.is_admin or g.user.is_developer
+
+
+# ============ 约稿 ============
+
+def _parse_prices(form):
+    """从表单读价目：price_item[] / price_value[]。"""
+    items = form.getlist("price_item[]")
+    values = form.getlist("price_value[]")
+    out = []
+    for i in range(max(len(items), len(values))):
+        name = (items[i] if i < len(items) else "").strip()
+        price = (values[i] if i < len(values) else "").strip()
+        if not name:
+            continue
+        out.append({"item": name[:30], "price": price[:20]})
+    return json.dumps(out, ensure_ascii=False) if out else None
+
+
+@app.route("/commissions")
+def commission_list():
+    """约稿列表：谁接稿、什么画风、多少钱。"""
+    rows = db.session.scalars(
+        db.select(Commission)
+        .where(Commission.status == "visible")
+        .order_by(Commission.pinned.desc(), Commission.id.desc())
+    ).all()
+    return render_template(
+        "commissions.html",
+        items=rows,
+        logged_in=g.user is not None,
+        is_admin=bool(g.user is not None and (g.user.is_admin or g.user.is_developer)),
+    )
+
+
+@app.route("/manager/commission")
+@admin_required
+def commission_admin():
+    """后台：约稿的增删改。"""
+    rows = db.session.scalars(
+        db.select(Commission).order_by(Commission.pinned.desc(), Commission.id.desc())
+    ).all()
+    return render_template("manager_commission.html", items=rows)
+
+
+@app.post("/manager/commission/new")
+@admin_required
+def commission_new():
+    """新增一条约稿。图可选。"""
+    artist = (request.form.get("artist_name") or "").strip()
+    if not artist:
+        flash("画师名不能为空", "error")
+        return redirect(url_for("commission_admin"))
+
+    row = Commission(
+        artist_name=artist[:60],
+        style_desc=(request.form.get("style_desc") or "").strip()[:200] or None,
+        contact=(request.form.get("contact") or "").strip()[:120] or None,
+        prices=_parse_prices(request.form),
+        user_id=g.user.id,
+        status="visible",
+    )
+
+    f = request.files.get("img")
+    if f is not None and f.filename:
+        head = f.stream.read(64)
+        f.stream.seek(0)
+        sniffed = sniff_image(head)
+        if sniffed is None:
+            flash("图片格式不支持（jpg/png/gif/webp）", "error")
+            return redirect(url_for("commission_admin"))
+        mime, ext = sniffed
+        stem = build_business_stem(row.artist_name, "约稿")
+        tmp = ART_DIR / (".upload-%s.part" % uuid.uuid4().hex)
+        try:
+            f.save(tmp)
+            name = unique_link(tmp, ART_DIR, stem, ext)
+            row.img_path = name
+            thumb = ART_DIR / ("thumb-" + name)
+            if make_art_thumb(ART_DIR / name, thumb):
+                row.thumb_path = thumb.name
+        except Exception:
+            tmp.unlink(missing_ok=True)
+            app.logger.exception("约稿图保存失败")
+
+    db.session.add(row)
+    db.session.commit()
+    flash("已添加约稿", "success")
+    return redirect(url_for("commission_admin"))
+
+
+@app.post("/manager/commission/<int:cid>/delete")
+@admin_required
+def commission_delete(cid):
+    row = db.session.get(Commission, cid)
+    if row is None:
+        abort(404)
+    for name in (row.img_path, row.thumb_path):
+        if name:
+            try:
+                (ART_DIR / name).unlink(missing_ok=True)
+            except Exception:
+                pass
+    db.session.delete(row)
+    db.session.commit()
+    flash("已删除", "success")
+    return redirect(url_for("commission_admin"))
+
+
+@app.post("/manager/commission/<int:cid>/pin")
+@admin_required
+def commission_pin(cid):
+    row = db.session.get(Commission, cid)
+    if row is None:
+        return jsonify(ok=False), 404
+    row.pinned = not bool(row.pinned)
+    db.session.commit()
+    return jsonify(ok=True, pinned=bool(row.pinned))
 
 
 @app.route("/art")

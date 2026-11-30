@@ -1,0 +1,181 @@
+{# 约稿列表 #}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <META HTTP-EQUIV="pragma" CONTENT="no-cache">
+    <title>约稿 · 画家专区 · 小秋の垃圾桶</title>
+    <meta name="description" content="小秋の垃圾桶群里的画师约稿信息：谁接稿、什么画风、多少钱。">
+    <link rel="shortcut icon" href="static/img/favicon.ico">
+    <link rel="stylesheet" href="static/css/font.css">
+    <link rel="stylesheet" href="static/css/style.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 0 0 60px; min-height: 100vh;
+            font-family: inherit; color: #2b2b2b;
+            background: linear-gradient(rgba(255,255,255,.2), rgba(255,255,255,.3)), url("{{ url_for('static', filename='img/background.png') }}") center/cover fixed no-repeat;
+        }
+        .bar {
+            position: sticky; top: 12px; z-index: 900;
+            width: min(1100px, calc(100% - 28px)); margin: 12px auto 0;
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 16px; border-radius: 20px;
+            background: rgba(255,255,255,.78);
+            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255,255,255,.7);
+            box-shadow: 0 8px 28px rgb(0 0 0 / .12);
+        }
+        .bar a {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 7px 16px; border-radius: 12px;
+            font-size: .82rem; font-weight: 600; color: #333; text-decoration: none;
+            background: rgba(255,255,255,.6); border: 1px solid rgba(0,0,0,.06);
+            transition: all .3s ease; white-space: nowrap;
+        }
+        .bar a:hover { background: rgba(120,155,250,.18); text-decoration: none; }
+        .bar .title { font-size: .95rem; font-weight: 800; letter-spacing: 2px; margin-left: 6px; }
+        .bar .spacer { flex: 1 1 auto; }
+
+        .wrap { width: min(1100px, calc(100% - 28px)); margin: 18px auto 0; }
+
+        .hero {
+            padding: 26px 28px; margin-bottom: 18px; border-radius: 22px;
+            background: rgba(255,255,255,.82);
+            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255,255,255,.75);
+            box-shadow: 0 10px 34px rgb(0 0 0 / .1);
+            text-align: center;
+        }
+        .hero h1 { margin: 0 0 8px; font-size: 1.5rem; letter-spacing: 4px; }
+        .hero p { margin: 0; font-size: .84rem; color: #8d9299; letter-spacing: 1px; }
+
+        .grid {
+            display: grid; gap: 16px;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        }
+
+        .cm {
+            display: flex; flex-direction: column;
+            border-radius: 20px; overflow: hidden;
+            background: rgba(255,255,255,.86);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,.7);
+            box-shadow: 0 8px 26px rgb(0 0 0 / .1);
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+        .cm:hover { transform: translateY(-3px); box-shadow: 0 14px 38px rgb(0 0 0 / .16); }
+        .cm.is-pinned { border-color: rgba(255,196,92,.75); box-shadow: 0 10px 32px rgba(240,165,58,.26); }
+
+        .cm-thumb {
+            position: relative; aspect-ratio: 4 / 3; overflow: hidden;
+            background: #f3eff5;
+        }
+        .cm-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .cm-pin {
+            position: absolute; top: 10px; left: 10px; z-index: 2;
+            padding: 3px 11px; font-size: .68rem; font-weight: 700; letter-spacing: 1px;
+            color: #7a4f00; border-radius: 999px;
+            background: linear-gradient(135deg, #ffe08a, #ffc45c);
+            box-shadow: 0 2px 10px rgba(240,165,58,.5);
+        }
+        .cm-noimg {
+            display: grid; place-items: center; height: 100%;
+            font-size: 2.4rem; color: #d8d2e0;
+        }
+
+        .cm-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; }
+        .cm-artist { font-size: 1.05rem; font-weight: 800; letter-spacing: 1px; color: #1f1f1f; }
+        .cm-style { font-size: .84rem; line-height: 1.7; color: #5c5c5c; }
+        .cm-contact { font-size: .76rem; color: #8d9299; }
+        .cm-contact b { color: #5a6ea8; font-weight: 600; }
+
+        .cm-prices {
+            display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;
+            padding-top: 12px; border-top: 1px dashed rgba(0,0,0,.09);
+        }
+        .cm-price {
+            display: inline-flex; align-items: baseline; gap: 6px;
+            padding: 6px 12px; border-radius: 999px;
+            background: linear-gradient(135deg, rgba(232,216,255,.9), rgba(214,226,255,.9));
+            border: 1px solid rgba(150,130,210,.3);
+        }
+        .cm-price .it { font-size: .76rem; color: #5b4a7a; font-weight: 600; }
+        .cm-price .pv { font-size: .92rem; color: #3a2d55; font-weight: 800; }
+
+        .empty {
+            padding: 60px 20px; text-align: center; border-radius: 20px;
+            font-size: .9rem; color: #9a94a6;
+            background: rgba(255,255,255,.6); border: 1px dashed rgba(0,0,0,.08);
+        }
+
+        @media (max-width: 560px) {
+            .bar { width: calc(100% - 16px); padding: 8px 10px; gap: 8px; border-radius: 16px; }
+            .bar a { padding: 6px 12px; font-size: .76rem; }
+            .wrap { width: calc(100% - 16px); }
+            .hero { padding: 20px 16px; }
+            .hero h1 { font-size: 1.25rem; }
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="bar">
+    <a href="{{ url_for('art_gallery') }}">← 画家专区</a>
+    <span class="title">约稿</span>
+    <span class="spacer"></span>
+    {% if logged_in and is_admin %}
+    <a href="{{ url_for('commission_admin') }}">管理</a>
+    {% endif %}
+</header>
+
+<main class="wrap">
+    <section class="hero">
+        <h1>约 稿</h1>
+        <p>群里的画师接稿信息 · 共 {{ items|length }} 位</p>
+    </section>
+
+    {% if items %}
+    <div class="grid">
+        {% for c in items %}
+        <article class="cm{% if c.pinned %} is-pinned{% endif %}">
+            <div class="cm-thumb">
+                {% if c.pinned %}<span class="cm-pin">置顶</span>{% endif %}
+                {% if c.thumb_url %}
+                <img src="{{ c.thumb_url }}" alt="{{ c.artist_name }}" loading="lazy" decoding="async">
+                {% else %}
+                <div class="cm-noimg">🖌️</div>
+                {% endif %}
+            </div>
+            <div class="cm-body">
+                <div class="cm-artist">{{ c.artist_name }}</div>
+                {% if c.style_desc %}
+                <div class="cm-style">{{ c.style_desc }}</div>
+                {% endif %}
+                {% if c.contact %}
+                <div class="cm-contact">联系方式：<b>{{ c.contact }}</b></div>
+                {% endif %}
+                {% set rows = c.price_rows() %}
+                {% if rows %}
+                <div class="cm-prices">
+                    {% for p in rows %}
+                    <span class="cm-price">
+                        <span class="it">{{ p.item }}</span>
+                        <span class="pv">{{ p.price }}</span>
+                    </span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">还没有画师挂约稿</div>
+    {% endif %}
+</main>
+
+</body>
+</html>

@@ -1,0 +1,173 @@
+{# 后台：约稿管理 #}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <META HTTP-EQUIV="pragma" CONTENT="no-cache">
+    <title>约稿管理 · 后台</title>
+    <link rel="shortcut icon" href="static/img/favicon.ico">
+    <link rel="stylesheet" href="static/css/font.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 24px 16px 60px; font-family: inherit;
+            color: #2b2b2b; background: #f6f3f8;
+        }
+        .wrap { width: min(960px, 100%); margin: 0 auto; }
+        h1 { font-size: 1.3rem; letter-spacing: 3px; margin: 0 0 6px; }
+        .sub { font-size: .8rem; color: #8d9299; margin-bottom: 20px; }
+        .card {
+            padding: 18px 20px; margin-bottom: 18px; border-radius: 16px;
+            background: #fff; border: 1px solid rgba(0,0,0,.06);
+            box-shadow: 0 6px 22px rgb(0 0 0 / .06);
+        }
+        .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+        .row > * { flex: 1 1 200px; }
+        label { display: block; font-size: .76rem; color: #8d9299; margin-bottom: 4px; }
+        input[type=text], textarea {
+            width: 100%; padding: 9px 12px; font-family: inherit; font-size: .86rem;
+            border-radius: 10px; border: 1px solid rgba(0,0,0,.1); background: #fdfcfe;
+        }
+        textarea { resize: vertical; min-height: 60px; }
+        button {
+            padding: 9px 20px; font-family: inherit; font-size: .84rem; font-weight: 700;
+            color: #fff; border: none; border-radius: 10px; cursor: pointer;
+            background: linear-gradient(135deg, #789bfa, #a48cf5);
+            transition: all .25s ease;
+        }
+        button:hover { filter: brightness(1.06); transform: translateY(-1px); }
+        button.mini {
+            padding: 5px 12px; font-size: .74rem; font-weight: 600;
+            background: rgba(120,155,250,.14); color: #4a5b8f; border: 1px solid rgba(120,155,250,.3);
+        }
+        button.del {
+            background: rgba(255,120,140,.12); color: #d9455f; border: 1px solid rgba(255,120,140,.35);
+        }
+        .price-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+        .price-row input { flex: 1 1 auto; }
+        .price-row button { flex: 0 0 auto; }
+
+        .item {
+            display: flex; gap: 14px; padding: 14px; margin-bottom: 12px;
+            border-radius: 14px; background: #fff; align-items: flex-start;
+            border: 1px solid rgba(0,0,0,.06);
+        }
+        .item.is-pinned { border-color: rgba(255,196,92,.7); }
+        .item img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; flex: 0 0 auto; }
+        .item .noimg {
+            width: 96px; height: 96px; flex: 0 0 auto; border-radius: 10px;
+            display: grid; place-items: center; background: #f2eef5; font-size: 1.6rem;
+        }
+        .item .body { flex: 1 1 auto; min-width: 0; }
+        .item .nm { font-size: .96rem; font-weight: 800; margin-bottom: 4px; }
+        .item .st { font-size: .8rem; color: #5c5c5c; line-height: 1.6; margin-bottom: 6px; }
+        .item .pr { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+        .item .pr span {
+            padding: 3px 10px; border-radius: 999px; font-size: .74rem;
+            background: rgba(120,155,250,.12); color: #4a5b8f;
+        }
+        .item .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+        .flash { padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: .84rem; }
+        .flash.success { background: rgba(107,203,119,.18); color: #2f7a3d; }
+        .flash.error { background: rgba(255,107,107,.16); color: #b23b3b; }
+        @media (max-width: 560px) {
+            .item { flex-direction: column; }
+            .item img, .item .noimg { width: 100%; height: 160px; }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h1>约稿管理</h1>
+    <div class="sub">画师接稿的画风与价目，前台 /commissions 显示</div>
+
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% if msgs %}
+    {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <form class="card" method="post" action="{{ url_for('commission_new') }}" enctype="multipart/form-data">
+        <div class="row">
+            <div>
+                <label>画师名</label>
+                <input type="text" name="artist_name" maxlength="60" placeholder="例如 冻冻诗" required>
+            </div>
+            <div>
+                <label>联系方式（可选）</label>
+                <input type="text" name="contact" maxlength="120" placeholder="QQ / 群昵称">
+            </div>
+        </div>
+        <div style="margin-bottom:12px;">
+            <label>画风描述（可选）</label>
+            <textarea name="style_desc" maxlength="200" placeholder="例如 草稿流不单一画风"></textarea>
+        </div>
+        <div style="margin-bottom:12px;">
+            <label>价目（可加多档）</label>
+            <div id="prices">
+                <div class="price-row">
+                    <input type="text" name="price_item[]" maxlength="30" placeholder="全身">
+                    <input type="text" name="price_value[]" maxlength="20" placeholder="35💰">
+                </div>
+                <div class="price-row">
+                    <input type="text" name="price_item[]" maxlength="30" placeholder="大头">
+                    <input type="text" name="price_value[]" maxlength="20" placeholder="20💰">
+                </div>
+            </div>
+            <button class="mini" type="button" onclick="addPrice()">+ 加一档</button>
+        </div>
+        <div style="margin-bottom:14px;">
+            <label>示例图（可选）</label>
+            <input type="file" name="img" accept="image/*">
+        </div>
+        <button type="submit">添加约稿</button>
+    </form>
+
+    {% if items %}
+    {% for c in items %}
+    <div class="item{% if c.pinned %} is-pinned{% endif %}">
+        {% if c.thumb_url %}
+        <img src="{{ c.thumb_url }}" alt="{{ c.artist_name }}">
+        {% else %}
+        <div class="noimg">🖌️</div>
+        {% endif %}
+        <div class="body">
+            <div class="nm">{{ c.artist_name }}{% if c.pinned %} · 置顶{% endif %}</div>
+            {% if c.style_desc %}<div class="st">{{ c.style_desc }}</div>{% endif %}
+            {% if c.contact %}<div class="st">联系方式：{{ c.contact }}</div>{% endif %}
+            {% set rows = c.price_rows() %}
+            {% if rows %}
+            <div class="pr">
+                {% for p in rows %}<span>{{ p.item }} {{ p.price }}</span>{% endfor %}
+            </div>
+            {% endif %}
+            <div class="acts">
+                <form method="post" action="{{ url_for('commission_pin', cid=c.id) }}" style="display:inline;">
+                    <button class="mini" type="submit">{% if c.pinned %}取消置顶{% else %}置顶{% endif %}</button>
+                </form>
+                <form method="post" action="{{ url_for('commission_delete', cid=c.id) }}" style="display:inline;"
+                      onsubmit="return confirm('删掉这条约稿？图片也会删。');">
+                    <button class="del" type="submit">删除</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="card" style="text-align:center;color:#9a94a6;">还没有约稿</div>
+    {% endif %}
+</div>
+
+<script>
+    function addPrice() {
+        var box = document.getElementById('prices');
+        var row = document.createElement('div');
+        row.className = 'price-row';
+        row.innerHTML = '<input type="text" name="price_item[]" maxlength="30" placeholder="档位">'
+            + '<input type="text" name="price_value[]" maxlength="20" placeholder="价格">';
+        box.appendChild(row);
+    }
+</script>
+</body>
+</html>
