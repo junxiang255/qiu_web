@@ -133,6 +133,10 @@
             box-shadow: 0 2px 8px rgba(47,122,229,.32);
         }
 
+
+        a.cm { text-decoration: none; color: inherit; }
+        a.cm:hover { text-decoration: none; color: inherit; }
+
 </style>
 </head>
 <body>
@@ -155,7 +159,7 @@
     {% if items %}
     <div class="grid">
         {% for c in items %}
-        <article class="cm{% if c.pinned %} is-pinned{% endif %}">
+        <a class="cm{% if c.pinned %} is-pinned{% endif %}" href="{{ url_for('commission_detail', cid=c.id) }}">
             <div class="cm-thumb">
                 {% if c.pinned %}<span class="cm-pin">置顶</span>{% endif %}
                 {% if c.thumb_url %}
@@ -190,7 +194,7 @@
                 </div>
                 {% endif %}
             </div>
-        </article>
+        </a>
         {% endfor %}
     </div>
     {% else %}

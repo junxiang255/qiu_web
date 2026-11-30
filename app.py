@@ -630,6 +630,8 @@ class Commission(db.Model):
     prices: Mapped[str | None] = mapped_column(Text().with_variant(MEDIUMTEXT, "mysql"), nullable=True)
     img_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
     thumb_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # 样图：JSON 数组，存 artimg 里的文件名
+    samples: Mapped[str | None] = mapped_column(Text().with_variant(MEDIUMTEXT, "mysql"), nullable=True)
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="visible")
     pinned: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="0")
     created_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, default=datetime.now)
@@ -643,6 +645,18 @@ class Commission(db.Model):
         if self.thumb_path:
             return "%s/%s" % (ART_URL_PREFIX, self.thumb_path)
         return self.image_url or ""
+
+    def sample_urls(self):
+        """样图 URL 列表（封面不算在内）。"""
+        if not self.samples:
+            return []
+        try:
+            data = json.loads(self.samples)
+            if isinstance(data, list):
+                return ["%s/%s" % (ART_URL_PREFIX, n) for n in data if isinstance(n, str) and n]
+        except Exception:
+            pass
+        return []
 
     def qq_link(self):
         """填了 QQ 就给一个能打开的聊天链接；没填返回空串。"""
@@ -2194,6 +2208,18 @@ def commission_list():
     )
 
 
+@app.route("/commissions/<int:cid>")
+def commission_detail(cid):
+    """约稿详情：样图墙 + 画师信息 + 价目。"""
+    row = db.session.get(Commission, cid)
+    if row is None:
+        abort(404)
+    if row.status != "visible":
+        if not (g.user is not None and (g.user.is_admin or g.user.is_developer)):
+            abort(404)
+    return render_template("commission_detail.html", c=row)
+
+
 @app.route("/manager/commission")
 @admin_required
 def commission_admin():
@@ -2244,6 +2270,29 @@ def commission_new():
         except Exception:
             tmp.unlink(missing_ok=True)
             app.logger.exception("约稿图保存失败")
+
+    # 多张样图
+    sample_names = []
+    for sf in request.files.getlist("samples"):
+        if sf is None or not sf.filename:
+            continue
+        head = sf.stream.read(64)
+        sf.stream.seek(0)
+        sniffed = sniff_image(head)
+        if sniffed is None:
+            continue
+        mime, s_ext = sniffed
+        s_stem = build_business_stem(row.artist_name, "样图")
+        s_tmp = ART_DIR / (".upload-%s.part" % uuid.uuid4().hex)
+        try:
+            sf.save(s_tmp)
+            s_name = unique_link(s_tmp, ART_DIR, s_stem, s_ext)
+            sample_names.append(s_name)
+        except Exception:
+            s_tmp.unlink(missing_ok=True)
+            app.logger.exception("样图保存失败")
+    if sample_names:
+        row.samples = json.dumps(sample_names, ensure_ascii=False)
 
     db.session.add(row)
     db.session.commit()
