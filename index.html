@@ -944,7 +944,54 @@
             .pg-btn, .pg-num { min-width: 34px; height: 34px; font-size: .76rem; }
             .member-pager { gap: 6px; margin-top: 18px; }
         }
-    </style>
+    
+
+        /* ===== 顶栏音乐按钮（跳群歌单播放器）===== */
+        .tb-folia {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px 7px 12px;
+            font-size: .8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #5b4a7a;
+            text-decoration: none;
+            white-space: nowrap;
+            border-radius: 11px;
+            background: linear-gradient(135deg, rgba(232, 216, 255, .92), rgba(214, 226, 255, .92));
+            border: 1px solid rgba(150, 130, 210, .35);
+            box-shadow: 0 3px 12px rgb(140 120 200 / .2);
+            transition: all .3s ease;
+        }
+
+        .tb-folia svg { flex: 0 0 auto; opacity: .85; }
+
+        .tb-folia:hover,
+        .tb-folia:focus {
+            color: #46356b;
+            text-decoration: none;
+            background: linear-gradient(135deg, rgba(224, 204, 255, 1), rgba(202, 218, 255, 1));
+            box-shadow: 0 5px 18px rgb(140 120 200 / .34);
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 560px) {
+            .tb-folia {
+                padding: 6px 10px 6px 8px;
+                font-size: .74rem;
+                gap: 4px;
+            }
+            .tb-folia svg { width: 13px; height: 13px; }
+        }
+
+        @media (max-width: 420px) {
+            .tb-folia span { display: none; }
+            .tb-folia { padding: 6px 9px; }
+        }
+
+</style>
     <!-- Microsoft Clarity -->
     <script>
         (function(c,l,a,r,i,t,y){
@@ -1145,6 +1192,17 @@
         </a>
     </div>
 
+
+    <a class="tb-folia" href="https://folia.xn--rubbish-o27ow52hy3g.xyz" target="_blank" rel="noopener noreferrer"
+       title="小秋の垃圾桶 · 群歌单播放器">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+        </svg>
+        <span>音乐</span>
+    </a>
 
     <a class="tb-checkin" href="/checkin" title="每日签到">签到</a>
 
