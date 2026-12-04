@@ -416,6 +416,7 @@
                       placeholder="{{ '说点什么…' if user else '登录后才能评论' }}"
                       {% if not user %}disabled{% endif %}></textarea>
             <div class="cm-row">
+                <button type="button" class="emoji-btn" data-emoji-btn="#cm-content" title="插入表情">😊</button>
                 <span class="cm-tip" id="cm-tip">{% if not user %}点右上角登录后就能评论{% endif %}</span>
                 {% if user %}
                 <button class="cm-btn" type="submit" id="cm-submit">发表评论</button>
@@ -444,7 +445,7 @@
                         <button class="cm-del" type="button" data-cid="{{ c.id }}">删除</button>
                         {% endif %}
                     </div>
-                    <p class="cm-text">{{ c.content }}</p>
+                    <p class="cm-text">{{ c.content|emoji }}</p>
                 </div>
             </li>
             {% endfor %}
@@ -608,5 +609,6 @@
         .catch(function () {});
 })();
 </script>
+<script src="/static/js/emoji.js"></script>
 </body>
 </html>

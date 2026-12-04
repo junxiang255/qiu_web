@@ -305,6 +305,7 @@
         <textarea id="input" rows="1" maxlength="500"
                   placeholder="{{ '说点什么…（Enter 发送，Shift+Enter 换行）' if user else '登录后才能发言' }}"
                   {% if not user %}disabled{% endif %}></textarea>
+        <button type="button" class="emoji-btn" data-emoji-btn="#input" title="插入表情" {% if not user %}disabled{% endif %}>😊</button>
         <button class="send" id="send" type="button" {% if not user %}disabled{% endif %}>发送</button>
         <div class="tip" id="tip"></div>
     </div>
@@ -395,7 +396,12 @@
 
         var bubble = document.createElement('div');
         bubble.className = 'bubble';
-        bubble.textContent = m.content;
+        // 有表情渲染器就用它（会先转义再替换 [名称]），没有就退回纯文本
+        if (window.emojiToHTML) {
+            bubble.innerHTML = window.emojiToHTML(m.content);
+        } else {
+            bubble.textContent = m.content;
+        }
 
         bw.appendChild(meta);
         bw.appendChild(bubble);
@@ -553,5 +559,6 @@
         .catch(function () {});
 })();
 </script>
+<script src="/static/js/emoji.js"></script>
 </body>
 </html>

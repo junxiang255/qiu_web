@@ -207,6 +207,38 @@
         loadList();
     };
 
+
+    /* ── 给 JS 渲染的消息用：把 [名称] 转成 <img>（先转义再替换） ── */
+    window.emojiToHTML = function (text) {
+        var src = String(text == null ? '' : text);
+        if (!src) return '';
+
+        // 先转义，避免消息里的 HTML 被当标签
+        var escaped = src
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
+        // 换行保留
+        escaped = escaped.replace(/\n/g, '<br>');
+
+        if (!cache || !cache.length) return escaped;
+
+        var map = {};
+        for (var i = 0; i < cache.length; i++) {
+            map[cache[i].name] = cache[i].url;
+        }
+
+        return escaped.replace(/\[([^\[\]]{1,40})\]/g, function (whole, name) {
+            var url = map[name];
+            if (!url) return whole;
+            return '<img class="emoji" src="' + url + '" alt="[' + name
+                + ']" loading="lazy" decoding="async">';
+        });
+    };
+
     /* ── 自动挂载：任何 [data-emoji-input] 配 [data-emoji-btn] ── */
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('[data-emoji-btn]').forEach(function (btn) {
