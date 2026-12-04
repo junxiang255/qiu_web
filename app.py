@@ -2,6 +2,7 @@ import os
 import re
 import json
 import uuid
+import secrets
 from functools import wraps
 from pathlib import Path
 
@@ -614,6 +615,71 @@ class GroupMember(db.Model):
         gained = new_exp - cur
         self.exp = new_exp
         return gained
+
+
+class WatchRoom(db.Model):
+    """一起看：一个房间 = 一个 B 站视频 + 一群人 + 一条弹幕流。
+
+    播放位置靠「基准秒数 + 基准时刻」算：在播时用 now - base_at 累加，
+    暂停时就用 base_seconds。新进来的人拿 player_url 从当前秒数开始，
+    天然对齐；已经在看的人如果漂了，前端提示点一下重新对齐。
+    """
+    __tablename__ = "watch_room"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    code: Mapped[str] = mapped_column(String(12), nullable=False, unique=True, index=True)
+    bvid: Mapped[str] = mapped_column(String(20), nullable=False)
+    title: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    owner_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    playing: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="0")
+    base_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    base_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, default=datetime.now)
+
+    @property
+    def position(self) -> int:
+        """现在应该播到第几秒。"""
+        base = max(0, int(self.base_seconds or 0))
+        if self.playing and self.base_at:
+            delta = (datetime.now() - self.base_at).total_seconds()
+            return max(0, base + int(delta))
+        return base
+
+    @property
+    def player_url(self) -> str:
+        """B 站官方播放器，t 参数从当前秒数开始。"""
+        return (
+            "https://player.bilibili.com/player.html"
+            "?bvid=%s&page=1&t=%d&autoplay=%d&danmaku=0&high_quality=1"
+            % (self.bvid, self.position, 1 if self.playing else 0)
+        )
+
+    @property
+    def watch_url(self) -> str:
+        return "/watch/" + self.code
+
+    def __repr__(self) -> str:
+        return f"<WatchRoom {self.code} {self.bvid}>"
+
+
+class WatchMessage(db.Model):
+    """房间里的评论。"""
+    __tablename__ = "watch_message"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    room_id: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
+    user_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    name: Mapped[str] = mapped_column(String(50), nullable=False, default="")
+    content: Mapped[str] = mapped_column(String(300), nullable=False)
+    created_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, default=datetime.now)
+
+
+class WatchPresence(db.Model):
+    """谁在房间里（每 10 秒一次心跳，30 秒没心跳算走）。"""
+    __tablename__ = "watch_presence"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    room_id: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
+    key: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(50), nullable=False, default="")
+    last_seen: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, default=datetime.now)
 
 
 class Commission(db.Model):
@@ -1863,6 +1929,74 @@ def chat_delete(cid):
     return jsonify(ok=True)
 
 
+# ============ 表情包 ============
+
+# [表情名] → 文件名。启动时从 static/emoji/manifest.json 读一次，丢了就空着。
+_EMOJI_MAP = {}
+
+
+def _load_emoji():
+    """把表情清单读进内存。清单丢了不影响站点，只是发不出表情。"""
+    global _EMOJI_MAP
+    try:
+        path = os.path.join(app.static_folder, "emoji", "manifest.json")
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        _EMOJI_MAP = {
+            str(d["name"]): str(d["file"])
+            for d in data
+            if isinstance(d, dict) and d.get("name") and d.get("file")
+        }
+        print("[emoji] 载入 %d 个表情" % len(_EMOJI_MAP))
+    except Exception as exc:
+        print("[emoji] 清单读取失败: %s" % exc)
+        _EMOJI_MAP = {}
+
+
+_load_emoji()
+
+
+def emoji_names():
+    """给前端用的名字列表（按清单顺序）。"""
+    return list(_EMOJI_MAP.keys())
+
+
+@app.template_filter("emoji")
+def emoji_filter(text):
+    """把评论里的 [表情名] 换成 <img>。
+
+    先 escape 再替换，所以评论本身的 HTML 不会被当标签渲染。
+    """
+    if not text:
+        return ""
+
+    from markupsafe import Markup, escape
+
+    safe = str(escape(str(text)))
+    for name, fname in _EMOJI_MAP.items():
+        token = "[%s]" % str(escape(name))
+        if token not in safe:
+            continue
+        img = (
+            '<img class="emoji" src="/static/emoji/%s" alt="%s" '
+            'loading="lazy" decoding="async">'
+            % (str(escape(fname)), token)
+        )
+        safe = safe.replace(token, img)
+
+    return Markup(safe)
+
+
+@app.route("/api/emoji")
+def api_emoji():
+    """表情清单（前端选择器用）。"""
+    return jsonify(
+        ok=True,
+        count=len(_EMOJI_MAP),
+        items=[{"name": n, "url": "/static/emoji/" + f} for n, f in _EMOJI_MAP.items()],
+    )
+
+
 @app.route("/guestbook")
 def guestbook_page():
     """留言板。"""
@@ -2190,6 +2324,314 @@ def _parse_prices(form):
             continue
         out.append({"item": name[:30], "price": price[:20]})
     return json.dumps(out, ensure_ascii=False) if out else None
+
+
+# ============ 一起看 ============
+
+WATCH_ONLINE_WINDOW = 30      # 秒：多久没心跳算离线
+WATCH_POLL_LIMIT = 60         # 一次最多回多少条新评论
+
+
+def _watch_code() -> str:
+    """6 位短码，避开容易看混的字符。"""
+    alphabet = "abcdefghjkmnpqrstuvwxyz23456789"
+    return "".join(secrets.choice(alphabet) for _ in range(6))
+
+
+def _watch_identity():
+    """房间里的身份：登录了用 user:<id>，没登录用浏览器 session 的随机 key。"""
+    if g.user is not None:
+        return "user:%d" % g.user.id, g.user.display_name
+    sk = session.get("watch_key")
+    if not sk:
+        sk = "guest:" + uuid.uuid4().hex[:16]
+        session["watch_key"] = sk
+        session.permanent = True
+    nick = session.get("watch_nick") or ("游客" + sk[-4:])
+    return sk, nick
+
+
+def _touch_presence(room_id, key, name):
+    """更新心跳。"""
+    row = db.session.scalar(
+        db.select(WatchPresence).where(
+            WatchPresence.room_id == room_id, WatchPresence.key == key
+        )
+    )
+    now = datetime.now()
+    if row is None:
+        db.session.add(WatchPresence(room_id=room_id, key=key, name=name, last_seen=now))
+    else:
+        row.last_seen = now
+        row.name = name
+    db.session.commit()
+
+
+def _watch_online(room_id):
+    """在线的人名。"""
+    cutoff = datetime.now() - timedelta(seconds=WATCH_ONLINE_WINDOW)
+    rows = db.session.scalars(
+        db.select(WatchPresence).where(
+            WatchPresence.room_id == room_id, WatchPresence.last_seen >= cutoff
+        ).order_by(WatchPresence.last_seen.desc())
+    ).all()
+    seen, out = set(), []
+    for r in rows:
+        if r.key in seen:
+            continue
+        seen.add(r.key)
+        out.append(r.name or "游客")
+    return out
+
+
+def _watch_resolve_bvid(raw):
+    """从用户贴的东西里扒出 BV 号。
+
+    支持：完整链接、纯 BV 号、b23.tv 短链（手机 App 分享出来的都是短链，
+    要跟一次 302 才能拿到真正的地址）。
+    """
+    if not raw:
+        return None
+
+    m = re.search(r"(BV[0-9A-Za-z]{10})", raw)
+    if m:
+        return m.group(1)
+
+    m2 = re.search(r"https?://b23\.tv/[0-9A-Za-z]+", raw)
+    if not m2:
+        return None
+
+    try:
+        import urllib.request
+        req = urllib.request.Request(
+            m2.group(0),
+            headers={
+                "User-Agent": (
+                    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) "
+                    "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
+                ),
+            },
+        )
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            final = resp.geturl()
+        m3 = re.search(r"(BV[0-9A-Za-z]{10})", final or "")
+        if m3:
+            return m3.group(1)
+    except Exception as exc:
+        print("[watch] b23.tv 解析失败: %s" % exc)
+
+    return None
+
+
+@app.route("/watch")
+def watch_list():
+    """一起看：房间列表 + 开新屋。"""
+    rows = db.session.scalars(
+        db.select(WatchRoom).order_by(WatchRoom.id.desc()).limit(40)
+    ).all()
+    live = []
+    for r in rows:
+        live.append({"room": r, "online": len(_watch_online(r.id))})
+    return render_template("watch.html", rooms=live, logged_in=g.user is not None)
+
+
+@app.post("/watch/new")
+def watch_new():
+    """从 B 站链接或 BV 号开一间。"""
+    raw = (request.form.get("link") or "").strip()
+    bvid = _watch_resolve_bvid(raw)
+    if not bvid:
+        flash("没认出 BV 号。可以直接贴 BV1xx411c7mD，或者 b23.tv 短链、完整视频链接", "error")
+        return redirect(url_for("watch_list"))
+    title = (request.form.get("title") or "").strip()[:120] or None
+
+    existed = db.session.scalar(
+        db.select(WatchRoom).where(WatchRoom.bvid == bvid).order_by(WatchRoom.id.desc())
+    )
+    if existed is not None:
+        return redirect(url_for("watch_room", code=existed.code))
+
+    code = _watch_code()
+    guard = 0
+    while db.session.scalar(db.select(WatchRoom).where(WatchRoom.code == code)) is not None and guard < 20:
+        code = _watch_code()
+        guard += 1
+
+    room = WatchRoom(
+        code=code,
+        bvid=bvid,
+        title=title,
+        owner_id=(g.user.id if g.user is not None else None),
+    )
+    db.session.add(room)
+    db.session.commit()
+    return redirect(url_for("watch_room", code=code))
+
+
+@app.route("/watch/<code>")
+def watch_room(code):
+    """房间页。"""
+    room = db.session.scalar(db.select(WatchRoom).where(WatchRoom.code == code))
+    if room is None:
+        abort(404)
+    key, name = _watch_identity()
+    _touch_presence(room.id, key, name)
+    msgs = db.session.scalars(
+        db.select(WatchMessage).where(WatchMessage.room_id == room.id)
+        .order_by(WatchMessage.id.desc()).limit(80)
+    ).all()
+    msgs = list(reversed(msgs))
+    last_id = msgs[-1].id if msgs else 0
+    is_owner = bool(g.user is not None and room.owner_id == g.user.id)
+    return render_template(
+        "watch_room.html",
+        room=room,
+        msgs=msgs,
+        last_id=last_id,
+        online=_watch_online(room.id),
+        is_owner=is_owner,
+        my_key=key,
+        my_name=name,
+        logged_in=g.user is not None,
+    )
+
+
+@app.get("/watch/<code>/poll")
+def watch_poll(code):
+    """轮询：新评论 + 在线人数 + 播放状态。"""
+    room = db.session.scalar(db.select(WatchRoom).where(WatchRoom.code == code))
+    if room is None:
+        return jsonify(ok=False, error="room-not-found"), 404
+
+    key, name = _watch_identity()
+    _touch_presence(room.id, key, name)
+
+    try:
+        since = int(request.args.get("since") or 0)
+    except ValueError:
+        since = 0
+
+    rows = db.session.scalars(
+        db.select(WatchMessage).where(
+            WatchMessage.room_id == room.id, WatchMessage.id > since
+        ).order_by(WatchMessage.id.asc()).limit(WATCH_POLL_LIMIT)
+    ).all()
+
+    msgs = [
+        {
+            "id": r.id,
+            "name": r.name,
+            "content": r.content,
+            "ts": r.created_at.strftime("%H:%M:%S") if r.created_at else "",
+            "mine": bool(r.user_id is not None and g.user is not None and r.user_id == g.user.id),
+        }
+        for r in rows
+    ]
+
+    return jsonify(
+        ok=True,
+        messages=msgs,
+        last_id=(msgs[-1]["id"] if msgs else since),
+        online=_watch_online(room.id),
+        playing=bool(room.playing),
+        position=room.position,
+        bvid=room.bvid,
+        code=room.code,
+    )
+
+
+@app.post("/watch/<code>/say")
+def watch_say(code):
+    """发一条评论。"""
+    room = db.session.scalar(db.select(WatchRoom).where(WatchRoom.code == code))
+    if room is None:
+        abort(404)
+
+    content = (request.form.get("content") or "").strip()
+    if not content:
+        return jsonify(ok=False, error="empty"), 400
+    if len(content) > 300:
+        content = content[:300]
+
+    key, name = _watch_identity()
+    row = WatchMessage(
+        room_id=room.id,
+        user_id=(g.user.id if g.user is not None else None),
+        name=name,
+        content=content,
+    )
+    db.session.add(row)
+    db.session.commit()
+    _touch_presence(room.id, key, name)
+
+    return jsonify(
+        ok=True,
+        message={
+            "id": row.id,
+            "name": row.name,
+            "content": row.content,
+            "ts": row.created_at.strftime("%H:%M:%S") if row.created_at else "",
+            "mine": True,
+        },
+    )
+
+
+@app.post("/watch/<code>/control")
+def watch_control(code):
+    """房主控制：play / pause / seek / switch / reset。"""
+    room = db.session.scalar(db.select(WatchRoom).where(WatchRoom.code == code))
+    if room is None:
+        return jsonify(ok=False, error="room-not-found"), 404
+
+    if not (g.user is not None and (room.owner_id == g.user.id or g.user.is_developer or g.user.is_admin)):
+        return jsonify(ok=False, error="not-owner"), 403
+
+    action = (request.form.get("action") or "").strip()
+    now = datetime.now()
+
+    if action == "play":
+        if not room.playing:
+            room.base_seconds = room.position
+            room.base_at = now
+            room.playing = True
+    elif action == "pause":
+        room.base_seconds = room.position
+        room.playing = False
+        room.base_at = None
+    elif action == "seek":
+        try:
+            pos = max(0, int(request.form.get("position") or 0))
+        except ValueError:
+            pos = 0
+        room.base_seconds = pos
+        room.base_at = (now if room.playing else None)
+    elif action == "switch":
+        nb = _watch_resolve_bvid((request.form.get("link") or "").strip())
+        if not nb:
+            return jsonify(ok=False, error="no-bvid"), 400
+        room.bvid = nb
+        room.base_seconds = 0
+        room.base_at = (now if room.playing else None)
+        t = (request.form.get("title") or "").strip()[:120]
+        if t:
+            room.title = t
+    elif action == "reset":
+        room.base_seconds = 0
+        room.base_at = (now if room.playing else None)
+    else:
+        return jsonify(ok=False, error="unknown-action"), 400
+
+    db.session.commit()
+    return jsonify(ok=True, playing=bool(room.playing), position=room.position, bvid=room.bvid)
+
+
+@app.post("/watch/<code>/nick")
+def watch_nick(code):
+    """改昵称（未登录的人用）。"""
+    name = (request.form.get("name") or "").strip()[:20]
+    if name:
+        session["watch_nick"] = name
+    return jsonify(ok=True, name=name or (session.get("watch_nick") or "游客"))
 
 
 @app.route("/commissions")

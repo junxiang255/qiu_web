@@ -317,6 +317,7 @@
                   placeholder="{{ '有什么想说的，写下来吧…' if user else '登录后才能留言' }}"
                   {% if not user %}disabled{% endif %}></textarea>
         <div class="editor-row">
+            <button type="button" class="emoji-btn" data-emoji-btn="#content" title="插入表情">😊</button>
             <span class="hint" id="hint">{% if not user %}登录后就能留言啦{% endif %}</span>
             {% if user %}
             <button class="btn" id="post-btn" type="button">发表留言</button>
@@ -351,7 +352,7 @@
                 </div>
             </div>
 
-            <div class="entry-body">{{ e.content }}</div>
+            <div class="entry-body">{{ e.content|emoji }}</div>
 
             {% if e.reply %}
             <div class="reply" data-reply-of="{{ e.id }}">
@@ -630,5 +631,6 @@
         .catch(function () {});
 })();
 </script>
+<script src="/static/js/emoji.js"></script>
 </body>
 </html>

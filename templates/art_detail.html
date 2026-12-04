@@ -460,9 +460,10 @@
             {% if logged_in %}
             <form class="cmt-form" method="post"
                   action="{{ url_for('art_comment_add', aid=art.id) }}">
-                <textarea name="content" maxlength="1000" rows="3"
+                <textarea id="cmt-content" name="content" maxlength="1000" rows="3"
                           placeholder="说点什么…（最多 1000 字）" required></textarea>
                 <div class="cmt-form-foot">
+                    <button type="button" class="emoji-btn" data-emoji-btn="#cmt-content" title="插入表情">😊</button>
                     <span class="cmt-tip">友善发言，别吵架</span>
                     <button class="btn primary" type="submit">发表评论</button>
                 </div>
@@ -505,7 +506,7 @@
                             </form>
                             {% endif %}
                         </div>
-                        <div class="cmt-body">{{ c.content }}</div>
+                        <div class="cmt-body">{{ c.content|emoji }}</div>
                     </div>
                 </li>
                 {% endfor %}
@@ -532,5 +533,6 @@
     });
 })();
 </script>
+<script src="/static/js/emoji.js"></script>
 </body>
 </html>
