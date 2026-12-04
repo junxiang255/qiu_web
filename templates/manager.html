@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>本周乐色王 · 管理 · 小秋的垃圾站</title>
     <meta name="description" content="本周乐色王榜单管理：填写前三名的群昵称和 QQ 号。">
@@ -438,5 +439,6 @@
     });
 })();
 </script>
+<script src="/static/js/csrf.js"></script>
 </body>
 </html>

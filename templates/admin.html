@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>管理后台 · 小秋的垃圾站</title>
     <meta name="description" content="小秋的垃圾站管理后台：本周乐色王、作品推荐、用户管理、画作审核。">
@@ -257,5 +258,6 @@
         </a>
     </div>
 </div>
+<script src="/static/js/csrf.js"></script>
 </body>
 </html>

@@ -2,6 +2,8 @@ import os
 import re
 import json
 import uuid
+import time
+import hmac
 import secrets
 from functools import wraps
 from pathlib import Path
@@ -936,6 +938,9 @@ class User(db.Model):
     exp:Mapped[int]=mapped_column(Integer,nullable=False,default=0,server_default="0")
     bio:Mapped[str|None]=mapped_column(String(200),nullable=True)
     tag_colors:Mapped[str|None]=mapped_column(String(120),nullable=True)
+    # 会话锚点：登录时随机生成，改密码/踢下线时重置。密钥泄露也伪造不出能用的 cookie
+    session_salt:Mapped[str|None]=mapped_column(String(64),nullable=True)
+    session_iat:Mapped[datetime|None]=mapped_column(DateTime,nullable=True)
 
     def __init__(self,*args,**kwargs):
         password = kwargs.pop("password", None)
@@ -1228,9 +1233,7 @@ def register():
         flash("已提交注册申请，等管理员审核通过后就能登录了", "success")
         return redirect(url_for("login"))
 
-    session.clear()
-    session.permanent = True
-    session["user_id"] = u.id
+    issue_session(u)
     flash("注册成功，欢迎 %s" % u.display_name, "success")
     if u.is_admin:
         return redirect(url_for("manager"))
@@ -1518,14 +1521,62 @@ def users_reject(uid):
 
 
 # 获取登录的user_id
+# ---------- CSRF：只保护后台写操作 ----------
+@app.before_request
+def csrf_guard():
+    """后台的 POST/PUT/PATCH/DELETE 必须带 _csrf，跟 session 里的对上。
+
+    前台（用户评论、留言、聊天）不动——那些接口都是同站 fetch，风控另算。
+    """
+    if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
+        return
+    if not request.path.startswith("/manager"):
+        return
+
+    expected = session.get("_csrf")
+    sent = request.form.get("_csrf") or request.headers.get("X-CSRF-Token") or ""
+    if not expected or not sent or not hmac.compare_digest(str(expected), str(sent)):
+        abort(400, "CSRF token mismatch")
+
+
+@app.context_processor
+def inject_csrf():
+    """模板里可以用 {{ csrf_token() }}。"""
+    if "_csrf" not in session:
+        session["_csrf"] = secrets.token_urlsafe(32)
+    return {"csrf_token": lambda: session["_csrf"]}
+
+
 @app.before_request
 def before_request():
-    user_id = session.get('user_id')
-    if user_id:
-        user=db.session.get(User,user_id)
-        g.user=user
-    else:
+    """认人：账号存在 + salt 对得上 + 没超 7 天，三条都过才算登录。"""
+    uid = session.get("user_id")
+    if not uid:
         g.user = None
+        return
+
+    user = db.session.get(User, uid)
+    if user is None:
+        session.clear()
+        g.user = None
+        return
+
+    salt = getattr(user, "session_salt", None)
+    if not salt or session.get("sid") != salt:
+        session.clear()
+        g.user = None
+        return
+
+    try:
+        iat = float(session.get("iat") or 0)
+    except (TypeError, ValueError):
+        iat = 0
+    if not iat or (time.time() - iat) > 7 * 86400:
+        session.clear()
+        g.user = None
+        return
+
+    g.user = user
 
 
 @app.context_processor
@@ -1607,6 +1658,22 @@ def humanize_time(dt):
     if sec < 86400 * 7:
         return "%d 天前" % int(sec // 86400)
     return dt.strftime("%Y-%m-%d")
+
+
+def issue_session(user):
+    """发一个新会话：清掉旧的，写入服务端锚点。
+
+    这个 salt 存在 DB 里，伪造 cookie 时不知道它，load_user 会直接判无效。
+    """
+    user.session_salt = secrets.token_urlsafe(32)
+    user.session_iat = datetime.now()
+    db.session.commit()
+
+    session.clear()
+    session.permanent = True
+    session["user_id"] = user.id
+    session["sid"] = user.session_salt
+    session["iat"] = user.session_iat.timestamp()
 
 
 @app.template_filter("humanize")
@@ -3399,9 +3466,7 @@ def login():
     user.last_login = datetime.now()
     db.session.commit()
 
-    session.clear()
-    session.permanent = True
-    session['user_id'] = user.id
+    issue_session(user)
     # 只有群主 / 群管理员进后台，普通成员回首页
     if user.is_admin:
         return redirect(url_for('manager'))

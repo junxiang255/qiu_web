@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>新增作品推荐 · 管理 · 小秋的垃圾站</title>
     <meta name="description" content="给群友推荐 Gal / 动漫 / RPG / 轻小说，填好投稿人、作品名、推荐语并上传封面。">
@@ -803,5 +804,6 @@
     }
 </script>
 
+<script src="/static/js/csrf.js"></script>
 </body>
 </html>

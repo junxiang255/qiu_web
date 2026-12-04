@@ -3,6 +3,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <META HTTP-EQUIV="pragma" CONTENT="no-cache">
     <title>约稿管理 · 后台</title>
@@ -178,5 +179,6 @@
         box.appendChild(row);
     }
 </script>
+<script src="/static/js/csrf.js"></script>
 </body>
 </html>
