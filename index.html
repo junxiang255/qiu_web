@@ -311,14 +311,6 @@
             animation: hv_spin 9s linear infinite;
         }
 
-        /* 白圈（把彩色压到边缘外） */
-        .hero-avatar-wrap::after {
-            content: '';
-            position: absolute;
-            inset: -2px;
-            border-radius: 50%;
-            background: #fff;
-        }
 
         .hero-avatar {
             position: relative;
@@ -330,7 +322,8 @@
             object-fit: cover;
             border-radius: 50%;
             border: 0;
-            box-shadow: 0 10px 28px rgb(0 0 0 / .22);
+            /* 白描边挂在图片上，图片浮动时白边跟着走，不会在下方露出来 */
+            box-shadow: 0 0 0 3px #fff, 0 10px 28px rgb(0 0 0 / .22);
             animation: hv_breathe 3.8s ease-in-out infinite;
             transition: transform .45s cubic-bezier(.22, 1, .36, 1);
         }
