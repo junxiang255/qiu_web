@@ -2,247 +2,247 @@
  {
   "name": "Bug",
   "file": "bug.gif",
-  "kb": 266
+  "kb": 253
  },
  {
   "name": "PNGTuber 加载",
   "file": "pngtuber-加载.gif",
-  "kb": 121
+  "kb": 114
  },
  {
   "name": "PNGTuber 说教",
   "file": "pngtuber-说教.gif",
-  "kb": 55
+  "kb": 52
  },
  {
   "name": "PNGTuber 说话 2",
   "file": "pngtuber-说话-2.gif",
-  "kb": 55
+  "kb": 52
  },
  {
   "name": "PNGTuber 说话",
   "file": "pngtuber-说话.gif",
-  "kb": 55
+  "kb": 52
  },
  {
   "name": "PNGTuber 闲置 2",
   "file": "pngtuber-闲置-2.gif",
-  "kb": 110
+  "kb": 104
  },
  {
   "name": "PNGTuber 闲置",
   "file": "pngtuber-闲置.gif",
-  "kb": 111
+  "kb": 104
  },
  {
   "name": "Popcat 帧",
   "file": "popcat-帧.gif",
-  "kb": 18
+  "kb": 17
  },
  {
   "name": "Popcat 平滑",
   "file": "popcat-平滑.gif",
-  "kb": 45
+  "kb": 43
  },
  {
   "name": "Raid 1",
   "file": "raid-1.gif",
-  "kb": 151
+  "kb": 142
  },
  {
   "name": "Raid 2",
   "file": "raid-2.gif",
-  "kb": 142
+  "kb": 132
  },
  {
   "name": "TrashTuber 说教",
   "file": "trashtuber-说教.gif",
-  "kb": 59
+  "kb": 56
  },
  {
   "name": "TrashTuber 说话",
   "file": "trashtuber-说话.gif",
-  "kb": 59
+  "kb": 55
  },
  {
   "name": "TrashTuber 闲置",
   "file": "trashtuber-闲置.gif",
-  "kb": 118
+  "kb": 111
  },
  {
   "name": "一切都好 1",
   "file": "一切都好-1.gif",
-  "kb": 124
+  "kb": 119
  },
  {
   "name": "一切都好 2",
   "file": "一切都好-2.gif",
-  "kb": 124
+  "kb": 119
  },
  {
   "name": "一切都好 3",
   "file": "一切都好-3.gif",
-  "kb": 124
+  "kb": 119
  },
  {
   "name": "一切都好 4",
   "file": "一切都好-4.gif",
-  "kb": 124
+  "kb": 120
  },
  {
   "name": "一切都好 5",
   "file": "一切都好-5.gif",
-  "kb": 125
+  "kb": 119
  },
  {
   "name": "一切都好 6",
   "file": "一切都好-6.gif",
-  "kb": 125
+  "kb": 120
  },
  {
   "name": "主意",
   "file": "主意.gif",
-  "kb": 153
+  "kb": 143
  },
  {
   "name": "停止工作",
   "file": "停止工作.gif",
-  "kb": 232
+  "kb": 221
  },
  {
   "name": "催眠",
   "file": "催眠.gif",
-  "kb": 238
+  "kb": 225
  },
  {
   "name": "像素墨镜反光",
   "file": "像素墨镜反光.gif",
-  "kb": 190
+  "kb": 178
  },
  {
   "name": "六七(呆)",
   "file": "六七-呆.gif",
-  "kb": 51
+  "kb": 48
  },
  {
   "name": "六七",
   "file": "六七.gif",
-  "kb": 51
+  "kb": 48
  },
  {
   "name": "冒泡 1",
   "file": "冒泡-1.gif",
-  "kb": 81
+  "kb": 78
  },
  {
   "name": "冒泡 2",
   "file": "冒泡-2.gif",
-  "kb": 203
+  "kb": 194
  },
  {
   "name": "刀 1",
   "file": "刀-1.gif",
-  "kb": 114
+  "kb": 107
  },
  {
   "name": "刀 2",
   "file": "刀-2.gif",
-  "kb": 121
+  "kb": 119
  },
  {
   "name": "切（剪刀）",
   "file": "切-剪刀.gif",
-  "kb": 46
+  "kb": 43
  },
  {
   "name": "到达(拿勺子)",
   "file": "到达-拿勺子.gif",
-  "kb": 214
+  "kb": 203
  },
  {
   "name": "到达(拿筷子)",
   "file": "到达-拿筷子.gif",
-  "kb": 214
+  "kb": 203
  },
  {
   "name": "到达",
   "file": "到达.gif",
-  "kb": 161
+  "kb": 150
  },
  {
   "name": "刷卡",
   "file": "刷卡.gif",
-  "kb": 75
+  "kb": 71
  },
  {
   "name": "加油",
   "file": "加油.gif",
-  "kb": 118
+  "kb": 111
  },
  {
   "name": "加载（睡觉）",
   "file": "加载-睡觉.gif",
-  "kb": 313
+  "kb": 299
  },
  {
   "name": "加载（茶_咖啡杯）",
   "file": "加载-茶_咖啡杯.gif",
-  "kb": 305
+  "kb": 290
  },
  {
   "name": "加载（马克杯）",
   "file": "加载-马克杯.gif",
-  "kb": 304
+  "kb": 289
  },
  {
   "name": "反向点赞",
   "file": "反向点赞.gif",
-  "kb": 113
+  "kb": 106
  },
  {
   "name": "反转",
   "file": "反转.gif",
-  "kb": 97
+  "kb": 92
  },
  {
   "name": "叹号",
   "file": "叹号.gif",
-  "kb": 138
+  "kb": 131
  },
  {
   "name": "吃(爆米花)",
   "file": "吃-爆米花.gif",
-  "kb": 193
+  "kb": 181
  },
  {
   "name": "吃(甜甜圈)",
   "file": "吃-甜甜圈.gif",
-  "kb": 459
+  "kb": 436
  },
  {
   "name": "吃(西瓜)",
   "file": "吃-西瓜.gif",
-  "kb": 47
+  "kb": 44
  },
  {
   "name": "吉他",
   "file": "吉他.gif",
-  "kb": 104
+  "kb": 98
  },
  {
   "name": "吐舌 1",
   "file": "吐舌-1.gif",
-  "kb": 47
+  "kb": 44
  },
  {
   "name": "吐舌 2",
   "file": "吐舌-2.gif",
-  "kb": 47
+  "kb": 44
  },
  {
   "name": "吐舌 3",
   "file": "吐舌-3.gif",
-  "kb": 46
+  "kb": 44
  },
  {
   "name": "吐舌 4",
@@ -252,696 +252,696 @@
  {
   "name": "呆 1",
   "file": "呆-1.gif",
-  "kb": 107
+  "kb": 101
  },
  {
   "name": "呆 2",
   "file": "呆-2.gif",
-  "kb": 154
+  "kb": 145
  },
  {
   "name": "呆 3",
   "file": "呆-3.gif",
-  "kb": 198
+  "kb": 187
  },
  {
   "name": "呆(贴纸) 1",
   "file": "呆-贴纸-1.gif",
-  "kb": 115
+  "kb": 109
  },
  {
   "name": "呆(贴纸) 2",
   "file": "呆-贴纸-2.gif",
-  "kb": 163
+  "kb": 155
  },
  {
   "name": "呆(贴纸) 3",
   "file": "呆-贴纸-3.gif",
-  "kb": 216
+  "kb": 206
  },
  {
   "name": "哭 1",
   "file": "哭-1.gif",
-  "kb": 231
+  "kb": 218
  },
  {
   "name": "哭 2",
   "file": "哭-2.gif",
-  "kb": 231
+  "kb": 217
  },
  {
   "name": "哭 3",
   "file": "哭-3.gif",
-  "kb": 57
+  "kb": 53
  },
  {
   "name": "唱歌",
   "file": "唱歌.gif",
-  "kb": 152
+  "kb": 144
  },
  {
   "name": "喝(饮料杯)",
   "file": "喝-饮料杯.gif",
-  "kb": 74
+  "kb": 70
  },
  {
   "name": "喷剂",
   "file": "喷剂.gif",
-  "kb": 153
+  "kb": 146
  },
  {
   "name": "坐牢 1",
   "file": "坐牢-1.gif",
-  "kb": 122
+  "kb": 117
  },
  {
   "name": "坐牢 2",
   "file": "坐牢-2.gif",
-  "kb": 15
+  "kb": 14
  },
  {
   "name": "垃圾桶",
   "file": "垃圾桶.gif",
-  "kb": 20
+  "kb": 19
  },
  {
   "name": "墨镜反光",
   "file": "墨镜反光.gif",
-  "kb": 189
+  "kb": 178
  },
  {
   "name": "墨镜循环",
   "file": "墨镜循环.gif",
-  "kb": 102
+  "kb": 96
  },
  {
   "name": "墨镜拿下来",
   "file": "墨镜拿下来.gif",
-  "kb": 230
+  "kb": 218
  },
  {
   "name": "复活节",
   "file": "复活节.gif",
-  "kb": 161
+  "kb": 154
  },
  {
   "name": "头晕",
   "file": "头晕.gif",
-  "kb": 148
+  "kb": 140
  },
  {
   "name": "奶酪糊脸",
   "file": "奶酪糊脸.gif",
-  "kb": 81
+  "kb": 77
  },
  {
   "name": "害怕 1",
   "file": "害怕-1.gif",
-  "kb": 12
+  "kb": 11
  },
  {
   "name": "害怕 2",
   "file": "害怕-2.gif",
-  "kb": 12
+  "kb": 11
  },
  {
   "name": "害羞 1",
   "file": "害羞-1.gif",
-  "kb": 115
+  "kb": 108
  },
  {
   "name": "害羞 2",
   "file": "害羞-2.gif",
-  "kb": 111
+  "kb": 104
  },
  {
   "name": "小丑 1",
   "file": "小丑-1.gif",
-  "kb": 145
+  "kb": 140
  },
  {
   "name": "小丑 2",
   "file": "小丑-2.gif",
-  "kb": 138
+  "kb": 133
  },
  {
   "name": "工作(小睡)",
   "file": "工作-小睡.gif",
-  "kb": 200
+  "kb": 190
  },
  {
   "name": "工作(普通)",
   "file": "工作-普通.gif",
-  "kb": 67
+  "kb": 64
  },
  {
   "name": "工作(生气)",
   "file": "工作-生气.gif",
-  "kb": 220
+  "kb": 211
  },
  {
   "name": "工作(疲倦)",
   "file": "工作-疲倦.gif",
-  "kb": 212
+  "kb": 202
  },
  {
   "name": "带薪拉屎(困难模式)",
   "file": "带薪拉屎-困难模式.gif",
-  "kb": 248
+  "kb": 234
  },
  {
   "name": "带薪拉屎(简单模式)",
   "file": "带薪拉屎-简单模式.gif",
-  "kb": 149
+  "kb": 141
  },
  {
   "name": "干杯",
   "file": "干杯.gif",
-  "kb": 149
+  "kb": 142
  },
  {
   "name": "庆祝",
   "file": "庆祝.gif",
-  "kb": 153
+  "kb": 144
  },
  {
   "name": "得分(0分)",
   "file": "得分-0分.gif",
-  "kb": 205
+  "kb": 193
  },
  {
   "name": "得分(10分)",
   "file": "得分-10分.gif",
-  "kb": 205
+  "kb": 193
  },
  {
   "name": "思考（自信地）",
   "file": "思考-自信地.gif",
-  "kb": 111
+  "kb": 105
  },
  {
   "name": "思考（认真地）",
   "file": "思考-认真地.gif",
-  "kb": 119
+  "kb": 114
  },
  {
   "name": "情书",
   "file": "情书.gif",
-  "kb": 148
+  "kb": 143
  },
  {
   "name": "惊吓",
   "file": "惊吓.gif",
-  "kb": 132
+  "kb": 124
  },
  {
   "name": "打字(恼怒)",
   "file": "打字-恼怒.gif",
-  "kb": 36
+  "kb": 34
  },
  {
   "name": "打字(普通)",
   "file": "打字-普通.gif",
-  "kb": 108
+  "kb": 102
  },
  {
   "name": "打字(生气)",
   "file": "打字-生气.gif",
-  "kb": 40
+  "kb": 39
  },
  {
   "name": "打招呼 1",
   "file": "打招呼-1.gif",
-  "kb": 277
+  "kb": 263
  },
  {
   "name": "打招呼 2",
   "file": "打招呼-2.gif",
-  "kb": 234
+  "kb": 221
  },
  {
   "name": "扩音器",
   "file": "扩音器.gif",
-  "kb": 54
+  "kb": 52
  },
  {
   "name": "抓拍(手机)",
   "file": "抓拍-手机.gif",
-  "kb": 154
+  "kb": 146
  },
  {
   "name": "抓拍(摄像机)",
   "file": "抓拍-摄像机.gif",
-  "kb": 157
+  "kb": 148
  },
  {
   "name": "折扇",
   "file": "折扇.gif",
-  "kb": 103
+  "kb": 98
  },
  {
   "name": "拍蝇",
   "file": "拍蝇.gif",
-  "kb": 70
+  "kb": 67
  },
  {
   "name": "拖鞋 1",
   "file": "拖鞋-1.gif",
-  "kb": 29
+  "kb": 27
  },
  {
   "name": "拖鞋 2",
   "file": "拖鞋-2.gif",
-  "kb": 181
+  "kb": 174
  },
  {
   "name": "拿走我的钱",
   "file": "拿走我的钱.gif",
-  "kb": 85
+  "kb": 81
  },
  {
   "name": "指",
   "file": "指.gif",
-  "kb": 95
+  "kb": 90
  },
  {
   "name": "按",
   "file": "按.gif",
-  "kb": 96
+  "kb": 91
  },
  {
   "name": "按钮 (拍击)",
   "file": "按钮-拍击.gif",
-  "kb": 28
+  "kb": 27
  },
  {
   "name": "按钮",
   "file": "按钮.gif",
-  "kb": 27
+  "kb": 26
  },
  {
   "name": "挤脸颊",
   "file": "挤脸颊.gif",
-  "kb": 75
+  "kb": 72
  },
  {
   "name": "揉头 1",
   "file": "揉头-1.gif",
-  "kb": 76
+  "kb": 72
  },
  {
   "name": "摇可乐",
   "file": "摇可乐.gif",
-  "kb": 19
+  "kb": 18
  },
  {
   "name": "摇头",
   "file": "摇头.gif",
-  "kb": 74
+  "kb": 70
  },
  {
   "name": "摇铃",
   "file": "摇铃.gif",
-  "kb": 52
+  "kb": 50
  },
  {
   "name": "摸头 2",
   "file": "摸头-2.gif",
-  "kb": 29
+  "kb": 28
  },
  {
   "name": "摸头",
   "file": "摸头.gif",
-  "kb": 77
+  "kb": 73
  },
  {
   "name": "撬棍 1",
   "file": "撬棍-1.gif",
-  "kb": 141
+  "kb": 138
  },
  {
   "name": "撬棍 2",
   "file": "撬棍-2.gif",
-  "kb": 181
+  "kb": 171
  },
  {
   "name": "撬棍 3",
   "file": "撬棍-3.gif",
-  "kb": 170
+  "kb": 164
  },
  {
   "name": "敲头",
   "file": "敲头.gif",
-  "kb": 68
+  "kb": 64
  },
  {
   "name": "期待 2",
   "file": "期待-2.gif",
-  "kb": 162
+  "kb": 154
  },
  {
   "name": "期待",
   "file": "期待.gif",
-  "kb": 326
+  "kb": 307
  },
  {
   "name": "枪",
   "file": "枪.gif",
-  "kb": 72
+  "kb": 69
  },
  {
   "name": "死亡",
   "file": "死亡.gif",
-  "kb": 156
+  "kb": 148
  },
  {
   "name": "汗",
   "file": "汗.gif",
-  "kb": 151
+  "kb": 142
  },
  {
   "name": "点头",
   "file": "点头.gif",
-  "kb": 92
+  "kb": 87
  },
  {
   "name": "点赞",
   "file": "点赞.gif",
-  "kb": 114
+  "kb": 107
  },
  {
   "name": "烧 1",
   "file": "烧-1.gif",
-  "kb": 128
+  "kb": 123
  },
  {
   "name": "烧 2",
   "file": "烧-2.gif",
-  "kb": 127
+  "kb": 123
  },
  {
   "name": "爱心 1",
   "file": "爱心-1.gif",
-  "kb": 259
+  "kb": 242
  },
  {
   "name": "爱心 2",
   "file": "爱心-2.gif",
-  "kb": 253
+  "kb": 238
  },
  {
   "name": "爱心 3",
   "file": "爱心-3.gif",
-  "kb": 234
+  "kb": 220
  },
  {
   "name": "玫瑰",
   "file": "玫瑰.gif",
-  "kb": 141
+  "kb": 133
  },
  {
   "name": "生气",
   "file": "生气.gif",
-  "kb": 258
+  "kb": 243
  },
  {
   "name": "电风扇1",
   "file": "电风扇1.gif",
-  "kb": 75
+  "kb": 72
  },
  {
   "name": "电风扇2",
   "file": "电风扇2.gif",
-  "kb": 76
+  "kb": 73
  },
  {
   "name": "画板",
   "file": "画板.gif",
-  "kb": 96
+  "kb": 91
  },
  {
   "name": "眨眼",
   "file": "眨眼.gif",
-  "kb": 113
+  "kb": 107
  },
  {
   "name": "睡觉 (UU)",
   "file": "睡觉-uu.gif",
-  "kb": 263
+  "kb": 253
  },
  {
   "name": "睡觉(准备阶段1)",
   "file": "睡觉-准备阶段1.gif",
-  "kb": 167
+  "kb": 161
  },
  {
   "name": "睡觉(准备阶段2)",
   "file": "睡觉-准备阶段2.gif",
-  "kb": 151
+  "kb": 145
  },
  {
   "name": "睡觉(普通)",
   "file": "睡觉-普通.gif",
-  "kb": 257
+  "kb": 247
  },
  {
   "name": "碰鼻子",
   "file": "碰鼻子.gif",
-  "kb": 179
+  "kb": 171
  },
  {
   "name": "礼物 1",
   "file": "礼物-1.gif",
-  "kb": 131
+  "kb": 124
  },
  {
   "name": "礼物 2",
   "file": "礼物-2.gif",
-  "kb": 108
+  "kb": 102
  },
  {
   "name": "礼物 3",
   "file": "礼物-3.gif",
-  "kb": 131
+  "kb": 126
  },
  {
   "name": "笑(指)",
   "file": "笑-指.gif",
-  "kb": 111
+  "kb": 105
  },
  {
   "name": "笑",
   "file": "笑.gif",
-  "kb": 110
+  "kb": 104
  },
  {
   "name": "紧张 1",
   "file": "紧张-1.gif",
-  "kb": 146
+  "kb": 137
  },
  {
   "name": "紧张 2",
   "file": "紧张-2.gif",
-  "kb": 150
+  "kb": 142
  },
  {
   "name": "红包 1",
   "file": "红包-1.gif",
-  "kb": 119
+  "kb": 112
  },
  {
   "name": "红包 2",
   "file": "红包-2.gif",
-  "kb": 142
+  "kb": 134
  },
  {
   "name": "耶",
   "file": "耶.gif",
-  "kb": 66
+  "kb": 62
  },
  {
   "name": "胜利 1",
   "file": "胜利-1.gif",
-  "kb": 136
+  "kb": 129
  },
  {
   "name": "胶带",
   "file": "胶带.gif",
-  "kb": 153
+  "kb": 145
  },
  {
   "name": "自我安慰",
   "file": "自我安慰.gif",
-  "kb": 216
+  "kb": 205
  },
  {
   "name": "舔舔",
   "file": "舔舔.gif",
-  "kb": 113
+  "kb": 108
  },
  {
   "name": "茶 1",
   "file": "茶-1.gif",
-  "kb": 122
+  "kb": 116
  },
  {
   "name": "茶 2",
   "file": "茶-2.gif",
-  "kb": 122
+  "kb": 115
  },
  {
   "name": "茶 3",
   "file": "茶-3.gif",
-  "kb": 205
+  "kb": 195
  },
  {
   "name": "荧光棒 1",
   "file": "荧光棒-1.gif",
-  "kb": 121
+  "kb": 115
  },
  {
   "name": "荧光棒 2",
   "file": "荧光棒-2.gif",
-  "kb": 121
+  "kb": 115
  },
  {
   "name": "蛋糕",
   "file": "蛋糕.gif",
-  "kb": 172
+  "kb": 164
  },
  {
   "name": "被击中(Bits)",
   "file": "被击中-bits.gif",
-  "kb": 53
+  "kb": 50
  },
  {
   "name": "被击中(拖鞋)",
   "file": "被击中-拖鞋.gif",
-  "kb": 63
+  "kb": 60
  },
  {
   "name": "被击中(爱心)",
   "file": "被击中-爱心.gif",
-  "kb": 53
+  "kb": 51
  },
  {
   "name": "被击中(硬币)",
   "file": "被击中-硬币.gif",
-  "kb": 53
+  "kb": 51
  },
  {
   "name": "被击中(自定义)",
   "file": "被击中-自定义.gif",
-  "kb": 54
+  "kb": 52
  },
  {
   "name": "要米",
   "file": "要米.gif",
-  "kb": 191
+  "kb": 185
  },
  {
   "name": "记录 1",
   "file": "记录-1.gif",
-  "kb": 305
+  "kb": 289
  },
  {
   "name": "记录 2",
   "file": "记录-2.gif",
-  "kb": 111
+  "kb": 106
  },
  {
   "name": "通知_提示 Bits",
   "file": "通知_提示-bits.gif",
-  "kb": 172
+  "kb": 159
  },
  {
   "name": "通知_提示 星星_收藏",
   "file": "通知_提示-星星_收藏.gif",
-  "kb": 175
+  "kb": 161
  },
  {
   "name": "通知_提示 点赞",
   "file": "通知_提示-点赞.gif",
-  "kb": 173
+  "kb": 161
  },
  {
   "name": "通知_提示 爱心_喜欢",
   "file": "通知_提示-爱心_喜欢.gif",
-  "kb": 175
+  "kb": 162
  },
  {
   "name": "通知_提示 硬币",
   "file": "通知_提示-硬币.gif",
-  "kb": 178
+  "kb": 165
  },
  {
   "name": "通知_自定义",
   "file": "通知_自定义.gif",
-  "kb": 120
+  "kb": 111
  },
  {
   "name": "钱",
   "file": "钱.gif",
-  "kb": 121
+  "kb": 115
  },
  {
   "name": "问号",
   "file": "问号.gif",
-  "kb": 141
+  "kb": 136
  },
  {
   "name": "静音 1",
   "file": "静音-1.gif",
-  "kb": 104
+  "kb": 100
  },
  {
   "name": "静音 2",
   "file": "静音-2.gif",
-  "kb": 206
+  "kb": 195
  },
  {
   "name": "馋(刀叉)",
   "file": "馋-刀叉.gif",
-  "kb": 85
+  "kb": 80
  },
  {
   "name": "馋(筷子)",
   "file": "馋-筷子.gif",
-  "kb": 85
+  "kb": 80
  },
  {
   "name": "驾驶",
   "file": "驾驶.gif",
-  "kb": 54
+  "kb": 51
  },
  {
   "name": "魔法",
   "file": "魔法.gif",
-  "kb": 45
+  "kb": 43
  },
  {
   "name": "舞蹈(散味)",
   "file": "舞蹈-散味.gif",
-  "kb": 109
+  "kb": 103
  },
  {
   "name": "跳舞 (Caramelldansen)",
   "file": "跳舞-caramelldansen.gif",
-  "kb": 110
+  "kb": 104
  },
  {
   "name": "跳舞 1",
   "file": "跳舞-1.gif",
-  "kb": 157
+  "kb": 150
  },
  {
   "name": "跳舞(Helltaker)",
   "file": "跳舞-helltaker.gif",
-  "kb": 78
+  "kb": 74
  },
  {
   "name": "跳舞(低皮质醇)",
   "file": "跳舞-低皮质醇.gif",
-  "kb": 78
+  "kb": 68
  }
 ]

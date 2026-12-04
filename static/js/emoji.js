@@ -40,11 +40,12 @@
             + '  border-radius:10px;border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.9);'
             + '  cursor:pointer;transition:all .2s ease;padding:0;}'
             + '.emoji-btn:hover{background:rgba(232,224,255,.95);border-color:rgba(150,130,210,.45);}'
-            + '.emoji-panel img.emoji,.emoji{width:1.5em;height:1.5em;vertical-align:-.32em;'
-            + '  margin:0 1px;display:inline-block;object-fit:contain;}'
+            + '.emoji{width:3em;height:3em;vertical-align:-.78em;'
+            + '  margin:0 2px;display:inline-block;object-fit:contain;}'
             + '@media(max-width:560px){'
             + '  .emoji-panel{width:calc(100vw - 16px);}'
             + '  .emoji-grid{grid-template-columns:repeat(5,1fr);max-height:200px;}'
+            + '  .emoji{width:2.6em;height:2.6em;vertical-align:-.68em;}'
             + '}';
         var st = document.createElement('style');
         st.id = STYLE_ID;
