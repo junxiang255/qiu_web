@@ -288,42 +288,140 @@
             animation: hm_in .6s ease-out both;
         }
 
-        .hero-avatar {
-            width: 112px;
-            height: 112px;
+        /* ── 头像：外圈旋转光环 + 内圈呼吸 ── */
+        .hero-avatar-wrap {
+            position: relative;
             display: block;
-            margin: 0 auto 18px;
-            object-fit: cover;
-            border-radius: 50%;
-            border: 4px solid #fff;
-            box-shadow: 0 10px 28px rgb(0 0 0 / 0.22);
+            width: 124px;
+            height: 124px;
+            margin: 0 auto 20px;
+            animation: hv_avatar_in .85s cubic-bezier(.22, 1, .36, 1) both;
         }
 
+        /* 转动的彩环 */
+        .hero-avatar-wrap::before {
+            content: '';
+            position: absolute;
+            inset: -7px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg,
+                #789bfa 0deg, #b48ce0 90deg, #f5a3d0 180deg, #8fd6f5 270deg, #789bfa 360deg);
+            opacity: .6;
+            filter: blur(4px);
+            animation: hv_spin 9s linear infinite;
+        }
+
+        /* 白圈（把彩色压到边缘外） */
+        .hero-avatar-wrap::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 50%;
+            background: #fff;
+        }
+
+        .hero-avatar {
+            position: relative;
+            z-index: 1;
+            display: block;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 0;
+            box-shadow: 0 10px 28px rgb(0 0 0 / .22);
+            animation: hv_breathe 3.8s ease-in-out infinite;
+            transition: transform .45s cubic-bezier(.22, 1, .36, 1);
+        }
+
+        .hero-avatar-wrap:hover .hero-avatar { transform: scale(1.06); }
+        .hero-avatar-wrap:hover::before { opacity: .95; }
+
+        /* ── 标题：流光扫过 ── */
         .hero-title {
             margin: 0 0 8px;
             font-size: 2rem;
             font-weight: 700;
             letter-spacing: 4px;
-            color: #111;
+            background: linear-gradient(100deg,
+                #1a1a1a 0%, #3d2f5c 20%, #789bfa 42%, #b48ce0 58%, #3d2f5c 80%, #1a1a1a 100%);
+            background-size: 260% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: #1a1a1a;
+            animation: hv_rise .7s cubic-bezier(.22, 1, .36, 1) .14s both,
+                       hv_shine 7s linear 1.4s infinite;
         }
 
+        /* ── 群号：轻微呼吸变色 ── */
         .hero-uid {
             margin: 0 0 16px;
             font-size: .8rem;
             letter-spacing: 2px;
             color: #8d9299;
+            animation: hv_rise .7s cubic-bezier(.22, 1, .36, 1) .24s both,
+                       hv_uid 4.6s ease-in-out 1.8s infinite;
         }
 
+        /* ── 描述 ── */
         .hero-slogan {
             max-width: 560px;
             margin: 0 auto 26px;
             font-size: .95rem;
             line-height: 2;
             color: #4a4a4a;
+            animation: hv_rise .75s cubic-bezier(.22, 1, .36, 1) .34s both;
+        }
+
+        /* ── 关键帧 ── */
+        @keyframes hv_avatar_in {
+            0%   { opacity: 0; transform: scale(.55) rotate(-10deg); }
+            60%  { opacity: 1; transform: scale(1.06) rotate(2deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0); }
+        }
+
+        @keyframes hv_rise {
+            0%   { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes hv_pop_in {
+            0%   { opacity: 0; transform: translateY(16px) scale(.9); }
+            65%  { opacity: 1; transform: translateY(-4px) scale(1.04); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes hv_spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes hv_breathe {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50%      { transform: translateY(-4px) scale(1.015); }
+        }
+
+        @keyframes hv_shine {
+            0%   { background-position: 130% 0; }
+            60%  { background-position: -30% 0; }
+            100% { background-position: -30% 0; }
+        }
+
+        @keyframes hv_uid {
+            0%, 100% { color: #8d9299; }
+            50%      { color: #789bfa; }
+        }
+
+        @keyframes hv_sweep {
+            0%, 62% { left: -70%; }
+            100%    { left: 135%; }
         }
 
         .hero-btn {
+            position: relative;
             display: inline-block;
+            overflow: hidden;
             padding: 14px 48px;
             font-size: .95rem;
             letter-spacing: 5px;
@@ -331,8 +429,31 @@
             text-decoration: none;
             border-radius: 14px;
             background: linear-gradient(135deg, #789bfa, #b48ce0);
-            box-shadow: 0 10px 26px rgb(120 155 250 / 0.45);
+            background-size: 150% 150%;
+            box-shadow: 0 10px 26px rgb(120 155 250 / .45);
             transition: all .3s ease;
+            animation: hv_pop_in .7s cubic-bezier(.34, 1.56, .64, 1) .46s both,
+                       hv_btn_glow 4s ease-in-out 1.6s infinite;
+        }
+
+        /* 斜向白光扫过 */
+        .hero-btn::after {
+            content: '';
+            position: absolute;
+            top: -60%;
+            left: -70%;
+            width: 42%;
+            height: 220%;
+            background: linear-gradient(90deg,
+                transparent, rgba(255, 255, 255, .62), transparent);
+            transform: skewX(-22deg);
+            pointer-events: none;
+            animation: hv_sweep 4.2s ease-in-out 2s infinite;
+        }
+
+        @keyframes hv_btn_glow {
+            0%, 100% { background-position: 0% 50%; }
+            50%      { background-position: 100% 50%; }
         }
 
         .hero-btn:hover,
@@ -775,7 +896,7 @@
 
             .home-main { margin-top: 18px; gap: 16px; }
             .hero { padding: 32px 20px 30px; }
-            .hero-avatar { width: 88px; height: 88px; }
+            .hero-avatar-wrap { width: 96px; height: 96px; margin-bottom: 16px; }
             .hero-title { font-size: 1.5rem; letter-spacing: 2px; }
             .hero-btn { padding: 12px 34px; }
         }
@@ -991,6 +1112,30 @@
             .tb-folia { padding: 6px 9px; }
         }
 
+
+
+        /* 系统开了「减少动态效果」就全部静态 */
+        @media (prefers-reduced-motion: reduce) {
+            .hero,
+            .hero-avatar-wrap,
+            .hero-avatar,
+            .hero-avatar-wrap::before,
+            .hero-title,
+            .hero-uid,
+            .hero-slogan,
+            .hero-btn,
+            .hero-btn::after {
+                animation: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+            .hero-btn::after { display: none; }
+            .hero-title {
+                background: none;
+                -webkit-text-fill-color: #1a1a1a;
+                color: #1a1a1a;
+            }
+        }
 
 </style>
     <!-- Microsoft Clarity -->
@@ -1216,10 +1361,12 @@
 <main class="home-main">
 
     <section class="hero">
-        <img class="hero-avatar"
-             src="https://p.qlogo.cn/gh/707983601/707983601/640"
-             onerror="this.onerror=null;this.src='static/img/qun_avatar.jpg';"
-             alt="小秋の垃圾桶">
+        <span class="hero-avatar-wrap">
+            <img class="hero-avatar"
+                 src="https://p.qlogo.cn/gh/707983601/707983601/640"
+                 onerror="this.onerror=null;this.src='static/img/qun_avatar.jpg';"
+                 alt="小秋の垃圾桶">
+        </span>
         <h1 class="hero-title">小秋の垃圾桶</h1>
         <p class="hero-uid">群号 707983601 · Acg 爱好者聚集地</p>
         <p class="hero-slogan">让垃圾桶慢慢成为 Acg 爱好者聚集地的一方净土世界！</p>
