@@ -39,3 +39,4 @@ uwsgi.ini
 scripts/.remind_sent.log
 artimg/
 static/uploads/
+static/emoji/*.gif
