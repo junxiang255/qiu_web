@@ -13,7 +13,43 @@ import os
 HOSTNAME = os.environ.get("QIU_DB_HOST", "127.0.0.1")
 PORT = int(os.environ.get("QIU_DB_PORT", "3306"))
 USERNAME = os.environ.get("QIU_DB_USER", "qiu_web")
-PASSWORD = os.environ.get("QIU_DB_PASSWORD", "CHANGE_ME")
+# ---------------------------------------------------------------
+# 凭据取值：环境变量优先，其次同目录的 uwsgi.ini
+#
+# 为什么要有第二来源：cron 跑的运维脚本（导出推荐、同步群成员）
+# 不是 uwsgi 启动的，拿不到 uwsgi.ini 里 env= 注入的变量。
+# 早前把 config.py 改成只能读环境变量后，导出脚本每次 cron 都崩，
+# 推荐页停了三天。这里兜一层，两类进程共用同一个来源。
+# ---------------------------------------------------------------
+
+
+def _read_uwsgi_env(key):
+    """从同目录的 uwsgi.ini 里读 env=KEY=value。"""
+    try:
+        here = os.path.dirname(os.path.abspath(__file__))
+        with open(os.path.join(here, "uwsgi.ini"), encoding="utf-8", errors="ignore") as f:
+            prefix = "env=" + key + "="
+            for line in f:
+                line = line.strip()
+                if line.startswith(prefix):
+                    return line[len(prefix):]
+    except OSError:
+        pass
+    return None
+
+
+def _secret_or_raise(key):
+    """环境变量 > uwsgi.ini，都没有就报错（不静默给默认值）。"""
+    val = os.environ.get(key) or _read_uwsgi_env(key)
+    if not val:
+        raise RuntimeError(
+            "%s 缺失：环境变量和 uwsgi.ini 的 env= 行里都没有。"
+            "部署时在 uwsgi.ini 加一行 env=%s=你的密码" % (key, key)
+        )
+    return val
+
+
+PASSWORD = _secret_or_raise("QIU_DB_PASSWORD")
 DATABASE = os.environ.get("QIU_DB_NAME", "qiu_web")
 CHARSET = "utf8mb4"
 
@@ -34,4 +70,4 @@ SQLALCHEMY_DATABASE_URI = (
 
 # ---- 会话密钥 ----
 # 生成一个随机值：python -c "import secrets;print(secrets.token_urlsafe(32))"
-SECRET_KEY = os.environ.get("QIU_SECRET_KEY", "CHANGE_ME")
+SECRET_KEY = _secret_or_raise("QIU_SECRET_KEY")
