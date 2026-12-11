@@ -909,6 +909,8 @@ class Artwork(db.Model):
     img_path: Mapped[str] = mapped_column(String(255), nullable=False)
     thumb_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
     tags: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    # art = 画家专区（原创画作）；fanwork = 二创专区（同人/改编/梗图）
+    kind: Mapped[str] = mapped_column(String(20), nullable=False, default="art", server_default="art", index=True)
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="visible")
     pinned: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="0")
     created_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, default=datetime.now)
@@ -2894,9 +2896,10 @@ def art_gallery():
     except (TypeError, ValueError):
         page = 1
 
-    base = db.select(Artwork).where(Artwork.status == "visible")
+    base = db.select(Artwork).where(Artwork.status == "visible", Artwork.kind == "art")
     total = db.session.scalar(
-        db.select(func.count()).select_from(Artwork).where(Artwork.status == "visible")
+        db.select(func.count()).select_from(Artwork)
+        .where(Artwork.status == "visible", Artwork.kind == "art")
     ) or 0
     pages = max(1, (total + ART_PER_PAGE - 1) // ART_PER_PAGE)
     if page > pages:
@@ -2950,6 +2953,60 @@ def art_gallery():
     )
 
 
+# ============ 二创专区 ============
+# 复用 artwork 表和上传/审核/评论那套，靠 kind 字段区分两个专区。
+
+@app.route("/fanwork")
+def fanwork_gallery():
+    """二创专区：网格 + 分页，和画家专区同一套，只换 kind。"""
+    try:
+        page = max(1, int(request.args.get("page", 1)))
+    except (TypeError, ValueError):
+        page = 1
+
+    base = db.select(Artwork).where(Artwork.status == "visible", Artwork.kind == "fanwork")
+    total = db.session.scalar(
+        db.select(func.count()).select_from(Artwork)
+        .where(Artwork.status == "visible", Artwork.kind == "fanwork")
+    ) or 0
+    pages = max(1, (total + ART_PER_PAGE - 1) // ART_PER_PAGE)
+    if page > pages:
+        page = pages
+
+    rows = db.session.scalars(
+        base.order_by(Artwork.pinned.desc(), Artwork.id.desc())
+        .offset((page - 1) * ART_PER_PAGE)
+        .limit(ART_PER_PAGE)
+    ).all()
+
+    author_ids = {a.user_id for a in rows}
+    authors = {}
+    if author_ids:
+        for u in db.session.scalars(db.select(User).where(User.id.in_(author_ids))).all():
+            authors[u.id] = u
+    for a in rows:
+        a.author = authors.get(a.user_id)
+
+    my_pending = 0
+    if g.user is not None:
+        my_pending = db.session.scalar(
+            db.select(func.count()).select_from(Artwork).where(
+                Artwork.user_id == g.user.id, Artwork.kind == "fanwork",
+                Artwork.status == "pending"
+            )
+        ) or 0
+
+    return render_template(
+        "fanwork.html",
+        items=rows,
+        total=total,
+        page=page,
+        pages=pages,
+        logged_in=g.user is not None,
+        my_pending=my_pending,
+    )
+
+
 @app.route("/art/upload", methods=["GET", "POST"])
 def art_upload():
     """上传画作（需登录）。"""
@@ -2957,8 +3014,13 @@ def art_upload():
         flash("请先登录再上传画作", "error")
         return redirect(url_for("login", next=url_for("art_upload")))
 
+    # ?kind=fanwork 走二创专区，默认是画家专区
+    kind = (request.args.get("kind") or request.form.get("kind") or "art").strip()
+    if kind not in ("art", "fanwork"):
+        kind = "art"
+
     if request.method == "GET":
-        return render_template("art_upload.html")
+        return render_template("art_upload.html", kind=kind)
 
     title = (request.form.get("title") or "").strip()
     desc = (request.form.get("description") or "").strip()
@@ -3027,12 +3089,16 @@ def art_upload():
         img_path=name,
         thumb_path=thumb_name,
         tags=tags or None,
+        kind=kind,
         status="pending",   # 先审核再公开
     )
     try:
         db.session.add(row)
         db.session.commit()
-        flash("画作已提交，等管理员审核通过后就会出现在画廊里", "success")
+        if kind == "fanwork":
+            flash("二创已提交，等管理员审核通过后就会出现在二创专区里", "success")
+        else:
+            flash("画作已提交，等管理员审核通过后就会出现在画廊里", "success")
         return redirect(url_for("art_detail", aid=row.id))
     except Exception:
         db.session.rollback()

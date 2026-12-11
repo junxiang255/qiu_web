@@ -207,6 +207,22 @@
         .art-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
         .art-meta { padding: 9px 10px 11px; }
     }
+
+        .btn-fanwork {
+            display: inline-flex; align-items: center;
+            padding: 7px 16px; border-radius: 12px;
+            font-size: .8rem; font-weight: 700; letter-spacing: 1px;
+            color: #2b7a6a; text-decoration: none; white-space: nowrap;
+            background: rgba(47, 184, 160, .14);
+            border: 1px solid rgba(47, 184, 160, .32);
+            transition: all .25s ease;
+        }
+        .btn-fanwork:hover {
+            color: #1d5f52; text-decoration: none;
+            background: rgba(47, 184, 160, .24);
+            transform: translateY(-1px);
+        }
+
 </style>
 </head>
 <body>
@@ -215,6 +231,7 @@
         <a class="back" href="/index.html">← 首页</a>
         <span class="t">画家专区</span>
         <a class="btn-commission" href="{{ url_for('commission_list') }}" title="画师约稿">✏ 约稿</a>
+        <a class="btn-fanwork" href="{{ url_for('fanwork_gallery') }}" title="去二创专区">二创 →</a>
         {% if logged_in %}
         <a class="btn-upload" href="{{ url_for('art_upload') }}">+ 上传画作</a>
         {% endif %}
