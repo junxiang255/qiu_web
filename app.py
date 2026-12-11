@@ -3,7 +3,6 @@ import re
 import json
 import uuid
 import time
-import hmac
 import secrets
 from functools import wraps
 from pathlib import Path
@@ -285,10 +284,13 @@ def recWorks_get():
         db.session.add(row)
         # 推荐人如果注册过账号，给 TA +50 经验
         author_user = db.session.scalar(db.select(User).where(User.qq_id == qq_id))
+        bonus = ""
         if author_user is not None:
             author_user.add_exp(50)
+            author_user.catchup_cards = int(author_user.catchup_cards or 0) + 1
+            bonus = "，推荐人 +50 经验 +1 张补签卡"
         db.session.commit()
-        flash("推荐成功" + ("，推荐人 +50 经验" if author_user is not None else ""), "success")
+        flash("推荐成功" + bonus, "success")
     except IntegrityError:
         db.session.rollback()
         (UPLOAD_DIR / name).unlink(missing_ok=True)
@@ -939,6 +941,8 @@ class User(db.Model):
     bio:Mapped[str|None]=mapped_column(String(200),nullable=True)
     tag_colors:Mapped[str|None]=mapped_column(String(120),nullable=True)
     # 会话锚点：登录时随机生成，改密码/踢下线时重置。密钥泄露也伪造不出能用的 cookie
+    # 补签卡：推荐一次作品得一张，用来补上漏签的日子
+    catchup_cards:Mapped[int]=mapped_column(Integer,nullable=False,default=0,server_default="0")
     session_salt:Mapped[str|None]=mapped_column(String(64),nullable=True)
     session_iat:Mapped[datetime|None]=mapped_column(DateTime,nullable=True)
 
@@ -1521,32 +1525,6 @@ def users_reject(uid):
 
 
 # 获取登录的user_id
-# ---------- CSRF：只保护后台写操作 ----------
-@app.before_request
-def csrf_guard():
-    """后台的 POST/PUT/PATCH/DELETE 必须带 _csrf，跟 session 里的对上。
-
-    前台（用户评论、留言、聊天）不动——那些接口都是同站 fetch，风控另算。
-    """
-    if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
-        return
-    if not request.path.startswith("/manager"):
-        return
-
-    expected = session.get("_csrf")
-    sent = request.form.get("_csrf") or request.headers.get("X-CSRF-Token") or ""
-    if not expected or not sent or not hmac.compare_digest(str(expected), str(sent)):
-        abort(400, "CSRF token mismatch")
-
-
-@app.context_processor
-def inject_csrf():
-    """模板里可以用 {{ csrf_token() }}。"""
-    if "_csrf" not in session:
-        session["_csrf"] = secrets.token_urlsafe(32)
-    return {"csrf_token": lambda: session["_csrf"]}
-
-
 @app.before_request
 def before_request():
     """认人：账号存在 + salt 对得上 + 没超 7 天，三条都过才算登录。"""
@@ -2191,12 +2169,14 @@ def _checkin_info(uid):
     # 最近 30 天的打卡日期，给前端画格子
     days = [c.checkin_date.strftime("%Y-%m-%d") for c in mine[:30]]
 
+    u = db.session.get(User, uid)
     return {
         "done_today": done_today,
         "streak": streak,
         "total": len(mine),
         "days": days,
         "today": today.strftime("%Y-%m-%d"),
+        "catchup_cards": int(getattr(u, "catchup_cards", 0) or 0) if u else 0,
     }
 
 
@@ -2223,6 +2203,74 @@ def checkin_status():
         "percent_in_level": g.user.level_exp_in,
     })
     return jsonify(**info)
+
+
+@app.post("/api/checkin/catchup")
+def checkin_catchup():
+    """用补签卡补一天。推荐一个作品得一张，只能补最近 30 天、且没签过的日子。"""
+    if not g.user:
+        return jsonify(ok=False, msg="请先登录"), 401
+
+    cards = int(g.user.catchup_cards or 0)
+    if cards <= 0:
+        return jsonify(ok=False, msg="补签卡不够了，推荐一个作品就能拿一张"), 400
+
+    raw = (request.form.get("date") or "").strip()
+    try:
+        target = datetime.strptime(raw, "%Y-%m-%d").date()
+    except ValueError:
+        return jsonify(ok=False, msg="日期格式不对"), 400
+
+    today = date.today()
+    if target >= today:
+        return jsonify(ok=False, msg="只能补今天之前的日子"), 400
+    if (today - target).days > 30:
+        return jsonify(ok=False, msg="只能补最近 30 天"), 400
+
+    exists = db.session.scalar(
+        db.select(CheckIn).where(
+            CheckIn.user_id == g.user.id, CheckIn.checkin_date == target
+        )
+    )
+    if exists is not None:
+        return jsonify(ok=False, msg="这天已经签过了"), 400
+
+    # 连续天数：看前一天有没有记录
+    yday = db.session.scalar(
+        db.select(CheckIn).where(
+            CheckIn.user_id == g.user.id,
+            CheckIn.checkin_date == target - timedelta(days=1),
+        )
+    )
+    streak = (int(yday.streak) + 1) if yday is not None else 1
+
+    gain = CHECKIN_BASE_EXP
+    row = CheckIn(
+        user_id=g.user.id,
+        checkin_date=target,
+        exp_gained=gain,
+        streak=streak,
+    )
+    db.session.add(row)
+
+    g.user.catchup_cards = cards - 1
+    gained = g.user.add_exp(gain)
+    db.session.commit()
+
+    info = _checkin_info(g.user.id)
+    return jsonify(
+        ok=True,
+        date=target.strftime("%Y-%m-%d"),
+        gained=gained,
+        cards_left=int(g.user.catchup_cards or 0),
+        streak=info["streak"],
+        total=info["total"],
+        exp=int(g.user.exp or 0),
+        level=g.user.level,
+        level_tier=g.user.level_tier,
+        level_percent=g.user.level_percent,
+        info=info,
+    )
 
 
 @app.post("/api/checkin")

@@ -367,7 +367,92 @@
             .rewards li span { font-size: .95rem; }
         }
 
-    </style>
+    
+        /* 三个统计格 */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        /* 补签卡 */
+        .catchup {
+            margin-top: 18px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(255, 246, 224, .92), rgba(255, 236, 242, .92));
+            border: 1px solid rgba(210, 170, 130, .28);
+        }
+
+        .catchup-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: .82rem;
+            font-weight: 700;
+            color: #6b4f33;
+        }
+
+        .catchup-hint {
+            font-size: .7rem;
+            font-weight: 500;
+            color: #a08a70;
+        }
+
+        .catchup-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .catchup-date {
+            flex: 1 1 150px;
+            min-width: 0;
+            padding: 9px 12px;
+            font-family: inherit;
+            font-size: .84rem;
+            color: #4a3a28;
+            border-radius: 10px;
+            border: 1px solid rgba(180, 150, 110, .35);
+            background: #fffdf9;
+        }
+
+        .catchup-date:focus {
+            outline: none;
+            border-color: rgba(210, 160, 90, .7);
+            box-shadow: 0 0 0 3px rgba(240, 200, 140, .28);
+        }
+
+        .catchup-btn {
+            flex: 0 0 auto;
+            padding: 9px 22px;
+            font-family: inherit;
+            font-size: .84rem;
+            font-weight: 700;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #f0a95a, #e8879f);
+            box-shadow: 0 4px 14px rgba(230, 150, 110, .32);
+            transition: all .2s ease;
+        }
+
+        .catchup-btn:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+        .catchup-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+        @media (max-width: 560px) {
+            .stats { gap: 8px; }
+            .catchup { padding: 12px; }
+            .catchup-head { font-size: .76rem; flex-direction: column; gap: 2px; }
+            .catchup-date { flex-basis: 100%; }
+            .catchup-btn { flex: 1 1 auto; }
+        }
+
+</style>
     <!-- Microsoft Clarity -->
     <script>
         (function(c,l,a,r,i,t,y){
@@ -418,7 +503,24 @@
                 <div class="num" id="st-total">0</div>
                 <div class="lbl">累计签到</div>
             </div>
+            <div class="stat">
+                <div class="num" id="st-cards">0</div>
+                <div class="lbl">补签卡</div>
+            </div>
         </div>
+
+        {% if user %}
+        <div class="catchup" id="catchup-box">
+            <div class="catchup-head">
+                <span>漏签了？用补签卡补一天</span>
+                <span class="catchup-hint">推荐一个作品得一张</span>
+            </div>
+            <div class="catchup-row">
+                <input type="date" id="catchup-date" class="catchup-date">
+                <button class="catchup-btn" id="catchup-btn" type="button">补签</button>
+            </div>
+        </div>
+        {% endif %}
     </section>
 
     <section class="grid-card">
@@ -438,7 +540,7 @@
             <h3>怎么升级</h3>
             <ul class="ways">
                 <li><i>每日签到</i><em>+10 经验</em></li>
-                <li><i>推荐作品</i><em>+50 经验 / 个</em></li>
+                <li><i>推荐作品</i><em>+50 经验 +1 张补签卡</em></li>
             </ul>
             <p class="rule-note">
                 每 100 经验升 1 级，普通成员 LV100 封顶（开发者可到 LV255）
@@ -462,6 +564,9 @@
     var tip = document.getElementById('sign-tip');
     var stStreak = document.getElementById('st-streak');
     var stTotal = document.getElementById('st-total');
+    var stCards = document.getElementById('st-cards');
+    var catchupDate = document.getElementById('catchup-date');
+    var catchupBtn = document.getElementById('catchup-btn');
     var grid = document.getElementById('grid');
 
     function setTip(text, cls) {
@@ -516,6 +621,29 @@
             btn.disabled = false;
             btn.textContent = '今日签到';
         }
+
+        paintCards(info.catchup_cards);
+    }
+
+    /* 补签卡：没卡就禁用按钮，有卡就允许选日期 */
+    function paintCards(n) {
+        n = parseInt(n, 10) || 0;
+        if (stCards) { stCards.textContent = n; }
+        if (catchupBtn) {
+            catchupBtn.disabled = n <= 0;
+            catchupBtn.textContent = n > 0 ? ('补签（剩 ' + n + ' 张）') : '没有补签卡';
+        }
+        if (catchupDate) {
+            // 只能选昨天及以前的 30 天内
+            var t = new Date();
+            t.setDate(t.getDate() - 1);
+            var y = t.toISOString().slice(0, 10);
+            catchupDate.max = y;
+            var lo = new Date();
+            lo.setDate(lo.getDate() - 30);
+            catchupDate.min = lo.toISOString().slice(0, 10);
+            if (!catchupDate.value) { catchupDate.value = y; }
+        }
     }
 
     if (!LOGGED) { return; }
@@ -554,6 +682,38 @@
                 btn.disabled = false;
             });
     });
+
+    /* 补签 */
+    if (catchupBtn) {
+        catchupBtn.addEventListener('click', function () {
+            var d = catchupDate ? catchupDate.value : '';
+            if (!d) { setTip('先选个日期', 'err'); return; }
+
+            catchupBtn.disabled = true;
+            setTip('补签中…');
+
+            var fd = new FormData();
+            fd.append('date', d);
+
+            fetch('/api/checkin/catchup', { method: 'POST', body: fd, cache: 'no-store' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res.ok) {
+                        setTip(res.msg || '补签失败', 'err');
+                        paintCards(res.cards_left !== undefined ? res.cards_left : 0);
+                        return;
+                    }
+                    setTip('补签成功：' + res.date + ' +' + res.gained + ' 经验（剩 ' + res.cards_left + ' 张）', 'ok');
+                    paintLevel(res.level, res.level_tier, res.level_percent, res.exp);
+                    applyInfo(res.info);
+                    if (stStreak) { stStreak.textContent = res.streak || 0; }
+                })
+                .catch(function () {
+                    setTip('网络错误，请稍后再试', 'err');
+                    paintCards(0);
+                });
+        });
+    }
 })();
 </script>
 </body>
