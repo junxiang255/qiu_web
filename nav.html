@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <META HTTP-EQUIV="pragma" CONTENT="no-cache">
+    <title>全部入口 · 小秋的垃圾站</title>
+    <meta name="description" content="小秋的垃圾站全部功能入口——榜单、作品推荐、聊天室、留言板、画家专区、二创专区、签到、赞助。">
+    <link rel="shortcut icon" href="/static/img/favicon.ico">
+    <link rel="stylesheet" href="/static/css/font.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; min-height: 100vh;
+            background: linear-gradient(rgba(255,255,255,.16), rgba(255,255,255,.26)),
+                        url("/static/img/background.png") center/cover no-repeat fixed;
+            font-family: "筑紫A圆体D", system-ui, sans-serif;
+            color: #1f1f1f;
+        }
+        html, body { max-width: 100%; overflow-x: hidden; }
+        .wrap { width: min(1000px, 92vw); margin: 26px auto 0; padding-bottom: 7vh; }
+
+        .bar {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 18px; margin-bottom: 18px;
+            border-radius: 20px;
+            background: rgba(255,255,255,.82);
+            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255,255,255,.7);
+            box-shadow: 0 8px 26px rgb(0 0 0 / .12);
+        }
+        .bar a {
+            padding: 6px 14px; border-radius: 10px;
+            font-size: .8rem; font-weight: 600; color: #333; text-decoration: none;
+            background: rgba(255,255,255,.72); border: 1px solid rgba(0,0,0,.06);
+            transition: all .25s ease;
+        }
+        .bar a:hover { background: rgba(120,155,250,.16); text-decoration: none; }
+        .bar .t { font-size: 1rem; font-weight: 800; letter-spacing: 3px; }
+        .bar .spacer { flex: 1 1 auto; }
+
+        .hero {
+            padding: 30px 26px; margin-bottom: 20px; text-align: center;
+            border-radius: 24px;
+            background: rgba(255,255,255,.84);
+            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255,255,255,.72);
+            box-shadow: 0 12px 36px rgb(0 0 0 / .1);
+        }
+        .hero h1 {
+            margin: 0 0 8px; font-size: 1.7rem; font-weight: 900; letter-spacing: 5px;
+            background: linear-gradient(135deg, #4a3a6a, #789bfa 50%, #b48ce0);
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p { margin: 0; font-size: .84rem; color: #8d9299; letter-spacing: 1px; }
+
+        .list { display: flex; flex-direction: column; gap: 12px; }
+
+        .nv-card {
+            display: flex; align-items: center; gap: 16px;
+            padding: 14px 20px 14px 16px;
+            border-radius: 18px;
+            text-decoration: none; color: inherit;
+            background: rgba(255,255,255,.86);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,.72);
+            box-shadow: 0 6px 22px rgb(0 0 0 / .09);
+            transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+        }
+        .nv-card:hover {
+            transform: translateX(4px);
+            text-decoration: none; color: inherit;
+            border-color: rgba(120,155,250,.36);
+            box-shadow: 0 10px 30px rgb(120 150 240 / .2);
+        }
+
+        .nv-emoji {
+            flex: 0 0 auto;
+            width: 56px; height: 56px;
+            display: grid; place-items: center;
+            border-radius: 14px;
+            background: rgba(246, 243, 250, .9);
+            border: 1px solid rgba(150, 130, 210, .16);
+            overflow: hidden;
+        }
+        .nv-emoji img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+        .nv-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+        .nv-title { font-size: 1rem; font-weight: 800; letter-spacing: 1px; color: #22333a; }
+        .nv-sub { font-size: .78rem; color: #8d9299; letter-spacing: .5px; }
+
+        .nv-arrow {
+            flex: 0 0 auto;
+            font-size: 1.1rem; color: #b7b0c4;
+            transition: transform .22s ease, color .22s ease;
+        }
+        .nv-card:hover .nv-arrow { transform: translateX(3px); color: #789bfa; }
+
+        @media (max-width: 560px) {
+            .wrap { width: 94vw; margin-top: 16px; }
+            .hero { padding: 22px 16px; }
+            .hero h1 { font-size: 1.32rem; letter-spacing: 3px; }
+            .nv-card { gap: 12px; padding: 12px 14px 12px 12px; border-radius: 15px; }
+            .nv-emoji { width: 46px; height: 46px; border-radius: 12px; }
+            .nv-title { font-size: .92rem; }
+            .nv-sub { font-size: .72rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrap">
+    <header class="bar">
+        <a href="/index.html">← 首页</a>
+        <span class="t">全部入口</span>
+        <span class="spacer"></span>
+    </header>
+
+    <div class="hero">
+        <h1>全部入口</h1>
+        <p>小秋の垃圾桶 · 群号 707983601</p>
+    </div>
+
+    <nav class="list">
+        <a class="nv-card" href="/Ranking.html">
+            <span class="nv-emoji">
+                <img src="/static/emoji/笑.gif" alt="" loading="lazy" decoding="async">
+            </span>
+            <span class="nv-body">
+                <span class="nv-title">本周乐色王</span>
+                <span class="nv-sub">看看这周榜单前三</span>
+            </span>
+            <span class="nv-arrow">→</span>
+        </a>
+        <a class="nv-card" href="/RecWorks.html">
+            <span class="nv-emoji">
+                <img src="/static/emoji/点赞.gif" alt="" loading="lazy" decoding="async">
+            </span>
+            <span class="nv-body">
+                <span class="nv-title">作品推荐</span>
+                <span class="nv-sub">群友安利的作品</span>
+            </span>
+            <span class="nv-arrow">→</span>
+        </a>
+        <a class="nv-card" href="/devs.html">
+            <span class="nv-emoji">
+                <img src="/static/emoji/思考-认真地.gif" alt="" loading="lazy" decoding="async">
+            </span>
+            <span class="nv-body">
+                <span class="nv-title">开发人员</span>
+                <span class="nv-sub">看看谁在做这个站</span>
+            </span>
+            <span class="nv-arrow">→</span>
+        </a>
+        <a class="nv-card" href="/chat">
+            <span class="nv-emoji">
+                <img src="/static/emoji/垃圾桶.gif" alt="" loading="lazy" decoding="async">
+            </span>
+            <span class="nv-body">
+                <span class="nv-title">取代垃圾桶</span>
+                <span class="nv-sub">进来扯两句</span>
+            </span>
+            <span class="nv-arrow">→</span>
+        </a>
+        <a class="nv-card" href="/guestbook">
+            <span class="nv-emoji">
+                <img src="/static/emoji/打招呼-1.gif" alt="" loading="lazy" decoding="async">
+            </span>
+            <span class="nv-body">
+                <span class="nv-title">留言板</span>
+                <span class="nv-sub">留句话再走</span>
+            </span>
+            <span class="nv-arrow">→</span>
+        </a>
+        <a class="nv-card" href="/art">
+            <span class="nv-emoji">
+                <img src="/static/emoji/害羞-1.gif" alt="" loading="lazy" decoding="async">
+            </span>
+            <span class="nv-body">
+                <span class="nv-title">画家专区</span>
+                <span class="nv-sub">群友的画</span>
+            </span>
+            <span class="nv-arrow">→</span>
+        </a>
+        <a class="nv-card" href="/fanwork">
+            <span class="nv-emoji">
+                <img src="/static/emoji/笑-指.gif" alt="" loading="lazy" decoding="async">
+            </span>
+            <span class="nv-body">
+                <span class="nv-title">二创专区</span>
+                <span class="nv-sub">同人、梗图、同人游戏</span>
+            </span>
+            <span class="nv-arrow">→</span>
+        </a>
+        <a class="nv-card" href="/checkin">
+            <span class="nv-emoji">
+                <img src="/static/emoji/跳舞-1.gif" alt="" loading="lazy" decoding="async">
+            </span>
+            <span class="nv-body">
+                <span class="nv-title">每日签到</span>
+                <span class="nv-sub">签到涨经验</span>
+            </span>
+            <span class="nv-arrow">→</span>
+        </a>
+        <a class="nv-card" href="/sponsor.html">
+            <span class="nv-emoji">
+                <img src="/static/emoji/跳舞-1.gif" alt="" loading="lazy" decoding="async">
+            </span>
+            <span class="nv-body">
+                <span class="nv-title">赞助支持</span>
+                <span class="nv-sub">请站长喝杯奶茶</span>
+            </span>
+            <span class="nv-arrow">→</span>
+        </a>
+    </nav>
+</div>
+
+</body>
+</html>
