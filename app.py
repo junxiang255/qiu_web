@@ -927,6 +927,57 @@ class Artwork(db.Model):
         return self.image_url
 
 
+class Fanwork(db.Model):
+    """二创专区：同人图、梗图、同人游戏、改编视频……独立的一套，不和画家专区共用。
+
+    两种形态靠 kind 分：
+      image —— 上传的图，走 img_path / thumb_path
+      link  —— 外链作品（游戏、视频、站外页面），走 link_url + cover_path 封面
+    """
+    __tablename__ = "fanwork"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
+    title: Mapped[str] = mapped_column(String(80), nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False, default="image", server_default="image", index=True)
+    img_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    thumb_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    link_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    cover_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    tags: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="visible")
+    pinned: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="0")
+    created_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, default=datetime.now)
+
+    @property
+    def cover_url(self) -> str:
+        """卡片用的图：封面优先，其次原图。"""
+        name = self.cover_path or self.thumb_path or self.img_path
+        return "%s/%s" % (ART_URL_PREFIX, name) if name else ""
+
+    @property
+    def image_url(self) -> str:
+        return "%s/%s" % (ART_URL_PREFIX, self.img_path) if self.img_path else ""
+
+    @property
+    def is_link(self) -> bool:
+        return self.kind == "link" and bool(self.link_url)
+
+    def __repr__(self) -> str:
+        return f"<Fanwork {self.id} {self.kind} {self.title}>"
+
+
+class FanworkComment(db.Model):
+    """二创专区的评论（和画作评论分开）。"""
+    __tablename__ = "fanwork_comment"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    fanwork_id: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
+    user_id: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="visible")
+    created_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, default=datetime.now)
+
+
 class User(db.Model):
     __tablename__='user'
     id:Mapped[int]=mapped_column(Integer,primary_key=True,autoincrement=True)
@@ -2954,57 +3005,255 @@ def art_gallery():
 
 
 # ============ 二创专区 ============
-# 复用 artwork 表和上传/审核/评论那套，靠 kind 字段区分两个专区。
+# 完全独立的一套：自己的表、自己的上传、自己的审核、自己的评论。
 
 @app.route("/fanwork")
 def fanwork_gallery():
-    """二创专区：网格 + 分页，和画家专区同一套，只换 kind。"""
+    """二创专区：游戏/外链卡片 + 图片网格。"""
     try:
         page = max(1, int(request.args.get("page", 1)))
     except (TypeError, ValueError):
         page = 1
 
-    base = db.select(Artwork).where(Artwork.status == "visible", Artwork.kind == "fanwork")
+    base = db.select(Fanwork).where(Fanwork.status == "visible")
     total = db.session.scalar(
-        db.select(func.count()).select_from(Artwork)
-        .where(Artwork.status == "visible", Artwork.kind == "fanwork")
+        db.select(func.count()).select_from(Fanwork).where(Fanwork.status == "visible")
     ) or 0
     pages = max(1, (total + ART_PER_PAGE - 1) // ART_PER_PAGE)
     if page > pages:
         page = pages
 
     rows = db.session.scalars(
-        base.order_by(Artwork.pinned.desc(), Artwork.id.desc())
+        base.order_by(Fanwork.pinned.desc(), Fanwork.id.desc())
         .offset((page - 1) * ART_PER_PAGE)
         .limit(ART_PER_PAGE)
     ).all()
 
-    author_ids = {a.user_id for a in rows}
+    # 外链作品（游戏等）单独一块，图片走网格
+    links = [r for r in rows if r.kind == "link"]
+    images = [r for r in rows if r.kind != "link"]
+
+    author_ids = {r.user_id for r in rows}
     authors = {}
     if author_ids:
         for u in db.session.scalars(db.select(User).where(User.id.in_(author_ids))).all():
             authors[u.id] = u
-    for a in rows:
-        a.author = authors.get(a.user_id)
+    for r in rows:
+        r.author = authors.get(r.user_id)
 
     my_pending = 0
     if g.user is not None:
         my_pending = db.session.scalar(
-            db.select(func.count()).select_from(Artwork).where(
-                Artwork.user_id == g.user.id, Artwork.kind == "fanwork",
-                Artwork.status == "pending"
+            db.select(func.count()).select_from(Fanwork).where(
+                Fanwork.user_id == g.user.id, Fanwork.status == "pending"
             )
         ) or 0
 
     return render_template(
         "fanwork.html",
-        items=rows,
+        links=links,
+        images=images,
         total=total,
         page=page,
         pages=pages,
         logged_in=g.user is not None,
         my_pending=my_pending,
     )
+
+
+@app.route("/fanwork/<int:fid>")
+def fanwork_detail(fid):
+    """二创详情。"""
+    row = db.session.get(Fanwork, fid)
+    if row is None:
+        abort(404)
+    if row.status != "visible":
+        can_see = (g.user is not None and
+                   (row.user_id == g.user.id or g.user.is_admin or g.user.is_developer))
+        if not can_see:
+            abort(404)
+
+    author = db.session.get(User, row.user_id)
+    comments = db.session.scalars(
+        db.select(FanworkComment).where(
+            FanworkComment.fanwork_id == fid, FanworkComment.status == "visible"
+        ).order_by(FanworkComment.id.asc())
+    ).all()
+    cusers = {}
+    if comments:
+        ids = {c.user_id for c in comments}
+        for u in db.session.scalars(db.select(User).where(User.id.in_(ids))).all():
+            cusers[u.id] = u
+
+    return render_template(
+        "fanwork_detail.html",
+        f=row,
+        author=author,
+        comments=comments,
+        cusers=cusers,
+        logged_in=g.user is not None,
+    )
+
+
+@app.route("/fanwork/upload", methods=["GET", "POST"])
+def fanwork_upload():
+    """投稿二创：图片（上传）或外链（游戏/视频）。"""
+    if g.user is None:
+        flash("请先登录再投稿", "error")
+        return redirect(url_for("login", next=url_for("fanwork_upload")))
+
+    if request.method == "GET":
+        return render_template("fanwork_upload.html")
+
+    kind = (request.form.get("kind") or "image").strip()
+    if kind not in ("image", "link"):
+        kind = "image"
+
+    title = (request.form.get("title") or "").strip()
+    desc = (request.form.get("description") or "").strip()
+    tags = (request.form.get("tags") or "").strip()
+    link_url = (request.form.get("link_url") or "").strip()
+
+    if not title:
+        flash("标题不能为空", "error")
+        return redirect(url_for("fanwork_upload"))
+
+    if kind == "link" and not link_url:
+        flash("外链作品要填链接", "error")
+        return redirect(url_for("fanwork_upload"))
+
+    row = Fanwork(
+        user_id=g.user.id,
+        title=title[:80],
+        description=desc or None,
+        kind=kind,
+        link_url=(link_url[:500] or None),
+        tags=tags[:120] or None,
+        status="pending",
+    )
+
+    # 图片 / 封面
+    def _save_pic(file_storage, stem_hint):
+        """存一张图，返回 (原图名, 缩略图名)。"""
+        if file_storage is None or not file_storage.filename:
+            return None, None
+        head = file_storage.stream.read(64)
+        file_storage.stream.seek(0)
+        sniffed = sniff_image(head)
+        if sniffed is None:
+            return None, None
+        _mime, ext = sniffed
+        stem = build_business_stem(stem_hint, "二创")
+        tmp = ART_DIR / (".upload-%s.part" % uuid.uuid4().hex)
+        try:
+            file_storage.save(tmp)
+            name = unique_link(tmp, ART_DIR, stem, ext)
+            thumb = ART_DIR / ("thumb-" + name)
+            if make_art_thumb(ART_DIR / name, thumb):
+                return name, thumb.name
+            return name, None
+        except Exception:
+            tmp.unlink(missing_ok=True)
+            app.logger.exception("二创图片保存失败")
+            return None, None
+
+    # link 的封面 / image 的正文图
+    pic = request.files.get("cover") or request.files.get("img")
+    name, thumb_name = _save_pic(pic, title)
+
+    if kind == "image":
+        if not name:
+            flash("图片作品要上传一张图", "error")
+            return redirect(url_for("fanwork_upload"))
+        row.img_path = name
+        row.thumb_path = thumb_name
+    else:
+        row.cover_path = name or thumb_name
+        if thumb_name:
+            row.thumb_path = thumb_name
+
+    try:
+        db.session.add(row)
+        db.session.commit()
+        flash("二创已提交，等管理员审核通过后就会出现在专区里", "success")
+        return redirect(url_for("fanwork_detail", fid=row.id))
+    except Exception:
+        db.session.rollback()
+        if name:
+            (ART_DIR / name).unlink(missing_ok=True)
+        app.logger.exception("插入 Fanwork 失败")
+        flash("保存失败，请稍后重试", "error")
+        return redirect(url_for("fanwork_upload"))
+
+
+@app.post("/fanwork/<int:fid>/comment")
+def fanwork_comment_add(fid):
+    """给二创留一句。"""
+    if g.user is None:
+        flash("请先登录再评论", "error")
+        return redirect(url_for("login", next=url_for("fanwork_detail", fid=fid)))
+
+    row = db.session.get(Fanwork, fid)
+    if row is None:
+        abort(404)
+
+    content = (request.form.get("content") or "").strip()
+    if not content:
+        flash("评论不能为空", "error")
+        return redirect(url_for("fanwork_detail", fid=fid))
+
+    db.session.add(FanworkComment(
+        fanwork_id=fid,
+        user_id=g.user.id,
+        content=content[:1000],
+    ))
+    db.session.commit()
+    return redirect(url_for("fanwork_detail", fid=fid) + "#comments")
+
+
+@app.post("/fanwork/<int:fid>/comment/<int:cid>/delete")
+def fanwork_comment_delete(fid, cid):
+    """删评论：本人或管理员。"""
+    if g.user is None:
+        return redirect(url_for("login"))
+    row = db.session.get(FanworkComment, cid)
+    if row is None:
+        abort(404)
+    if not (row.user_id == g.user.id or g.user.is_admin or g.user.is_developer):
+        abort(403)
+    row.status = "hidden"
+    db.session.commit()
+    return redirect(url_for("fanwork_detail", fid=fid) + "#comments")
+
+
+@app.post("/manager/fanwork/<int:fid>/<action>")
+@admin_required
+def manager_fanwork_action(fid, action):
+    """后台：审核通过 / 下架 / 删除 / 置顶。"""
+    row = db.session.get(Fanwork, fid)
+    if row is None:
+        abort(404)
+
+    if action == "approve":
+        row.status = "visible"
+    elif action == "hide":
+        row.status = "hidden"
+    elif action == "pin":
+        row.pinned = not bool(row.pinned)
+    elif action == "delete":
+        for nm in (row.img_path, row.thumb_path, row.cover_path):
+            if nm:
+                try:
+                    (ART_DIR / nm).unlink(missing_ok=True)
+                except Exception:
+                    pass
+        db.session.delete(row)
+    else:
+        abort(400)
+
+    db.session.commit()
+    flash("已处理", "success")
+    return redirect(request.referrer or url_for("manager_art"))
 
 
 @app.route("/art/upload", methods=["GET", "POST"])

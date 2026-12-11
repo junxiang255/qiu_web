@@ -1,0 +1,205 @@
+{# 二创专区：投稿页 #}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <META HTTP-EQUIV="pragma" CONTENT="no-cache">
+    <title>投稿二创 · 小秋的垃圾站</title>
+    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/font.css') }}">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; min-height: 100vh;
+            background: linear-gradient(rgba(255,255,255,.16), rgba(255,255,255,.26)),
+                        url("{{ url_for('static', filename='img/background.png') }}") center/cover no-repeat fixed;
+            font-family: "筑紫A圆体D", system-ui, sans-serif;
+            color: #1f1f1f;
+        }
+        .wrap { width: min(680px, 92vw); margin: 26px auto 0; padding-bottom: 7vh; }
+
+        .bar {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 18px; margin-bottom: 18px;
+            border-radius: 20px;
+            background: rgba(255,255,255,.82);
+            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255,255,255,.7);
+            box-shadow: 0 8px 26px rgb(0 0 0 / .12);
+        }
+        .bar a {
+            padding: 6px 14px; border-radius: 10px;
+            font-size: .8rem; font-weight: 600; color: #333; text-decoration: none;
+            background: rgba(255,255,255,.7); border: 1px solid rgba(0,0,0,.06);
+        }
+        .bar a:hover { background: rgba(47,184,160,.16); text-decoration: none; }
+        .bar .t { font-size: .95rem; font-weight: 800; color: #1a4a40; letter-spacing: 2px; }
+        .bar .spacer { flex: 1 1 auto; }
+
+        .card {
+            padding: 24px 26px; border-radius: 22px;
+            background: rgba(255,255,255,.9);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,.72);
+            box-shadow: 0 12px 36px rgb(0 0 0 / .1);
+        }
+
+        h1 { margin: 0 0 6px; font-size: 1.35rem; font-weight: 900; color: #1a4a40; letter-spacing: 2px; }
+        .sub { margin: 0 0 20px; font-size: .8rem; color: #8fa8a2; }
+
+        .flash { padding: 10px 14px; margin-bottom: 14px; font-size: .84rem; border-radius: 10px; }
+        .flash.error { background: rgba(255,107,107,.14); color: #b23b3b; }
+
+        label { display: block; font-size: .76rem; font-weight: 700; color: #5b7a73; margin-bottom: 5px; }
+        .field { margin-bottom: 16px; }
+
+        input[type=text], textarea {
+            width: 100%; padding: 10px 13px; font-family: inherit; font-size: .86rem;
+            border-radius: 11px; border: 1px solid rgba(0,0,0,.1); background: #fdfefd;
+        }
+        input[type=text]:focus, textarea:focus {
+            outline: none; border-color: rgba(47,184,160,.6);
+            box-shadow: 0 0 0 3px rgba(47,184,160,.16);
+        }
+        textarea { resize: vertical; min-height: 76px; }
+
+        /* 类型切换 */
+        .kinds { display: flex; gap: 10px; margin-bottom: 16px; }
+        .kind-btn {
+            flex: 1 1 0; padding: 12px 14px; text-align: center; cursor: pointer;
+            font-family: inherit; font-size: .84rem; font-weight: 700;
+            border-radius: 12px; border: 1px solid rgba(0,0,0,.08);
+            background: rgba(255,255,255,.8); color: #5b7a73;
+            transition: all .22s ease;
+        }
+        .kind-btn.on {
+            color: #fff; border-color: transparent;
+            background: linear-gradient(135deg, #2fb8a0, #4fc3b0);
+            box-shadow: 0 4px 14px rgb(47 184 160 / .3);
+        }
+        .kind-btn small { display: block; font-size: .68rem; font-weight: 500; opacity: .8; margin-top: 2px; }
+
+        .hint { font-size: .72rem; color: #9ab3ad; margin-top: 5px; line-height: 1.6; }
+
+        input[type=file] {
+            width: 100%; padding: 9px 12px; font-family: inherit; font-size: .8rem;
+            border-radius: 11px; border: 1px dashed rgba(47,184,160,.4); background: rgba(240,247,245,.6);
+        }
+
+        .submit {
+            width: 100%; padding: 13px; margin-top: 8px;
+            font-family: inherit; font-size: .92rem; font-weight: 800; letter-spacing: 3px;
+            color: #fff; border: none; border-radius: 13px; cursor: pointer;
+            background: linear-gradient(135deg, #2fb8a0, #4fc3b0);
+            box-shadow: 0 6px 20px rgb(47 184 160 / .34);
+            transition: all .25s ease;
+        }
+        .submit:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+        .hide { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="wrap">
+    <header class="bar">
+        <a href="{{ url_for('fanwork_gallery') }}">← 二创专区</a>
+        <span class="t">投稿二创</span>
+        <span class="spacer"></span>
+    </header>
+
+    <section class="card">
+        <h1>投稿二创</h1>
+        <p class="sub">同人图、梗图、同人游戏、改编作品都行。提交后等管理员审核，通过就会出现在专区里。</p>
+
+        {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+        {% endwith %}
+
+        <form method="post" action="{{ url_for('fanwork_upload') }}" enctype="multipart/form-data" id="fwForm">
+            <input type="hidden" name="kind" id="kindInput" value="image">
+
+            <div class="kinds">
+                <button type="button" class="kind-btn on" data-kind="image">
+                    图片作品<small>同人图 / 梗图</small>
+                </button>
+                <button type="button" class="kind-btn" data-kind="link">
+                    外链作品<small>游戏 / 视频 / 站外页面</small>
+                </button>
+            </div>
+
+            <div class="field">
+                <label>标题</label>
+                <input type="text" name="title" maxlength="80" required placeholder="给你的作品起个名字">
+            </div>
+
+            <div class="field">
+                <label>简介（可选）</label>
+                <textarea name="description" maxlength="1000" placeholder="说说这是什么、原作是什么、怎么玩…"></textarea>
+            </div>
+
+            <div class="field">
+                <label>标签（可选，逗号分隔）</label>
+                <input type="text" name="tags" maxlength="120" placeholder="例如 同人图, 梗图, 奥特曼">
+            </div>
+
+            {# 图片作品 #}
+            <div class="field" id="imgField">
+                <label>上传图片</label>
+                <input type="file" name="img" accept="image/*">
+                <div class="hint">支持 jpg / png / gif / webp，建议 5MB 以内</div>
+            </div>
+
+            {# 外链作品 #}
+            <div class="field hide" id="linkField">
+                <label>作品链接</label>
+                <input type="text" name="link_url" maxlength="500" placeholder="https://…">
+                <div class="hint">点开就是你的作品，比如游戏页面、视频地址</div>
+            </div>
+
+            <div class="field hide" id="coverField">
+                <label>封面图（可选，但强烈建议）</label>
+                <input type="file" name="cover" accept="image/*">
+                <div class="hint">不传的话卡片上就是一块空白</div>
+            </div>
+
+            <button class="submit" type="submit">提交审核</button>
+        </form>
+    </section>
+</div>
+
+<script>
+(function () {
+    'use strict';
+    var kindInput = document.getElementById('kindInput');
+    var imgField = document.getElementById('imgField');
+    var linkField = document.getElementById('linkField');
+    var coverField = document.getElementById('coverField');
+    var btns = document.querySelectorAll('.kind-btn');
+
+    function setKind(k) {
+        kindInput.value = k;
+        btns.forEach(function (b) {
+            b.classList.toggle('on', b.getAttribute('data-kind') === k);
+        });
+        if (k === 'image') {
+            imgField.classList.remove('hide');
+            linkField.classList.add('hide');
+            coverField.classList.add('hide');
+        } else {
+            imgField.classList.add('hide');
+            linkField.classList.remove('hide');
+            coverField.classList.remove('hide');
+        }
+    }
+
+    btns.forEach(function (b) {
+        b.addEventListener('click', function () {
+            setKind(this.getAttribute('data-kind'));
+        });
+    });
+})();
+</script>
+</body>
+</html>

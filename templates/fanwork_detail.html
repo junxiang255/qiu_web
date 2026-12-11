@@ -1,0 +1,240 @@
+{# 二创专区：详情页 #}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <META HTTP-EQUIV="pragma" CONTENT="no-cache">
+    <title>{{ f.title }} · 二创专区</title>
+    <meta name="description" content="{{ f.title }} —— {{ f.description or '二创专区' }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/font.css') }}">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; min-height: 100vh;
+            background: linear-gradient(rgba(255,255,255,.16), rgba(255,255,255,.26)),
+                        url("{{ url_for('static', filename='img/background.png') }}") center/cover no-repeat fixed;
+            font-family: "筑紫A圆体D", system-ui, sans-serif;
+            color: #1f1f1f;
+        }
+        html, body { max-width: 100%; overflow-x: hidden; }
+        .wrap { width: min(980px, 92vw); margin: 26px auto 0; padding-bottom: 7vh; }
+
+        .bar {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 18px; margin-bottom: 18px;
+            border-radius: 20px;
+            background: rgba(255,255,255,.82);
+            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255,255,255,.7);
+            box-shadow: 0 8px 26px rgb(0 0 0 / .12);
+        }
+        .bar a {
+            padding: 6px 14px; border-radius: 10px;
+            font-size: .8rem; font-weight: 600; color: #333; text-decoration: none;
+            background: rgba(255,255,255,.7); border: 1px solid rgba(0,0,0,.06);
+            transition: all .25s ease;
+        }
+        .bar a:hover { background: rgba(47,184,160,.16); text-decoration: none; }
+        .bar .t { font-size: .9rem; font-weight: 800; color: #1a4a40; letter-spacing: 1px;
+                  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .bar .spacer { flex: 1 1 auto; }
+
+        .card {
+            padding: 24px 28px; border-radius: 22px; margin-bottom: 16px;
+            background: rgba(255,255,255,.88);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,.72);
+            box-shadow: 0 12px 36px rgb(0 0 0 / .1);
+        }
+
+        .head { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+        .title { margin: 0; font-size: 1.6rem; font-weight: 900; color: #1a4a40; letter-spacing: 1px; }
+        .author { font-size: .86rem; font-weight: 700; color: #2b7a6a; }
+        .desc { font-size: .88rem; line-height: 1.9; color: #4a5a56; white-space: pre-wrap; }
+        .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .tags span {
+            padding: 3px 11px; font-size: .7rem; font-weight: 600;
+            color: #2b7a6a; border-radius: 999px;
+            background: rgba(47,184,160,.14); border: 1px solid rgba(47,184,160,.26);
+        }
+
+        .media { border-radius: 16px; overflow: hidden; background: #eef7f5; }
+        .media img { width: 100%; display: block; }
+        .media-link {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            padding: 40px 20px; text-decoration: none;
+            font-size: 1rem; font-weight: 800; letter-spacing: 2px; color: #fff;
+            background: linear-gradient(135deg, #2fb8a0, #4fc3b0);
+            transition: filter .25s ease;
+        }
+        .media-link:hover { filter: brightness(1.06); text-decoration: none; color: #fff; }
+
+        /* 评论 */
+        .cmts-h { margin: 0 0 14px; font-size: 1rem; font-weight: 800; color: #1a4a40; }
+        .cmts-h span { color: #8fa8a2; font-size: .82rem; font-weight: 600; }
+
+        .cmt-form textarea {
+            width: 100%; padding: 12px 14px; font-family: inherit; font-size: .86rem;
+            border-radius: 12px; border: 1px solid rgba(0,0,0,.1); background: #fdfefd;
+            resize: vertical; min-height: 76px;
+        }
+        .cmt-form textarea:focus {
+            outline: none; border-color: rgba(47,184,160,.6);
+            box-shadow: 0 0 0 3px rgba(47,184,160,.18);
+        }
+        .cmt-form-foot {
+            display: flex; align-items: center; gap: 10px; margin-top: 10px;
+        }
+        .cmt-tip { flex: 1 1 auto; font-size: .74rem; color: #8fa8a2; }
+        .btn {
+            padding: 9px 22px; font-family: inherit; font-size: .84rem; font-weight: 700;
+            color: #fff; border: none; border-radius: 11px; cursor: pointer;
+            background: linear-gradient(135deg, #2fb8a0, #4fc3b0);
+            box-shadow: 0 4px 14px rgb(47 184 160 / .3);
+            transition: all .25s ease;
+        }
+        .btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+        .cmt-login {
+            padding: 16px; text-align: center; font-size: .84rem; color: #8fa8a2;
+            border-radius: 12px; background: rgba(240,247,245,.8);
+        }
+        .cmt-login a { color: #2b7a6a; font-weight: 700; }
+
+        .cmt-list { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+        .cmt {
+            display: flex; gap: 10px; align-items: flex-start;
+            padding: 12px 14px; border-radius: 12px;
+            background: rgba(240,247,245,.72);
+        }
+        .cmt-av {
+            flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%;
+            overflow: hidden; display: grid; place-items: center;
+            font-size: .8rem; font-weight: 700; color: #2b7a6a;
+            background: rgba(47,184,160,.18);
+        }
+        .cmt-av img { width: 100%; height: 100%; object-fit: cover; }
+        .cmt-main { flex: 1 1 auto; min-width: 0; }
+        .cmt-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+        .cmt-name { font-size: .8rem; font-weight: 700; color: #22333a; text-decoration: none; }
+        .cmt-time { font-size: .7rem; color: #a5b8b3; }
+        .cmt-body { margin-top: 4px; font-size: .84rem; line-height: 1.7; color: #33413d; white-space: pre-wrap; word-break: break-word; }
+        .cmt-del {
+            flex: 0 0 auto; padding: 3px 9px; font-size: .68rem; color: #b23b3b;
+            background: rgba(255,107,107,.12); border: 1px solid rgba(255,107,107,.3);
+            border-radius: 8px; cursor: pointer; font-family: inherit;
+        }
+
+        .empty-cmt { padding: 24px; text-align: center; font-size: .82rem; color: #a5b8b3; }
+
+        @media (max-width: 640px) {
+            .wrap { width: 94vw; margin-top: 16px; }
+            .card { padding: 18px 16px; }
+            .title { font-size: 1.25rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrap">
+    <header class="bar">
+        <a href="{{ url_for('fanwork_gallery') }}">← 二创专区</a>
+        <span class="t">{{ f.title }}</span>
+        <span class="spacer"></span>
+        <a href="/index.html">首页</a>
+    </header>
+
+    <section class="card">
+        <div class="head">
+            <h1 class="title">{{ f.title }}</h1>
+            <div class="author">作者：{{ author.display_name if author else '群友' }}</div>
+            {% if f.description %}
+            <div class="desc">{{ f.description }}</div>
+            {% endif %}
+            {% if f.tags %}
+            <div class="tags">
+                {% for tg in f.tags.split(',') %}<span>{{ tg.strip() }}</span>{% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        {% if f.is_link %}
+        <div class="media">
+            {% if f.cover_url %}
+            <img src="{{ f.cover_url }}" alt="{{ f.title }}" loading="lazy" decoding="async">
+            {% endif %}
+            <a class="media-link" href="{{ f.link_url }}" target="_blank" rel="noopener">
+                ▶ 打开作品
+            </a>
+        </div>
+        {% elif f.image_url %}
+        <div class="media">
+            <img src="{{ f.image_url }}" alt="{{ f.title }}" loading="lazy" decoding="async">
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="card" id="comments">
+        <h2 class="cmts-h">评论 <span>{{ comments|length }}</span></h2>
+
+        {% if logged_in %}
+        <form class="cmt-form" method="post" action="{{ url_for('fanwork_comment_add', fid=f.id) }}">
+            <textarea name="content" maxlength="1000" rows="3" placeholder="说点什么…" required></textarea>
+            <div class="cmt-form-foot">
+                <button type="button" class="emoji-btn" data-emoji-btn="#fw-cmt" title="插入表情">😊</button>
+                <span class="cmt-tip">友善发言</span>
+                <button class="btn" type="submit">发表</button>
+            </div>
+        </form>
+        {% else %}
+        <div class="cmt-login">
+            想评论？<a href="{{ url_for('login', next=request.path) }}">先登录</a>
+        </div>
+        {% endif %}
+
+        {% if comments %}
+        <ul class="cmt-list">
+            {% for c in comments %}
+            {% set cu = cusers.get(c.user_id) %}
+            <li class="cmt">
+                <div class="cmt-av">
+                    {% if cu %}
+                    <img src="https://q.qlogo.cn/headimg_dl?dst_uin={{ cu.qq_id }}&spec=100&img_type=jpg"
+                         alt="{{ cu.display_name }}" loading="lazy"
+                         onerror="this.style.display='none';this.nextElementSibling.style.display='grid';">
+                    <span style="display:none;">{{ cu.display_name[:1] }}</span>
+                    {% else %}
+                    <span>?</span>
+                    {% endif %}
+                </div>
+                <div class="cmt-main">
+                    <div class="cmt-head">
+                        {% if cu %}
+                        <a class="cmt-name" href="{{ url_for('user_profile', uid=cu.id) }}">{{ cu.display_name }}</a>
+                        {% else %}
+                        <span class="cmt-name">群友</span>
+                        {% endif %}
+                        <span class="cmt-time">{{ c.created_at.strftime('%m-%d %H:%M') if c.created_at else '' }}</span>
+                    </div>
+                    <div class="cmt-body">{{ c.content|emoji }}</div>
+                </div>
+                {% if logged_in and (c.user_id == g.user.id or g.user.is_admin or g.user.is_developer) %}
+                <form method="post" action="{{ url_for('fanwork_comment_delete', fid=f.id, cid=c.id) }}"
+                      onsubmit="return confirm('删掉这条评论？');">
+                    <button class="cmt-del" type="submit">删除</button>
+                </form>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty-cmt">还没有人评论</div>
+        {% endif %}
+    </section>
+</div>
+
+<script src="/static/js/emoji.js"></script>
+</body>
+</html>
