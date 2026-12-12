@@ -1610,6 +1610,28 @@ def before_request():
     g.user = user
 
 
+@app.template_global()
+def csrf_token():
+    """仅在后台模板需要时，为当前会话生成令牌。"""
+    if not session.get('_csrf'):
+        session['_csrf'] = secrets.token_urlsafe(32)
+    return session['_csrf']
+
+
+@app.before_request
+def csrf_guard():
+    """后台写操作同时支持普通表单和同站 fetch 请求。"""
+    if request.method not in ('POST', 'PUT', 'PATCH', 'DELETE'):
+        return
+    if not request.path.startswith('/manager/'):
+        return
+
+    expected = session.get('_csrf')
+    sent = request.headers.get('X-CSRF-Token') or request.form.get('_csrf', '')
+    if not expected or not sent.isascii() or not secrets.compare_digest(expected, sent):
+        abort(400, '页面已过期，请刷新后重试。')
+
+
 @app.context_processor
 def context_processor():
     return{
@@ -3730,7 +3752,7 @@ def api_me():
 
 
 @app.route("/manager/top_name" ,methods=["POST"])
-@login_required
+@admin_required
 def manager_top_name():
     """保存本周榜单：有记录就改，没有就建（原来每次 INSERT，点几次就多几条）。"""
     row = db.session.scalars(db.select(Ranking).order_by(Ranking.id)).first()

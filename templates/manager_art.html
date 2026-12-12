@@ -355,7 +355,10 @@
         btn.disabled = true;
         fetch('/manager/art/' + aid + '/pin', {
             method: 'POST',
-            headers: { 'X-Requested-With': 'fetch' },
+            headers: {
+                'X-Requested-With': 'fetch',
+                'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content
+            },
             credentials: 'same-origin'
         })
         .then(function (r) { return r.json(); })

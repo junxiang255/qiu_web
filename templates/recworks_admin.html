@@ -507,6 +507,7 @@
             btn.disabled = true;
             fetch('/manager/recWorks/' + id + '/pin', {
                 method: 'POST',
+                headers: { 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content },
                 cache: 'no-store'
             })
                 .then(function (r) { return r.json(); })
