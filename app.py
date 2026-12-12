@@ -3797,6 +3797,63 @@ def background():
     """兼容旧的前端背景图地址。"""
     return send_from_directory(os.path.join(app.static_folder, "img"), "background.png")
 
+@app.get("/api/github-contributions.svg")
+def github_contributions_svg():
+    """GitHub 贡献图：服务端抓一次、缓存一段时间，抓不到就继续用上一份。
+
+    页面里 <img src> 直接引这个地址。带 ?refresh=1 可以强制重新抓。
+    缓存文件就是 static/img 下那张 SVG，所以就算这个路由以后挂了，
+    直接访问静态文件也能看到上一次的图。
+    """
+    import urllib.request
+
+    cache = GITHUB_CHART_PATH
+    force = (request.args.get("refresh") or "").lower() in ("1", "true", "yes", "y")
+
+    age = None
+    if cache.exists():
+        age = time.time() - cache.stat().st_mtime
+
+    need_fetch = force or age is None or age > GITHUB_CHART_TTL
+
+    if need_fetch:
+        try:
+            req = urllib.request.Request(
+                GITHUB_CHART_URL % GITHUB_LOGIN,
+                headers={"User-Agent": "qiu_web/1.0 (+%s)" % SITE_BASE},
+            )
+            with urllib.request.urlopen(req, timeout=20) as r:
+                body = r.read()
+
+            # 只接受真正的 SVG，防止把错误页写进缓存
+            if b"<svg" in body[:600] and len(body) > 2000:
+                cache.parent.mkdir(parents=True, exist_ok=True)
+                tmp = cache.with_name(cache.name + ".tmp")
+                tmp.write_bytes(body)
+                tmp.replace(cache)
+                app.logger.info("GitHub 贡献图已更新：%d 字节", len(body))
+            else:
+                app.logger.warning("GitHub 贡献图返回的不是 SVG，跳过")
+        except Exception:
+            # 抓不到就用旧图，不打断页面
+            app.logger.warning("GitHub 贡献图抓取失败，继续用缓存", exc_info=True)
+
+    if cache.exists():
+        age = int(time.time() - cache.stat().st_mtime)
+        resp = Response(cache.read_bytes(), mimetype="image/svg+xml")
+        resp.headers["Cache-Control"] = "public, max-age=600"
+        resp.headers["X-Chart-Age"] = str(age)
+        return resp
+
+    fallback = (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="828" height="128" '
+        'viewBox="0 0 828 128"><text x="14" y="70" font-family="sans-serif" '
+        'font-size="13" fill="#9aa4a0">贡献图暂时取不到，稍后再试</text></svg>'
+    )
+    return Response(fallback, mimetype="image/svg+xml")
+
+
+
 
 @app.route("/login",methods=["GET","POST"])
 def login():
