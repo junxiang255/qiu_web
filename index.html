@@ -14,10 +14,11 @@
     <meta name="description" content="小秋の垃圾桶是一个喜欢 ACG 和 Galgame 的 QQ 群。来看看群友推荐的作品、原创画作和二创，或者进来聊两句。群号 707983601。">
     <link rel="icon" href="/static/img/favicon.ico">
     <style>
+@font-face{font-family:"筑紫A圆体D";src:url("/static/fonts/font.ttf") format("truetype");font-display:swap}
 *{box-sizing:border-box}
 :root{--ink:#193655;--blue:#096bd9;--bg:#fffbfc;--muted:#56718f}
 html{scroll-behavior:smooth;scroll-padding-top:25px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "筑紫A圆体D","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
 [hidden]{display:none!important}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 button,a{color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s,background-color .2s,transform .2s,box-shadow .2s}
@@ -32,7 +33,7 @@ h1,h2,h3,p{margin:0}
 header{position:relative;z-index:4;background:white;box-shadow:0 2px 13px #1848810a}
 .bar,.brand,.main-nav,.tools,.tools>a,.main-nav a,.actions,.actions>a,.actions button,.heading,h2,.heading a,footer .wrap,.footlinks,#pager,#pages{display:flex;align-items:center}
 .bar{height:76px;justify-content:space-between;font-size:16px;font-weight:600;white-space:nowrap}
-.brand{min-height:44px;font-size:22px;letter-spacing:.02em;gap:9px;font-weight:800;-webkit-text-stroke:.3px}
+.brand{min-height:44px;font-size:22px;letter-spacing:.02em;gap:9px;font-weight:800;-webkit-text-stroke:0}
 .mark{width:46px;height:46px}
 .group-avatar{border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px white,0 0 0 3px #e5edfa;flex:none}
 .bar .brand{gap:11px}
@@ -65,7 +66,7 @@ header{position:relative;z-index:4;background:white;box-shadow:0 2px 13px #18488
 .wave{height:9%;bottom:-1px}
 .intro{padding-bottom:2.8%;padding-left:0}
 @media(min-width:1950px){.hero{height:40vw}.intro{width:80%;margin-left:10%}}
-.greeting{display:flex;align-items:center;gap:11px;color:#0c5faf;font:bold clamp(14px,1.15vw,18px)/1.25 Arial,sans-serif;letter-spacing:.2em}
+.greeting{display:flex;align-items:center;gap:11px;color:#0c5faf;font:bold clamp(14px,1.15vw,18px)/1.25 "筑紫A圆体D",Arial,sans-serif;letter-spacing:.2em}
 .sun{width:17px;height:17px;color:#ffba38}
 h1{position:relative;width:min(39.4vw,575px);margin:17px 0 0;color:#183961}
 .word{display:block;width:100%;aspect-ratio:620/106;filter:drop-shadow(0 4px 0 #ffffffbc)}
@@ -81,7 +82,7 @@ h1{position:relative;width:min(39.4vw,575px);margin:17px 0 0;color:#183961}
 .join{padding:0 29px;font-size:18px;font-weight:700;background:#096fe0;box-shadow:0 7px 20px #187cef45,inset 0 2px #ffffff35}
 .qq{width:23px;height:23px}
 #copy-id{border:1px solid #c5e1fc;background:#fffffff2;border-radius:99px;padding:0 22px;color:#35577d;box-shadow:0 5px 14px #1659a012;gap:7px}
-#copy-id b{font:600 17px Arial,sans-serif;letter-spacing:.045em}
+#copy-id b{font:600 17px "筑紫A圆体D",Arial,sans-serif;letter-spacing:.045em}
 #copy-id .i{margin-left:4px;color:#4686d1;width:18px}
 #notice{position:absolute;top:calc(100% + 9px);background:#153761ea;color:white;border-radius:10px;font-size:14px;padding:5px 14px}
 #notice:empty{display:none}
@@ -117,21 +118,32 @@ h3{font-size:clamp(20px,1.53vw,24px);letter-spacing:.02em}
 .card:hover .little{animation:twinkle 2.6s infinite}
 /* 群友列表 */
 #members{margin-top:58px}
-#mb-count{font:600 17px Arial,sans-serif;color:#58799b;letter-spacing:0}
-#member-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px 20px}
-.member{display:grid;grid-template-columns:48px auto minmax(0,1fr);gap:4px 8px;align-items:center;background:white;padding:17px;border:1px solid #dfebf8;border-radius:18px}
-.member img,.fb{width:46px;height:46px;object-fit:cover;border-radius:50%;grid-row:1/3}
-.fb{display:grid;place-items:center;color:#247ad2;background:#e3f3ff;font-size:22px;font-weight:600}
+#mb-count{display:inline-flex;align-items:center;justify-content:center;min-width:40px;padding:0 10px;height:26px;border-radius:20px;font-size:15px;letter-spacing:0;font-weight:500;background:#e6f2ff;color:#2669b3}
+#mb-count:empty{display:none}
+#member-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.member{--ring:#e5eef8;--accent:#526983;--light:#eff5fb;min-width:0;position:relative;display:grid;align-items:center;grid-template-columns:56px minmax(0,1fr);gap:5px 14px;background:white;padding:19px;border:1px solid #e5edf6;border-radius:20px;box-shadow:0 4px 11px #24436b04;transition:transform .24s,box-shadow .24s,border-color .24s}
+.member:hover{color:#135ba4;border-color:#acd4ff}
+.portrait{box-sizing:border-box;position:relative;width:56px;height:56px;border-radius:50%;grid-row:1/3;padding:2px;background:var(--ring)}
+.portrait img,.member .fb{width:100%;height:100%;border-radius:50%;border:2px solid white;object-fit:cover;display:block}
+.fb,.member .fb{display:grid;place-items:center;color:#247ad2;background:#e3f3ff;font-size:21px;font-weight:500;border-radius:50%}
+.portrait svg{position:absolute;width:22px;height:22px;right:-2px;bottom:-2px;border-radius:50%;box-shadow:0 0 0 2px #fff;background:var(--badge);padding:3px;color:white;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.member[data-role="dev"]{--ring:linear-gradient(145deg,var(--dev-1,#83b6fc),var(--dev-2,#faadc5),var(--dev-3,#ffd776),var(--dev-4,#80d7de),var(--dev-5,#8fbafb));--badge:#438ffa;--light:#deecff;--accent:#155cad;background:linear-gradient(110deg,#f1f7ff,white);border-color:#d1e6ff}
+.member[data-role="owner"]{--ring:#ffd581;--badge:#ed9d28;--light:#ffedc6;--accent:#8b5106;background:linear-gradient(110deg,#fff8e9,white);border-color:#fae4b7}
+.member[data-role="admin"]{--ring:#ffadc1;--badge:#f27794;--light:#ffe5ec;--accent:#a33156;background:linear-gradient(110deg,#fff3f6,white);border-color:#ffdae4}
 .nm,.tag{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nm{font-weight:600;grid-column:2/4}
-.lv,.tag{font-size:12px;line-height:19px;color:#526982}
-.lv{font-weight:700;border-radius:6px;padding:0 6px;background:#edf3f9}
-.green{background:#d9f7ec;color:#13654a}
-.blue{background:#dfedff;color:#1756ac}
-.gold,.owner{color:#955207;background:#fff3d6}
-.purple,.admin{color:#993863;background:#ffeeef}
-.tag{justify-self:start;border-radius:6px;padding:0 4px;max-width:100%}
-.dev{background:linear-gradient(100deg,var(--dev-1,#b3deff),var(--dev-2,#f9d7ee),var(--dev-3,#ffe5bf),var(--dev-4,#cae8ff),var(--dev-5,#a0eae1));color:#10243c;text-shadow:0 1px 2px white}
+.nm{font-weight:600;line-height:1.48;font-size:17px;letter-spacing:.015em}
+.meta{display:flex;align-items:center;gap:9px;min-width:0}
+.lv,.tag{font-size:13px;line-height:21px;color:var(--accent)}
+.lv{display:inline-flex;align-items:center;font-size:12px;font-weight:600;letter-spacing:.02em;padding:0 7px;border-radius:7px;background:var(--light);flex:none}
+.lv.green{background:#dff6ec;color:#146c51}
+.lv.blue{background:#dfedff;color:#1756ac}
+.lv.gold{background:#fff0ca;color:#8c4c0e}
+.lv.purple{background:#ffeaf6;color:#983769}
+.tag{min-width:0}
+.member[data-role]:not([data-role=""]) .tag{font-weight:600}
+.heading .ranking{color:#865010;gap:7px}
+.ranking .cup{width:22px;height:22px}
+
 #status{text-align:center;color:var(--muted);padding:36px 0}
 #status button,#status a{color:#096dc8;padding:10px}
 #pager{margin-top:30px;justify-content:center;gap:6px}
@@ -173,7 +185,9 @@ dialog button{padding:11px 25px;float:right}
     .card{min-height:112px;border-radius:18px}
     .card p{font-size:12px}
     h3{font-size:18px}
-    .member{padding:13px}
+    .member{padding:15px 12px;gap:4px 10px;grid-template-columns:50px minmax(0,1fr)}
+    .portrait{width:50px;height:50px}
+    .nm{font-size:16px}
 }
 @media(max-width:940px){
     .main-nav{display:none}
@@ -205,7 +219,7 @@ dialog button{padding:11px 25px;float:right}
     .greeting{font-size:12px;gap:7px}
     .sun{width:13px;height:13px}
     h1{width:min(73vw,355px);margin:12px auto 0}
-    .plane{width:23%;right:-5%;top:-62%}
+    .plane{width:23%;right:-3%;top:-62%}
     .one{right:102%;top:0}
     .two{right:105%}
     .intro p{font-size:15px;margin-top:17px}
@@ -233,19 +247,26 @@ dialog button{padding:11px 25px;float:right}
     .card p{font-size:12px;margin-top:0}
     .sticker{bottom:0;right:5%;width:46%;max-width:78px}
     #members{margin-top:29px}
-    .member{padding:12px 8px;grid-template-columns:37px auto minmax(0,1fr);gap:3px 5px;font-size:14px;border-radius:14px}
-    .member img,.fb{width:35px;height:35px}
-    .tag,.lv{font-size:11px;padding:0 3px}
+    .member{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:15px 6px 13px;border-radius:17px}
+    .nm{font-size:15px;margin-top:3px;max-width:100%}
+    .meta{max-width:100%;gap:6px}
+    .tag{font-size:12px}
+    .lv{font-size:11px;line-height:20px;padding:0 5px}
+    #mb-count{font-size:13px;height:23px;min-width:30px;padding:0 6px}
+    .heading .ranking{gap:4px;font-size:13px}
+    .ranking .cup{width:18px;height:18px}
     #pager{gap:1px}
     #pages button{min-width:36px}
     footer .wrap{flex-direction:column;gap:9px;padding:22px 0}
     .footlinks{gap:15px;font-size:13px}
 }
-@media(max-width:380px){
+@media(max-width:400px){
     .tools .music,.tools .daily{min-width:34px;width:34px}
     .bar{width:94%}
     .brand{font-size:15px}
-    .tools{gap:4px}
+    .tools{gap:clamp(4px,calc(10vw - 28px),10px)}
+    .heading .ranking .i{display:none}
+    #friends{gap:5px;font-size:19px}
     .mark{width:31px;height:31px}
     .tools .me{padding:0 8px}
     .actions .join,#copy-id{padding:0 12px;font-size:14px}
@@ -292,21 +313,48 @@ dialog button{padding:11px 25px;float:right}
 .plane{overflow:visible;pointer-events:none}
 .aircraft{transform-origin:156px 25px;animation:float-plane 3.8s ease-in-out infinite}
 @keyframes float-plane{50%{transform:translate(3px,-5px) rotate(-5deg)}}
-@supports(offset-path:path('M0 0L1 1')){
-    .flight{offset-path:path('M3 66C39 74 77 47 66 34S33 55 66 60Q99 66 142 29');offset-anchor:0 0;offset-rotate:0deg;offset-distance:100%;animation:fly-in 12s linear infinite}
-    .aircraft{translate:-142px -29px}
-    .ink-path{animation:trace-route 12s linear infinite}
-    @keyframes fly-in{
-        0%,2%{offset-distance:0%;opacity:0}
-        4%{opacity:1}
-        17%,97%{offset-distance:100%;opacity:1}
-        100%{offset-distance:100%;opacity:0}
-    }
-    @keyframes trace-route{
-        0%,2%{stroke-dashoffset:100;opacity:1}
-        17%,97%{stroke-dashoffset:0;opacity:1}
-        100%{stroke-dashoffset:0;opacity:0}
-    }
+/* 从航线按等弧长采样，在 SVG 自身坐标系中运动。 */
+.flight{animation:fly-in 12s linear infinite}
+.ink-path{animation:trace-route 12s linear infinite}
+@keyframes fly-in{
+    0%,2%{transform:translate(-139.0px,37.0px);opacity:0}
+    2.5%{transform:translate(-131.8px,38.1px);}
+    3%{transform:translate(-124.5px,38.4px);}
+    3.5%{transform:translate(-117.3px,38.0px);}
+    4%{transform:translate(-110.1px,36.7px);opacity:1}
+    4.5%{transform:translate(-103.1px,34.8px);}
+    5%{transform:translate(-96.3px,32.2px);}
+    5.5%{transform:translate(-89.8px,28.8px);}
+    6%{transform:translate(-83.8px,24.7px);}
+    6.5%{transform:translate(-78.5px,19.8px);}
+    7%{transform:translate(-74.7px,13.6px);}
+    7.5%{transform:translate(-75.0px,6.5px);}
+    8%{transform:translate(-80.5px,2.2px);}
+    8.5%{transform:translate(-87.3px,4.1px);}
+    9%{transform:translate(-91.9px,9.7px);}
+    9.5%{transform:translate(-93.4px,16.8px);}
+    10%{transform:translate(-91.1px,23.6px);}
+    10.5%{transform:translate(-85.5px,28.1px);}
+    11%{transform:translate(-78.6px,30.5px);}
+    11.5%{transform:translate(-71.4px,31.6px);}
+    12%{transform:translate(-64.1px,31.8px);}
+    12.5%{transform:translate(-56.9px,31.0px);}
+    13%{transform:translate(-49.8px,29.4px);}
+    13.5%{transform:translate(-42.9px,27.2px);}
+    14%{transform:translate(-36.1px,24.3px);}
+    14.5%{transform:translate(-29.6px,21.1px);}
+    15%{transform:translate(-23.4px,17.4px);}
+    15.5%{transform:translate(-17.3px,13.4px);}
+    16%{transform:translate(-11.3px,9.1px);}
+    16.5%{transform:translate(-5.6px,4.7px);}
+    17%{transform:translate(0.0px,0.0px);}
+    97%{transform:translate(0,0);opacity:1}
+    100%{transform:translate(0,0);opacity:0}
+}
+@keyframes trace-route{
+    0%,2%{stroke-dashoffset:100;opacity:1}
+    17%,97%{stroke-dashoffset:0;opacity:1}
+    100%{stroke-dashoffset:0;opacity:0}
 }
 .sun{animation:shine 3.5s ease-in-out infinite}
 .sun:last-child{animation-delay:-1.75s}
@@ -532,7 +580,7 @@ dialog button{padding:11px 25px;float:right}
         <section id="members" aria-labelledby="friends">
             <div class="heading">
                 <h2 id="friends"><svg aria-hidden="true" class="i"><use href="#people"/></svg>群友名册 <span id="mb-count"></span></h2>
-                <a href="/ew.html">本周乐色王 <svg aria-hidden="true" class="i"><use href="#arrow"/></svg></a>
+                <a class="ranking" href="/ew.html"><svg class="cup" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6H2q0 7 6 7m10-7h4q0 7-6 7M12 15v5m-4 1h8" stroke="#df9221" fill="none" stroke-width="2" stroke-linecap="round"/><path d="M5 3h14q0 13-7 13T5 3" fill="#ffbd42"/><path d="m12 5 1.3 2.4 2.7.4-2 2 .5 2.7-2.5-1.3-2.5 1.3.5-2.7-2-2 2.7-.4z" fill="white"/></svg>本周乐色王 <svg aria-hidden="true" class="i"><use href="#arrow"/></svg></a>
             </div>
             <div id="member-grid" aria-live="polite"></div>
             <div id="status" role="status">正在加载群友名册…</div>
@@ -636,15 +684,36 @@ function card(user) {
     const name = user.nickname || '匿名';
     link.href = '/u/' + encodeURIComponent(user.id);
     link.title = name + (user.joined ? ' · ' + user.joined + ' 加入' : '');
-    link.append(avatar(user), el('span','nm',name));
+    const role = user.is_developer ? 'dev' : user.is_owner ? 'owner' : user.role === 'admin' ? 'admin' : '';
+    const portrait = el('span','portrait');
+    portrait.append(avatar(user));
+    if (role) {
+        const symbols = {
+            dev: 'M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
+            owner: 'M4 17L2 6l6 5 4-8 4 8 6-5-2 11zM6 21h12',
+            admin: 'M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 12l3 3 5-6'
+        };
+        const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+        svg.setAttribute('viewBox','0 0 24 24');
+        svg.setAttribute('aria-hidden','true');
+        const path = document.createElementNS(svg.namespaceURI,'path');
+        path.setAttribute('d',symbols[role]);
+        svg.append(path);
+        portrait.append(svg);
+        link.dataset.role = role;
+    }
+    const meta = el('span','meta');
     if (user.level) {
-        const lv = el('span','lv ' + (user.level_tier || 'gray'),'LV' + user.level);
+        const lv = el('span','lv ' + (user.level_tier || 'gray'),'Lv.' + user.level);
         lv.title = (user.exp || 0) + ' / ' + (user.level * 100) +
             (user.level >= (user.level_cap || 100) ? '（满级）' : '');
-        link.append(lv);
+        meta.append(lv);
     }
-    const role = user.is_developer ? 'dev' : user.is_owner ? 'owner' : user.role === 'admin' ? 'admin' : '';
-    link.append(el('span','tag ' + role,user.role_label || '成员'));
+    const tag = el('span','tag',user.role_label || '成员');
+    tag.title = tag.textContent;
+    meta.append(tag);
+    link.append(portrait, el('span','nm',name), meta);
+
     return link;
 }
 let page = 1, busy = false;
