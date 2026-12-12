@@ -2966,17 +2966,36 @@ def art_gallery():
     except (TypeError, ValueError):
         page = 1
 
-    base = db.select(Artwork).where(Artwork.status == "visible", Artwork.kind == "art")
-    total = db.session.scalar(
-        db.select(func.count()).select_from(Artwork)
-        .where(Artwork.status == "visible", Artwork.kind == "art")
+    q = (request.args.get("q") or "").strip()[:80]
+    order = request.args.get("order", "all")
+    if order not in {"new", "pinned"}:
+        order = "all"
+    visible = (Artwork.status == "visible", Artwork.kind == "art")
+    base = db.select(Artwork).where(*visible)
+    gallery_total = db.session.scalar(
+        db.select(func.count()).select_from(Artwork).where(*visible)
     ) or 0
+    if order == "pinned":
+        base = base.where(Artwork.pinned.is_(True))
+    if q:
+        # 只搜索公开显示名，设置昵称后不匹配登录账号。
+        display = func.coalesce(func.nullif(User.nickname, ""), User.username)
+        author_ids = db.select(User.id).where(func.lower(display).contains(q.lower(), autoescape=True))
+        base = base.where(
+            func.lower(Artwork.title).contains(q.lower(), autoescape=True)
+            | func.lower(Artwork.tags).contains(q.lower(), autoescape=True)
+            | Artwork.user_id.in_(author_ids)
+        )
+    total = gallery_total
+    if q or order == "pinned":
+        total = db.session.scalar(db.select(func.count()).select_from(base.subquery())) or 0
+    ordering = (Artwork.id.desc(),) if order == "new" else (Artwork.pinned.desc(), Artwork.id.desc())
     pages = max(1, (total + ART_PER_PAGE - 1) // ART_PER_PAGE)
     if page > pages:
         page = pages
 
     rows = db.session.scalars(
-        base.order_by(Artwork.pinned.desc(), Artwork.id.desc())
+        base.order_by(*ordering)
         .offset((page - 1) * ART_PER_PAGE)
         .limit(ART_PER_PAGE)
     ).all()
@@ -3013,7 +3032,7 @@ def art_gallery():
         ) or 0
 
     return render_template(
-        "art.html",
+        "art.html", q=q, order=order, gallery_total=gallery_total,
         items=items,
         page=page,
         pages=pages,

@@ -1,317 +1,468 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>画家专区 · 小秋的垃圾站</title>
-    <meta name="description" content="画家专区——群友上传的原创画作，galgame 立绘、同人图、手绘涂鸦，按标签翻找，点开看大图。">
-    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/font.css') }}">
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0; min-height: 100vh;
-            background: linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.28)),
-                        url("{{ url_for('static', filename='img/background.png') }}") center/cover no-repeat fixed;
-            font-family: "筑紫A圆体D", system-ui, sans-serif;
-            color: #1f1f1f;
-        }
-        html, body { max-width: 100%; overflow-x: hidden; }
-    
-        /* ===== 置顶画作 ===== */
-        .art-thumb {
-            position: relative;
-        }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>画家专区 · 小秋の垃圾桶</title>
+<link rel="icon" href="/static/img/favicon.ico">
+<style>{% raw %}
+@font-face{font-family:"筑紫A圆体D";src:url("/static/fonts/font.ttf") format("truetype");font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#193655;--blue:#096bd9;--bg:#fffbfc;--muted:#56718f}
+html{scroll-behavior:smooth;scroll-padding-top:25px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "筑紫A圆体D","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+[hidden]{display:none!important}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+button,a{color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s,background-color .2s,transform .2s,box-shadow .2s}
+button{font:inherit;border:none;background:none;padding:0}
+a{text-decoration:none}
+a:hover,button:hover{color:var(--blue)}
+button:active,a:active{transform:scale(.97)}
+:focus-visible{outline:3px solid #115fd2;outline-offset:4px}
+h1,h2,h3,p{margin:0}
+.wrap{width:min(84%,1240px);margin:auto}
+.i{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;flex:none}
+header{position:relative;z-index:4;background:white;box-shadow:0 2px 13px #1848810a}
+.bar,.brand,.main-nav,.tools,.tools>a,.main-nav a,.actions,.actions>a,.actions button,.heading,h2,.heading a,footer .wrap,.footlinks,#pager,#pages{display:flex;align-items:center}
+.bar{height:76px;justify-content:space-between;font-size:16px;font-weight:600;white-space:nowrap}
+.brand{min-height:44px;font-size:22px;letter-spacing:.02em;gap:9px;font-weight:800;-webkit-text-stroke:0}
+.mark{width:46px;height:46px}
+.group-avatar{border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px white,0 0 0 3px #e5edfa;flex:none}
+.bar .brand{gap:11px}
+@media(max-width:700px){.bar .brand{gap:8px}}
+.main-nav{height:100%;gap:clamp(24px,2.65vw,48px)}
+.main-nav a{height:100%;position:relative}
+.main-nav a[aria-current]{color:var(--blue)}
+.main-nav a:after{content:"";position:absolute;bottom:11px;width:22px;left:calc(50% - 11px);height:3px;border-radius:4px;background:#278fff;transform:scaleX(0);transition:transform .2s}
+.main-nav a:hover:after,.main-nav a[aria-current]:after{transform:scaleX(1)}
+.tools{gap:25px;font-size:15px}
+.tools>a{min-height:44px;gap:7px;justify-content:center}
+.tools .i{width:20px;height:20px}
+.music{position:relative}
+.daily{min-width:36px}
+.daily .i,.music .i{color:#2586ef}
+.tools .me,.join,dialog button{background:#096bd9;color:white;border-radius:99px;box-shadow:0 5px 16px #187cef2e}
+.tools .me{min-height:44px;padding:0 19px}
+.me .fb{width:27px;height:27px;font-size:14px;display:grid}
+.me img{border-radius:50%;width:27px;height:27px;object-fit:cover}
+.me span{max-width:5em;overflow:hidden;text-overflow:ellipsis}
+.tools .profile{padding:0 11px 0 6px;background:#edf6ff;color:#1263b5;box-shadow:none}
+#toggle{display:none}
+#drawer{position:absolute;top:100%;left:0;right:0;padding:14px 5vw 22px;background:white;display:grid;grid-template-columns:1fr 1fr;gap:6px;box-shadow:0 18px 25px #193d6421}
+#drawer a{text-align:center;line-height:48px;border-radius:12px;background:var(--bg)}
+footer{background:white;border-top:1px solid #e0ecfa}
+footer .wrap{justify-content:space-between;padding:32px 0}
+.footlinks{gap:28px;font-size:14px;color:var(--muted)}
+.footlinks>*{line-height:44px}
+@media(max-width:1240px){
+    .wrap{width:90%}
+    .tools{gap:17px}
+    .main-nav{gap:22px}
+    .bar{font-size:15px}
+}
+@media(max-width:1060px){
+    .bar{height:68px}
+    .brand{font-size:19px;gap:5px}
+    .mark{width:40px;height:40px}
+    .music span{display:none}
+    .main-nav{gap:17px}
+}
+@media(max-width:940px){
+    .main-nav{display:none}
+    #toggle{display:grid;place-items:center;width:44px;height:44px;margin-right:-9px}
+    #toggle .i{width:24px;height:24px}
+    .music span{display:inline}
+}
+@media(max-width:700px){
+    .footlinks>*{min-height:44px}
+    .bar{height:61px}
+    .brand{font-size:17px}
+    .mark{width:36px;height:36px}
+    .tools{gap:10px;font-size:14px}
+    .tools .me{min-height:44px;padding:0 14px}
+    .tools .profile{padding:4px}
+    .me .i,.profile span:not(.fb),.music span,.daily .i{display:none}
+    .tools .music{width:44px}
+    #toggle{margin-left:-5px}
+    footer .wrap{flex-direction:column;gap:9px;padding:22px 0}
+    .footlinks{gap:15px;font-size:13px}
+}
+@media(max-width:400px){
+    .tools .music,.tools .daily{min-width:34px;width:34px}
+    .bar{width:94%}
+    .brand{font-size:15px}
+    .tools{gap:clamp(4px,calc(10vw - 28px),10px)}
+    .mark{width:31px;height:31px}
+    .tools .me{padding:0 8px}
+    .footlinks{gap:10px;font-size:12px}
+}
 
-        .art-pin {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            z-index: 3;
-            padding: 3px 11px;
-            font-size: .68rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            color: #7a4f00;
-            background: linear-gradient(135deg, #ffe08a, #ffc45c);
-            border-radius: 999px;
-            box-shadow: 0 2px 10px rgba(240, 165, 58, .5);
-            pointer-events: none;
-        }
-
-        .art-card.is-pinned {
-            border-color: rgba(255, 196, 92, .72) !important;
-            box-shadow: 0 6px 26px rgba(240, 165, 58, .26) !important;
-        }
-
-
-        .bar-link {
-            display: inline-flex; align-items: center;
-            padding: 7px 16px; border-radius: 12px;
-            font-size: .82rem; font-weight: 700; letter-spacing: 1px;
-            color: #5b4a7a; text-decoration: none;
-            background: linear-gradient(135deg, rgba(232,216,255,.9), rgba(214,226,255,.9));
-            border: 1px solid rgba(150,130,210,.35);
-            transition: all .3s ease;
-        }
-        .bar-link:hover {
-            color: #46356b; text-decoration: none;
-            background: linear-gradient(135deg, rgba(224,204,255,1), rgba(202,218,255,1));
-            transform: translateY(-1px);
-        }
-
-
-        .btn-commission {
-            display: inline-flex; align-items: center; gap: 4px;
-            padding: 7px 16px; border-radius: 12px;
-            font-size: .82rem; font-weight: 700; letter-spacing: 1px;
-            color: #7a4f2a; text-decoration: none; white-space: nowrap;
-            background: linear-gradient(135deg, rgba(255,232,198,.95), rgba(255,214,224,.95));
-            border: 1px solid rgba(210,160,130,.4);
-            box-shadow: 0 3px 12px rgb(200 150 120 / .2);
-            transition: all .3s ease;
-        }
-        .btn-commission:hover {
-            color: #5e3a1c; text-decoration: none;
-            background: linear-gradient(135deg, rgba(255,224,185,1), rgba(255,202,216,1));
-            box-shadow: 0 5px 18px rgb(200 150 120 / .34);
-            transform: translateY(-1px);
-        }
-        @media (max-width: 560px) {
-            .btn-commission { padding: 6px 11px; font-size: .76rem; }
-        }
-
-</style><style>
-    .wrap { width: min(1180px, 100%); margin: 0 auto; padding: 16px 16px 60px; }
-    .bar {
-        display: flex; align-items: center; gap: 12px; padding: 10px 16px;
-        border-radius: 18px; background: rgba(255,255,255,.8);
-        backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,.66);
-        box-shadow: rgb(0 0 0 / .12) 0 8px 28px 0; margin-bottom: 22px;
-    }
-    .back {
-        font-size: .8rem; color: #333; text-decoration: none; padding: 6px 14px;
-        border-radius: 11px; background: rgba(255,255,255,.6);
-        border: 1px solid rgba(0,0,0,.07); transition: all .3s ease;
-    }
-    .back:hover { background: #789bfa71; box-shadow: 0 0 18px #e6b5e6; }
-    .bar .t { font-size: .9rem; font-weight: 700; letter-spacing: 3px; }
-    .btn-upload {
-        margin-left: auto; padding: 7px 16px; font-size: .8rem; font-weight: 700;
-        color: #fff; text-decoration: none; border-radius: 11px;
-        background: linear-gradient(135deg,#789bfa,#b48ce0);
-        box-shadow: 0 4px 14px rgb(120 155 250 / .45); transition: all .3s ease;
-    }
-    .btn-upload:hover { box-shadow: 0 6px 20px rgb(120 155 250 / .6); transform: translateY(-1px); }
-
-    .hero {
-        text-align: center; margin: 22px 0 26px; padding: 30px 24px 26px;
-        border-radius: 22px;
-        background: rgba(255,255,255,.86);
-        backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-        border: 1px solid rgba(255,255,255,.75);
-        box-shadow: rgb(0 0 0 / .12) 0 10px 32px 0;
-    }
-    .hero h1 {
-        margin: 0; font-size: 1.8rem; letter-spacing: 6px; color: #1f1f1f;
-        text-shadow: 0 1px 2px rgba(255,255,255,.8);
-    }
-    .hero p { margin: 10px 0 0; font-size: .82rem; color: #6a7080; letter-spacing: 2px; }
-
-    .flash-box { margin-bottom: 20px; }
-    .flash {
-        padding: 10px 16px; border-radius: 12px; font-size: .8rem; margin-bottom: 8px;
-        background: rgba(255,255,255,.85); border: 1px solid rgba(0,0,0,.06);
-    }
-    .flash.success { border-left: 3px solid #6bcb77; }
-    .flash.error { border-left: 3px solid #ff6b6b; }
-
-    .art-grid {
-        display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px;
-    }
-    .art-card {
-        border-radius: 18px; overflow: hidden; background: rgba(255,255,255,.85);
-        border: 1px solid rgba(255,255,255,.7);
-        box-shadow: rgb(0 0 0 / .1) 0 8px 26px 0;
-        transition: transform .3s ease, box-shadow .3s ease;
-    }
-    .art-card:hover { transform: translateY(-4px); box-shadow: rgb(0 0 0 / .16) 0 14px 36px 0; }
-    .art-thumb { display: block; aspect-ratio: 4/3; overflow: hidden; background: #f4f1f6; }
-    .art-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
-    .art-card:hover .art-thumb img { transform: scale(1.05); }
-    .art-meta { padding: 12px 14px 14px; }
-    .art-title {
-        display: block; font-size: .86rem; font-weight: 700; color: #1f1f1f;
-        text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .art-title:hover { color: #789bfa; }
-    .art-author { display: inline-block; margin-top: 5px; font-size: .72rem; color: #8d9299; text-decoration: none; }
-    .art-author:hover { color: #b48ce0; }
-    .art-tags { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
-    .art-tag {
-        font-size: .64rem; padding: 2px 9px; border-radius: 999px;
-        background: rgba(120,155,250,.14); color: #4a5b8f; border: 1px solid rgba(120,155,250,.25);
-    }
-    .art-del {
-        margin-top: 10px; padding: 4px 12px; font-size: .68rem; border-radius: 8px;
-        border: 1px solid rgba(255,107,107,.4); background: rgba(255,107,107,.1);
-        color: #c94141; cursor: pointer; transition: all .25s ease;
-    }
-    .art-del:hover { background: rgba(255,107,107,.2); }
-
-    .pager { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 32px; flex-wrap: wrap; }
-    .pg {
-        min-width: 38px; height: 38px; display: inline-flex; align-items: center;
-        justify-content: center; padding: 0 10px; font-size: .82rem; color: #444;
-        text-decoration: none; border-radius: 11px; background: rgba(255,255,255,.85);
-        border: 1px solid rgba(0,0,0,.07); transition: all .25s ease;
-    }
-    .pg:hover:not(.on):not(.dots) { background: #fff; box-shadow: 0 4px 16px rgb(0 0 0 /.13); transform: translateY(-1px); }
-    .pg.on { color: #fff; font-weight: 700; background: linear-gradient(135deg,#789bfa,#b48ce0); border-color: transparent; }
-    .pg.dots { background: none; border: none; color: #b0b4ba; cursor: default; }
-
-    .empty {
-        text-align: center; padding: 60px 24px;
-        border-radius: 22px;
-        background: rgba(255,255,255,.86);
-        backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-        border: 1px solid rgba(255,255,255,.75);
-        box-shadow: rgb(0 0 0 / .12) 0 10px 32px 0;
-    }
-    .empty p { color: #6a7080; font-size: .9rem; margin-bottom: 22px; letter-spacing: 1px; }
-    .btn-primary {
-        display: inline-block; padding: 11px 30px; font-size: .85rem; font-weight: 700;
-        color: #fff; text-decoration: none; border-radius: 13px;
-        background: linear-gradient(135deg,#789bfa,#b48ce0);
-        box-shadow: 0 6px 22px rgb(120 155 250 / .45); transition: all .3s ease;
-    }
-    .btn-primary:hover { box-shadow: 0 8px 28px rgb(120 155 250 / .6); transform: translateY(-1px); }
-
-
-    .pending-tip {
-        display: inline-block;
-        margin-top: 14px;
-        padding: 8px 18px;
-        font-size: .74rem;
-        border-radius: 999px;
-        background: rgba(255, 170, 90, .28);
-        color: #8a4d12;
-        font-weight: 700;
-        border: 1px solid rgba(255, 170, 90, .55);
-        box-shadow: 0 2px 10px rgb(255 170 90 / .2);
-    }
-
-    @media (max-width: 560px) {
-        .wrap { padding: 10px 10px 40px; }
-        .hero h1 { font-size: 1.4rem; letter-spacing: 3px; }
-        .art-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-        .art-meta { padding: 9px 10px 11px; }
-    }
-
-        .btn-fanwork {
-            display: inline-flex; align-items: center;
-            padding: 7px 16px; border-radius: 12px;
-            font-size: .8rem; font-weight: 700; letter-spacing: 1px;
-            color: #2b7a6a; text-decoration: none; white-space: nowrap;
-            background: rgba(47, 184, 160, .14);
-            border: 1px solid rgba(47, 184, 160, .32);
-            transition: all .25s ease;
-        }
-        .btn-fanwork:hover {
-            color: #1d5f52; text-decoration: none;
-            background: rgba(47, 184, 160, .24);
-            transform: translateY(-1px);
-        }
-
-</style>
+/* 与首页共用圆体、色板和导航 */
+:root{--paper:#fafbff;--quiet:#60748d;--edge:#e2eaf6;--accent:#1776e6}
+body{background:var(--paper)}
+html{scroll-padding-top:12px}
+button,input,select{font:inherit}
+button:disabled{cursor:default}
+.skip{position:fixed;top:-120px;left:10px;z-index:8;padding:12px;background:white}
+.skip:focus{top:8px}
+.fb{display:grid;place-items:center;border-radius:50%;background:#e0efff;color:#1c659b}
+body{background:#f8faff}
+.intro{background:linear-gradient(108deg,#ffedf3,#fff7f7 32%,#e2f3ff 82%,#eaf2ff);position:relative;overflow:hidden}
+.intro:before,.intro:after{content:"";position:absolute;inset:0;background:radial-gradient(#fffc 1.7px,transparent 2px) 0 0/18px 18px;mask-image:linear-gradient(95deg,#000b,transparent 36%,#000)}
+.intro:after{background:linear-gradient(transparent,#f8faff);top:auto;height:40px;mask-image:none}
+.scene,.toolbar,.sort,.sort a,#search,.pin,.credit,.artist,.tags,#results,.bottom,.bottom a{display:flex;align-items:center}
+.scene{position:relative;justify-content:space-between;min-height:270px;padding:28px 0 38px}
+.lead{position:relative;z-index:1}
+h1{font-size:clamp(38px,3.8vw,54px);letter-spacing:.055em;line-height:1.32;position:relative;width:fit-content;font-weight:800}
+h1:after{content:"";display:block;position:absolute;right:0;bottom:-8px;width:56%;border-top:6px solid #ff8da7;border-radius:50%;height:8px;transform:rotate(-3deg)}
+h1 .i,.prints>.i{position:absolute;width:26px;height:26px;stroke:none;color:#ffb731;top:-3px;right:-29px}
+.lead p{font-size:18px;color:#4e6583;margin:14px 0 24px}
+.lead p span{margin:0 4px}
+.actions{gap:13px;font-size:16px;font-weight:600}
+.actions a{background:white;min-height:48px;border-radius:25px;gap:7px;justify-content:center;padding:0 21px;border:1px solid #d8e6fb;color:#215188}
+.actions .primary{background:#096cdd;border-color:transparent;color:white;box-shadow:0 6px 15px #126fdf30}
+.actions .fan{padding:0 6px;background:none;border:none;color:#506987}
+.actions a:hover{transform:translateY(-2px);box-shadow:0 6px 16px #13569818}
+.prints{position:relative;width:46%;height:206px}
+.pic{position:absolute;top:8%;width:39%;height:90%;border:8px solid white;border-bottom:19px solid white;border-radius:9px;background:white;box-shadow:0 9px 24px #163a662b;transform:rotate(-11deg);transition:transform .35s}
+.pic:nth-child(2){left:30%;top:0;transform:rotate(2deg);z-index:1}
+.pic:nth-child(3){right:1%;transform:rotate(11deg)}
+.pic img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;border-radius:4px}
+.prints:hover .pic:nth-child(2){transform:rotate(-2deg) translateY(-4px)}
+.pic:nth-child(2):before{content:"";position:absolute;top:-16px;width:43%;left:30%;height:22px;transform:rotate(4deg);background:repeating-linear-gradient(45deg,#ffb2c8d9 0 5px,#ffc5d7dd 5px 10px)}
+.palette{width:21%;position:absolute;bottom:-8%;left:-7%;z-index:2;filter:drop-shadow(0 5px 6px #47678220);transform:rotate(-9deg)}
+.prints>.i{right:-3%;top:0;width:34px;height:34px}
+.shelf{padding:15px 0 54px}
+.toolbar{gap:12px;margin-bottom:22px}
+.sort{gap:24px;margin-right:auto}
+.sort a{height:47px;color:#55708c;font-size:17px;font-weight:bold;position:relative}
+.sort a:hover,.sort [aria-current]{color:var(--blue)}
+.sort [aria-current]:after{content:"";height:4px;background:#2691ff;border-radius:9px;position:absolute;bottom:0;left:16%;right:16%}
+#search,#fit{background:white;border:1px solid #d9e6f7;border-radius:24px;color:#507090}
+#search{width:min(32vw,340px);padding-left:17px}
+#search input{flex:1;min-width:0;font:inherit;border:none;color:var(--ink);outline:none}
+#search:focus-within{border-color:#63a9ff;box-shadow:0 0 0 3px #65b3ff24}
+#search button,#fit,.view,#viewer button,#pager a{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;flex:none}
+#fit[aria-pressed=true],#pager [aria-current]{color:white;background:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:23px 20px;align-items:start}
+.card{border-radius:20px;overflow:hidden;border:1px solid #deebf7;background:white;box-shadow:0 5px 19px #24466c0b;transition:transform .25s,box-shadow .25s;align-self:stretch;overflow-wrap:anywhere}
+.picture{position:relative;aspect-ratio:1.17;overflow:hidden;background:linear-gradient(135deg,#edf5ff,#fff0f5)}
+.picture>a,.picture img{display:block;width:100%;height:100%;position:absolute;inset:0}
+.picture img{object-fit:cover;object-position:center 35%;transition:transform .45s}
+.full .picture img{object-fit:contain}
+.pin{position:absolute;left:12px;top:12px;background:#fff2f6f7;color:#c72a61;font-size:13px;font-weight:bold;border-radius:17px;gap:4px;padding:4px 11px;box-shadow:0 2px 8px #33476a16;pointer-events:none}
+.view{position:absolute;right:9px;bottom:9px;background:#132c4da1;color:white;backdrop-filter:blur(6px)}
+.view:hover,#viewer button:hover{background:var(--blue);color:white}
+@media(hover:hover){.view{opacity:0;transition:opacity .2s}.card:hover .view,.card:focus-within .view{opacity:1}.card:hover{box-shadow:0 10px 22px #174d8219;transform:translateY(-3px)}.grid:not(.full) .picture a:hover img{transform:scale(1.045)}}
+.caption{padding:14px 17px 16px;position:relative}
+h2{font-size:19px;line-height:1.45;margin-bottom:6px}
+.credit{justify-content:space-between;gap:6px}
+.artist{min-width:0;gap:8px;font-size:14px;color:#526d8b}
+.artist img{width:29px;height:29px;border-radius:50%;object-fit:cover}
+.artist span,.bottom b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.delete{color:#bb2851;font-size:14px;min-height:40px;white-space:nowrap}
+.tags{gap:5px;flex-wrap:wrap;margin-top:10px}
+.tags a{border-radius:7px;padding:2px 8px;font-size:13px;color:#2b68ac;background:#eef6ff}
+.tags a:hover{background:#dbeeff}
+.notice,#empty,#results{margin:12px 0 20px;padding:13px 18px;border-radius:15px;background:#eaf4ff;color:#395d88}
+#results{justify-content:space-between;gap:16px;overflow-wrap:anywhere}
+#results a{color:var(--blue);flex:none}
+#empty{text-align:center;padding:45px 12px}
+#pager{gap:8px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+#pager a{font-weight:bold;background:white;border:1px solid #e1eaf7}
+#viewer{padding:0;border:none;background:#14233b;border-radius:22px;color:white;width:min(1080px,94vw);overflow:hidden}
+#viewer::backdrop{background:#09152ede}
+body:has(#viewer[open]){overflow:hidden}
+.frame{height:min(74dvh,820px)}
+.frame img{width:100%;height:100%;object-fit:contain}
+#viewer button{position:absolute;background:#102141b8;backdrop-filter:blur(5px)}
+#close{right:12px;top:12px}
+#prev,#next{top:42%}
+#prev{left:10px;transform:rotate(180deg)}
+#next{right:10px}
+.bottom{justify-content:space-between;gap:12px;padding:14px 20px;background:white;color:var(--ink)}
+.bottom div{min-width:0}
+.bottom b{display:block;font-size:18px}
+.bottom span{font-size:14px;color:var(--muted)}
+.bottom a{gap:6px;white-space:nowrap;background:var(--blue);color:white;font-size:15px;padding:0 17px;height:44px;border-radius:24px}
+@media(max-width:1080px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.prints{width:42%;height:170px}.actions a{padding:0 15px}}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.sort{gap:16px}.prints{width:37%;height:140px}.pic{border-width:5px;border-bottom-width:11px}.scene{min-height:225px}.actions{font-size:15px;gap:9px}}
+@media(max-width:700px){
+.wrap.shelf{width:93%;padding-top:8px}
+.scene{padding:26px 0 30px;min-height:0}
+.lead{width:100%}
+h1{font-size:32px}
+h1 .i{width:16px;height:16px;right:-16px}
+.lead p{font-size:14px;margin:13px 0 19px}
+.lead p span{margin:0}
+.actions{gap:7px;font-size:14px}
+.actions a{padding:0 13px;gap:4px;min-height:44px}
+.actions .fan{padding:0 2px}
+.prints{position:absolute;right:0;top:20px;width:41%;height:95px}
+.pic{border-width:3px;border-bottom-width:7px;border-radius:5px;width:48%}
+.pic:nth-child(2){left:27%}
+.pic:nth-child(2):before{height:10px;top:-8px}
+.prints>.i{width:17px;height:17px}
+.palette{width:27%}
+.toolbar{flex-wrap:wrap;gap:7px 9px;margin-bottom:16px}
+#search{order:-2;flex:1;width:auto;min-width:0}
+#fit{order:-1}.sort{width:100%;gap:23px;padding-left:4px}
+.sort a{font-size:16px;height:42px}
+.grid{gap:13px 10px}.card{border-radius:15px}.picture{aspect-ratio:1}
+.caption{padding:10px 11px 12px}
+h2{font-size:16px}
+.artist{font-size:13px;gap:5px}.artist img{width:24px;height:24px}
+.pin{font-size:11px;padding:3px 8px;left:7px;top:7px}
+.view{right:5px;bottom:5px;width:36px;height:36px}
+.view .i{width:17px;height:17px}
+.tags{margin-top:7px}.tags a{font-size:12px;padding:2px 5px}
+.bottom{padding:10px 12px}.frame{height:65dvh}
+}
+@media(max-width:368px){.actions a{padding:0 9px}.actions{font-size:13px}.fan .i{display:none}.lead p{font-size:13px}.prints{height:83px;width:39%}h1{font-size:29px}.caption{padding:9px}.delete{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:460px){.lead .long-label{display:none}.lead p{font-size:15px}}
+@media(max-width:355px){.actions .fan{padding:0 2px}.actions{gap:5px}}
+{% endraw %}</style>
+<!-- Microsoft Clarity -->
+    <script>
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i+"?ref=bwt";
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "zim1v5iu9g");
+    </script>
 </head>
 <body>
-<div class="wrap">
-    <header class="bar">
-        <a class="back" href="/index.html">← 首页</a>
-        <span class="t">画家专区</span>
-        <a class="btn-commission" href="{{ url_for('commission_list') }}" title="画师约稿">✏ 约稿</a>
-        <a class="btn-fanwork" href="{{ url_for('fanwork_gallery') }}" title="去二创专区">二创 →</a>
-        {% if logged_in %}
-        <a class="btn-upload" href="{{ url_for('art_upload') }}">+ 上传画作</a>
-        {% endif %}
-    </header>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
 
-    <div class="hero">
-        <h1>画家专区</h1>
-        <p>群友们的画，都在这儿了 · 共 {{ total }} 张</p>
-        {% if my_pending %}
-        <div class="pending-tip">
-            你有 {{ my_pending }} 张画正在等审核，通过后就会出现在这里
+    <symbol id="spark" viewBox="0 0 32 32"><path fill="currentColor" d="M14.3 2q1.7-4 3.4 0C20 11 21 12 30 14.3q4 1.7 0 3.4C21 20 20 21 17.7 30q-1.7 4-3.4 0C12 21 11 20 2 17.7q-4-1.7 0-3.4C11 12 12 11 14.3 2"/></symbol>
+
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19"/></symbol>
+    
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21C4 12 20 12 20 21"/></symbol>
+    
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7.5 3v4m9-4v4M3 10h18M9 15l2 2 4-4"/></symbol>
+    <symbol id="music" viewBox="0 0 24 24"><path d="M9 17V6l12-3v12M9 10l12-3"/><ellipse cx="5.7" cy="18" rx="3.3" ry="2.7"/><ellipse cx="17.7" cy="15" rx="3.3" ry="2.7"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    
+    
+
+    
+
+
+<symbol id="ico-pin" viewBox="0 0 24 24"><path d="m14 3 7 7-3 1-3 4-1 4-9-9 4-1 4-3zM4 20l5.5-5.5"/></symbol>
+<symbol id="ico-save" viewBox="0 0 24 24"><path d="M6 3h12q1 0 1 2v16l-7-4.5L5 21V5q0-2 1-2Z"/></symbol>
+
+<symbol id="ico-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="ico-external" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+
+
+<symbol id="ico-chat" viewBox="0 0 24 24"><path d="M21 12c0 5-4 8.5-9 8.5a11 11 0 0 1-4-.8l-5 1.5L4.3 16A8.5 8.5 0 0 1 3 12C3 7 7 3.5 12 3.5S21 7 21 12Z"/><path d="M8 12h.1M12 12h.1M16 12h.1"/></symbol>
+<symbol id="ico-bilibili" viewBox="0 0 24 24"><path d="m7 3 4 4m6-4-4 4"/><rect x="2" y="7" width="20" height="14" rx="4"/><path d="M8 12v3m8-3v3" stroke-width="2.5"/></symbol>
+<symbol id="ico-touchgal" viewBox="0 0 24 24"><path d="M7 5h10c3 0 4 4 5 11 .5 4-2 5-4 3l-3-3H9l-3 3c-2 2-4.5 1-4-3C3 9 4 5 7 5Z"/><path d="M6 11h4m-2-2v4m7-1h.15m2.6-2.4h.15"/></symbol>
+<symbol id="ico-steam" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8m-4-4v4"/><path d="m10 8 4 2.5-4 2.5Z" fill="currentColor" stroke-width="1.4"/></symbol>
+<symbol id="ico-other" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-2 3-3a4.2 4.2 0 0 1 6 6l-3 3m-4 4-3 3a4.2 4.2 0 0 1-6-6l3-3"/></symbol><symbol id="share-link" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10.5 6-4m-6 7 6 4"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+<symbol id="write" viewBox="0 0 24 24"><path d="m16 4 4 4M5 15 17 3q1-1 2 0l2 2q1 1 0 2L9 19l-6 2zM14 20h7"/></symbol>
+<symbol id="smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8 14a4.5 4.5 0 0 0 8 0M9 9v1m6-1v1"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M3 10 21 3l-6 18-4-8zM11 13 21 3"/></symbol>
+<symbol id="bin" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7"/></symbol><symbol id="search-icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol></defs>
+</svg>
+
+<a class="skip" href="#main">跳到画廊</a>
+<header>
+    <div class="wrap bar">
+        <a class="brand" href="/" aria-label="小秋の垃圾桶首页"><img class="mark group-avatar" src="/static/img/qun_avatar.jpg" width="46" height="46" alt="">小秋の垃圾桶</a>
+        <nav aria-label="主导航" class="main-nav">
+            <a href="/">首页</a>
+            <a href="/RecWorks.html">作品推荐</a>
+            <a aria-current="page" href="/art">画家专区</a>
+            <a href="/fanwork">二创专区</a>
+            <a href="/#members">群友</a>
+        </nav>
+        <div class="tools">
+            <a class="music" href="https://folia.xn--rubbish-o27ow52hy3g.xyz" target="_blank" rel="noopener noreferrer" aria-label="音乐播放器（新窗口）"><svg aria-hidden="true" class="i"><use href="#music"/></svg><span>音乐</span></a>
+            <a class="daily" href="/checkin"><svg aria-hidden="true" class="i"><use href="#calendar"/></svg>签到</a>
+            {% if user %}<a class="me profile" id="me" href="/u/{{ user.id }}" aria-label="{{ user.display_name }} · 个人主页"><img src="/avatar/{{ user.id }}?v=2" alt="" onerror="this.onerror=null;this.src='/static/img/qun_avatar.jpg'"><span>{{ user.display_name }}</span></a>
+            {% else %}<a class="me" id="me" href="/login"><svg aria-hidden="true" class="i"><use href="#user"/></svg><span>登录</span></a>{% endif %}
+            <button id="toggle" aria-expanded="false" aria-controls="drawer" aria-label="菜单"><svg aria-hidden="true" class="i"><use href="#menu"/></svg></button>
         </div>
-        {% endif %}
+        <nav aria-label="移动导航" id="drawer" hidden>
+            <a href="/">首页</a><a href="/#members">群友</a>
+            <a href="/RecWorks.html">作品推荐</a><a href="/art">画家专区</a>
+            <a href="/fanwork">二创专区</a><a href="/chat">聊天室</a>
+            <a href="/guestbook">留言板</a><a href="/nav">全部入口</a>
+        </nav>
     </div>
+</header>
 
-    {% with msgs = get_flashed_messages(with_categories=true) %}
-    {% if msgs %}
-    <div class="flash-box">
-        {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+{% macro ic(name) -%}<svg aria-hidden="true" class="i"><use href="#{{ name }}"/></svg>{%- endmacro %}
+<main id="main">
+<section class="intro">
+    <div class="wrap scene">
+        <div class="lead">
+            <h1>画家专区{{ ic('spark') }}</h1>
+            <p><span class="long-label">群友的原创画廊 ·</span> 共 {{ gallery_total }} 张画作</p>
+            <div class="actions">
+                <a class="primary" href="{{ url_for('art_upload') if logged_in else url_for('login', next=url_for('art_upload')) }}">{{ ic('upload') }}上传画作</a>
+                <a href="{{ url_for('commission_list') }}">{{ ic('write') }}画师约稿</a>
+                <a class="fan" href="{{ url_for('fanwork_gallery') }}">二创专区{{ ic('arrow') }}</a>
+            </div>
+        </div>
+        <div class="prints" aria-hidden="true">
+            {% for it in items[:3] %}<div class="pic"><img src="{{ it.thumb_url }}" alt=""></div>{% endfor %}
+            <svg class="palette" viewBox="0 0 120 106" fill="none" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M60 12C25 9 3 35 8 65c3 19 21 34 40 33 16-1 19-12 14-20-6-10 2-16 11-13 18 6 32 1 32-15S88 13 60 12Z" fill="#ffdda5" stroke="white" stroke-width="10"/>
+                <path d="M60 12C25 9 3 35 8 65c3 19 21 34 40 33 16-1 19-12 14-20-6-10 2-16 11-13 18 6 32 1 32-15S88 13 60 12Z" fill="#ffe4ad" stroke="#c78243" stroke-width="3"/>
+                <circle cx="34" cy="73" r="9" fill="#72b6ff"/><circle cx="26" cy="47" r="9" fill="#9dd898"/><circle cx="46" cy="29" r="9" fill="#ff9ca9"/><circle cx="71" cy="32" r="9" fill="#ad92ef"/>
+                <path d="M69 59 107 7q7-7 8 4L81 68" fill="#ff859e" stroke="#7d415c" stroke-width="3"/>
+                <path d="m68 57 15 10-12 14-13-9z" fill="#e5f6ff" stroke="#344e75" stroke-width="3"/><path d="M59 72q-11 1-12 12t-7 12q29 4 31-15Z" fill="#5486d6" stroke="#344e75" stroke-width="3"/>
+            </svg>
+            {{ ic('spark') }}
+        </div>
     </div>
-    {% endif %}
-    {% endwith %}
-
-    {% if items %}
-    <div class="art-grid">
-        {% for it in items %}
-        <article class="art-card{% if it.pinned %} is-pinned{% endif %}">
-            <a class="art-thumb" href="{{ url_for('art_detail', aid=it.id) }}">
-                {% if it.pinned %}<span class="art-pin">置顶</span>{% endif %}
-                  <img src="{{ it.thumb_url }}" alt="{{ it.title }}" loading="lazy" decoding="async">
-            </a>
-            <div class="art-meta">
-                <a class="art-title" href="{{ url_for('art_detail', aid=it.id) }}">{{ it.title }}</a>
-                <a class="art-author" href="{{ url_for('user_profile', uid=it.author_id) }}">{{ it.author_name }}</a>
-                {% if it.tags %}
-                <div class="art-tags">
-                    {% for t in it.tags %}<span class="art-tag">{{ t }}</span>{% endfor %}
+</section>
+<div class="wrap shelf" id="gallery">
+    {% if my_pending %}<p class="notice">你有 {{ my_pending }} 张画作正在等待审核。</p>{% endif %}
+    {% for cat,m in get_flashed_messages(with_categories=true) %}<p class="notice" role="status">{{ m }}</p>{% endfor %}
+    <div class="toolbar">
+        <nav class="sort" aria-label="画作排序">
+            {% for mode,label in [('all','全部画作'),('new','最新发布'),('pinned','置顶')] %}
+            <a data-order="{{ mode }}" {% if order == mode %}aria-current="true"{% endif %} href="{{ url_for('art_gallery',q=q,order=mode) }}#gallery">{{ label }}</a>
+            {% endfor %}
+        </nav>
+        <form id="search" role="search" action="{{ url_for('art_gallery') }}#gallery">
+            <input type="hidden" name="order" value="{{ order }}">
+            <input type="search" name="q" maxlength="80" value="{{ q }}" placeholder="搜索画名、画师或标签" aria-label="搜索画名、画师或标签">
+            <button aria-label="搜索">{{ ic('search-icon') }}</button>
+        </form>
+        <button id="fit" title="切换为完整构图" aria-pressed="false" aria-label="完整构图">{{ ic('expand') }}</button>
+    </div>
+    <div id="results" {% if not q and order=='all' %}hidden{% endif %}><span role="status">{{ '“' ~ q ~ '” · ' if q else '' }}共 {{ total }} 张</span><a href="{{ url_for('art_gallery') }}#gallery">重置</a></div>
+    <div class="grid" id="grid">
+    {% for it in items %}
+        <article class="card" data-id="{{ it.id }}" data-pin="{{ 1 if it.pinned else 0 }}">
+            <div class="picture">
+                <a href="{{ url_for('art_detail',aid=it.id) }}"><img src="{{ it.thumb_url }}" loading="{{ 'eager' if loop.index<=4 else 'lazy' }}" alt="{{ it.title }}"></a>
+                {% if it.pinned %}<span class="pin">{{ ic('ico-pin') }}置顶</span>{% endif %}
+                <button class="view" aria-label="预览：{{ it.title }}" title="放大预览" data-src="{{ it.image_url or it.thumb_url }}">{{ ic('expand') }}</button>
+            </div>
+            <div class="caption">
+                <h2><a href="{{ url_for('art_detail',aid=it.id) }}">{{ it.title or '未命名画作' }}</a></h2>
+                <div class="credit">
+                    <a class="artist" href="{{ url_for('user_profile',uid=it.author_id) }}"><img loading="lazy" src="/avatar/{{ it.author_id }}?v=2" onerror="this.onerror=null;this.src='/static/img/qun_avatar.jpg'" alt=""><span>{{ it.author_name }}</span></a>
+                    {% if it.can_delete %}<form method="post" action="{{ url_for('art_delete',aid=it.id) }}" onsubmit="return confirm('确定删除这张画？');"><button class="delete">删除</button></form>{% endif %}
                 </div>
-                {% endif %}
-                {% if it.can_delete %}
-                <form method="post" action="{{ url_for('art_delete', aid=it.id) }}"
-                      onsubmit="return confirm('确定删除这张画？');">
-                    <button class="art-del" type="submit">删除</button>
-                </form>
-                {% endif %}
+                {% if it.tags %}<div class="tags">{% for t in it.tags %}<a href="{{ url_for('art_gallery',q=t) }}#gallery">{{ t }}</a>{% endfor %}</div>{% endif %}
             </div>
         </article>
-        {% endfor %}
+    {% endfor %}
     </div>
-
-    {% if pages > 1 %}
-    <nav class="pager">
-        {% if page > 1 %}<a class="pg" href="{{ url_for('art_gallery', page=page-1) }}">‹</a>{% endif %}
-        {% for p in range(1, pages + 1) %}
-            {% if p == page %}
-            <span class="pg on">{{ p }}</span>
-            {% elif p <= 2 or p > pages - 2 or (p >= page - 1 and p <= page + 1) %}
-            <a class="pg" href="{{ url_for('art_gallery', page=p) }}">{{ p }}</a>
-            {% elif p == 3 and page > 4 %}
-            <span class="pg dots">…</span>
-            {% elif p == pages - 2 and page < pages - 3 %}
-            <span class="pg dots">…</span>
-            {% endif %}
+    <p id="empty" {% if items %}hidden{% endif %}>{{ '没有匹配的画作，换个关键词试试。' if gallery_total else '画廊还没有作品，来上传第一张吧。' }}</p>
+    <nav id="pager" aria-label="画作翻页">
+    {% if pages>1 %}
+        {% for n in range(1,pages+1) %}
+            {% if n==1 or n==pages or (page-2<=n<=page+2) %}
+            <a {% if n==page %}aria-current="page"{% endif %} href="{{ url_for('art_gallery',page=n,q=q,order=order) }}#gallery">{{ n }}</a>
+            {% elif n==page-3 or n==page+3 %}<span>…</span>{% endif %}
         {% endfor %}
-        {% if page < pages %}<a class="pg" href="{{ url_for('art_gallery', page=page+1) }}">›</a>{% endif %}
+    {% endif %}
     </nav>
-    {% endif %}
-
-    {% else %}
-    <div class="empty">
-        <p>还没有人上传画作</p>
-        {% if logged_in %}
-        <a class="btn-primary" href="{{ url_for('art_upload') }}">上传第一张</a>
-        {% else %}
-        <a class="btn-primary" href="{{ url_for('login', next=url_for('art_upload')) }}">登录后上传</a>
-        {% endif %}
-    </div>
-    {% endif %}
 </div>
+</main>
+<dialog id="viewer" aria-label="画作预览">
+    <button id="close" aria-label="关闭预览">{{ ic('ico-close') }}</button>
+    <div class="frame"><img id="large" alt=""></div>
+    <button id="prev" aria-label="上一张">{{ ic('arrow') }}</button>
+    <button id="next" aria-label="下一张">{{ ic('arrow') }}</button>
+    <div class="bottom"><div><b id="title"></b><span id="artist"></span></div><a id="detail">查看详情{{ ic('arrow') }}</a></div>
+</dialog>
 
-{% block content %}{% endblock %}
+<footer>
+    <div class="wrap">
+        <a class="brand" href="/" aria-label="小秋の垃圾桶首页"><img class="mark group-avatar" src="/static/img/qun_avatar.jpg" width="46" height="46" alt="">小秋の垃圾桶</a>
+        <div class="footlinks">
+            <a href="https://qm.qq.com/q/YcYmHiZN2C" target="_blank" rel="noopener noreferrer">加入 QQ 群</a>
+            <a href="/devs.html">开发人员</a>
+
+
+        </div>
+    </div>
+</footer>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const el = (type, cls, text) => {
+    const node = document.createElement(type);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+};
+function menu(open) {
+    $('drawer').hidden = !open;
+    $('toggle').setAttribute('aria-expanded', String(open));
+}
+$('toggle').onclick = () => menu($('drawer').hidden);
+document.addEventListener('click', e => {
+    if (!e.target.closest('#toggle')) menu(false);
+});
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('drawer').hidden) {
+        menu(false);
+        $('toggle').focus();
+    }
+});
+matchMedia('(max-width:940px)').onchange = () => menu(false);
+const viewer=$('viewer'),large=$('large');
+let active=[],pos=0;
+function openAt(n){
+    pos=(n+active.length)%active.length;
+    const card=active[pos],img=card.querySelector('.picture img');
+    const title=card.querySelector('h2 a');
+    $('title').textContent=title.textContent;
+    $('artist').textContent=card.querySelector('.artist span').textContent+' · '+(pos+1)+' / '+active.length;
+    $('detail').href=title.href;
+    large.alt=img.alt;
+    large.onerror=()=>{large.onerror=null;large.src=img.src};
+    large.src=card.querySelector('.view').dataset.src||img.src;
+    $('next').hidden=$('prev').hidden=active.length<=1;
+    if(!viewer.open)viewer.showModal();
+}
+$('grid').onclick=e=>{
+    const btn=e.target.closest('.view');
+    if(!btn)return;
+    active=Array.from(document.querySelectorAll('#grid .card:not([hidden])'));
+    openAt(active.indexOf(btn.closest('.card')));
+};
+$('close').onclick=()=>viewer.close();
+$('next').onclick=()=>openAt(pos+1);
+$('prev').onclick=()=>openAt(pos-1);
+viewer.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft')openAt(pos-1);
+    if(e.key==='ArrowRight')openAt(pos+1);
+});
+viewer.onclick=e=>{if(e.target===viewer)viewer.close()};
+let start;
+large.ontouchstart=e=>start=e.touches.length===1?e.touches[0].clientX:null;
+large.ontouchend=e=>{
+    if(start==null)return;
+    const dx=e.changedTouches[0].clientX-start;
+    if(Math.abs(dx)>65)openAt(pos+(dx<0?1:-1));
+    start=null;
+};
+function fit(on){
+    $('grid').classList.toggle('full',on);
+    $('fit').setAttribute('aria-pressed',String(on));
+    $('fit').title=on?'切换为填充构图':'切换为完整构图';
+}
+try{fit(localStorage.getItem('qiu.art.fit')==='1')}catch{}
+$('fit').onclick=()=>{
+    const on=!$('grid').classList.contains('full');
+    fit(on);
+    try{localStorage.setItem('qiu.art.fit',on?'1':'0')}catch{}
+};
+</script>
 </body>
 </html>
