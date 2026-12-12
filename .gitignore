@@ -40,3 +40,6 @@ scripts/.remind_sent.log
 artimg/
 static/uploads/
 static/emoji/*.gif
+
+# GitHub 贡献图是运行时缓存（服务端定时抓取写入），不进版本库
+static/img/github-contributions-*.svg
