@@ -1,567 +1,220 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ u.display_name }} 的主页 · 小秋的垃圾站</title>
-    <meta name="description" content="{{ u.display_name }} 的个人主页——等级经验、推荐作品、评论、留言和签到记录。">
-    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/font.css') }}">
-    <style>
-        * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            padding: 16px 16px 60px;
-            background: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, .3)),
-                        url("{{ url_for('static', filename='img/background.png') }}") center/cover no-repeat fixed;
-            font-family: "筑紫A圆体D", system-ui, sans-serif;
-            color: #1f1f1f;
-        }
-
-        .wrap { width: min(680px, 100%); margin: 0 auto; }
-
-        .bar {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 16px;
-            border-radius: 18px;
-            background: rgba(255, 255, 255, .8);
-            backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, .66);
-            box-shadow: rgb(0 0 0 / 0.12) 0px 8px 28px 0px;
-        }
-
-        .back {
-            font-size: .8rem;
-            color: #333;
-            text-decoration: none;
-            padding: 6px 14px;
-            border-radius: 11px;
-            background: rgba(255, 255, 255, .6);
-            border: 1px solid rgba(0, 0, 0, .07);
-            transition: all .3s ease;
-        }
-
-        .back:hover { background: #789bfa71; box-shadow: 0 0 18px #e6b5e6; }
-
-        .bar .t { font-size: .9rem; font-weight: 700; letter-spacing: 2px; }
-
-        /* ===== 顶部个人信息卡 ===== */
-        .hero {
-            position: relative;
-            margin-top: 14px;
-            border-radius: 22px;
-            overflow: hidden;
-            box-shadow: rgb(0 0 0 / 0.16) 0px 12px 38px 0px;
-            animation: fade_in .5s ease-out both;
-        }
-
-        .hero-bg {
-            height: 140px;
-            background:
-                linear-gradient(135deg, rgba(120, 155, 250, .55), rgba(180, 140, 224, .55)),
-                url("{{ url_for('static', filename='img/background.png') }}") center/cover no-repeat;
-        }
-
-        .hero-body {
-            position: relative;
-            padding: 0 22px 22px;
-            background: rgba(255, 255, 255, .88);
-            backdrop-filter: blur(18px);
-        }
-
-        .avatar-wrap {
-            width: 92px;
-            height: 92px;
-            margin-top: -46px;
-            border-radius: 50%;
-            padding: 4px;
-            background: rgba(255, 255, 255, .92);
-            box-shadow: 0 6px 20px rgb(0 0 0 / .18);
-        }
-
-        .avatar-wrap img,
-        .avatar-wrap .fb {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2rem;
-            font-weight: 700;
-            color: #7d8798;
-            background: linear-gradient(135deg, #e7ecf7, #cfd9ec);
-        }
-
-        .name-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-top: 12px;
-        }
-
-        .name-row .nm {
-            margin: 0;
-            font-size: 1.35rem;
-            letter-spacing: 1px;
-            text-decoration: none;
-            border-bottom: none;
-        }
-
-        .badge {
-            text-decoration: none;
-            border-bottom: none;
-            padding: 2px 10px;
-            font-size: .68rem;
-            font-weight: 700;
-            line-height: 1.8;
-            border-radius: 999px;
-            white-space: nowrap;
-        }
-
-        .badge.dev {
-            color: #fff;
-            background: linear-gradient(90deg, var(--dev-1, #789bfa), var(--dev-2, #b48ce0), var(--dev-3, #ff9ec7), var(--dev-4, #edb753), var(--dev-5, #8fc7d9), var(--dev-1, #789bfa));
-            background-size: 300% 100%;
-            animation: tag_flow 4s linear infinite;
-            box-shadow: 0 2px 10px rgba(120, 155, 250, .5);
-        }
-        .badge.owner {
-            color: #6b4a00;
-            background: linear-gradient(90deg, #ffe08a, #ffc233, #fff3c4, #ffc233, #ffe08a);
-            background-size: 300% 100%;
-            animation: tag_flow 5s linear infinite;
-        }
-        .badge.admin {
-            color: #047857;
-            background: linear-gradient(90deg, #d1fae5, #a7f3d0, #ecfdf5, #a7f3d0, #d1fae5);
-            background-size: 300% 100%;
-            animation: tag_flow 6s linear infinite;
-        }
-        .badge.gtag {
-            color: #fff;
-            background: linear-gradient(90deg, #a78bfa, #c084fc, #f0abfc, #c084fc, #a78bfa);
-            background-size: 300% 100%;
-            box-shadow: 0 2px 12px rgba(167, 139, 250, .55);
-            animation: tag_flow 3s linear infinite;
-        }
-
-        .badge.member { background: rgba(120, 155, 250, .16); color: #33479c; }
-
-        @keyframes tag_flow {
-            0% { background-position: 0% 50%; }
-            100% { background-position: 300% 50%; }
-        }
-
-        .lv-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 14px;
-        }
-
-        .lv-chip {
-            text-decoration: none;
-            border-bottom: none;
-            padding: 3px 12px;
-            font-size: .76rem;
-            font-weight: 700;
-            border-radius: 8px;
-            background: rgba(0, 0, 0, .07);
-            color: #6b7280;
-            white-space: nowrap;
-        }
-        .lv-chip.green { background: rgba(52, 211, 153, .22); color: #047857; }
-        .lv-chip.blue { background: rgba(96, 165, 250, .22); color: #1d4ed8; }
-        .lv-chip.purple { background: rgba(167, 139, 250, .25); color: #6d28d9; }
-        .lv-chip.gold { background: linear-gradient(135deg, #fde68a, #fbbf24); color: #78350f; }
-        .lv-chip.dev {
-            color: #fff;
-            background: linear-gradient(90deg, var(--dev-1, #789bfa), var(--dev-2, #b48ce0), var(--dev-3, #ff9ec7), var(--dev-4, #edb753), var(--dev-5, #8fc7d9), var(--dev-1, #789bfa));
-            background-size: 300% 100%;
-            animation: tag_flow 4s linear infinite;
-        }
-
-        .exp-bar {
-            flex: 1 1 auto;
-            height: 9px;
-            border-radius: 999px;
-            background: rgba(0, 0, 0, .07);
-            overflow: hidden;
-        }
-
-        .exp-fill {
-            height: 100%;
-            border-radius: 999px;
-            background: linear-gradient(90deg, #789bfa, #b48ce0);
-            box-shadow: 0 0 10px rgba(120, 155, 250, .55);
-        }
-
-        .exp-num { font-size: .7rem; color: #8d9299; white-space: nowrap; }
-
-        .uid { margin-top: 10px; font-size: .74rem; color: #8d9299; }
-
-        .bio {
-            margin-top: 10px;
-            font-size: .82rem;
-            line-height: 1.8;
-            color: #5a5a5a;
-            word-break: break-word;
-        }
-
-        .bio.empty { color: #b0b4ba; font-style: italic; }
-
-        .hero-actions {
-            position: absolute;
-            top: 12px;
-            right: 16px;
-            display: flex;
-            gap: 8px;
-            z-index: 3;
-        }
-
-        .edit-btn {
-            padding: 6px 16px;
-            font-family: inherit;
-            font-size: .74rem;
-            color: #333;
-            text-decoration: none;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, .9);
-            border: 1px solid rgba(0, 0, 0, .08);
-            box-shadow: 0 2px 10px rgb(0 0 0 / .1);
-            transition: all .25s ease;
-        }
-
-        .edit-btn:hover { background: #fff; box-shadow: 0 4px 16px rgb(0 0 0 / .16); }
-
-        /* 后台管理：一眼能认出来的紫色 */
-        .admin-btn {
-            color: #fff;
-            background: linear-gradient(135deg, #789bfa, #b48ce0);
-            border-color: transparent;
-            box-shadow: 0 3px 14px rgb(120 155 250 / .45);
-        }
-
-        .admin-btn:hover {
-            color: #fff;
-            background: linear-gradient(135deg, #8ba9fb, #c39ae8);
-            box-shadow: 0 5px 20px rgb(120 155 250 / .6);
-        }
-
-        /* ===== 统计 ===== */
-        .stats {
-            display: flex;
-            gap: 10px;
-            margin-top: 14px;
-        }
-
-        .stat {
-            flex: 1 1 0;
-            padding: 14px 6px;
-            border-radius: 16px;
-            background: rgba(255, 255, 255, .8);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, .6);
-            box-shadow: rgb(0 0 0 / 0.08) 0px 5px 18px 0px;
-            text-align: center;
-        }
-
-        .stat .n {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: #33479c;
-            line-height: 1.2;
-        }
-
-        .stat .l { margin-top: 3px; font-size: .68rem; color: #8d9299; }
-
-        /* ===== Tab ===== */
-        .tabs {
-            display: flex;
-            gap: 4px;
-            margin-top: 16px;
-            padding: 5px;
-            border-radius: 14px;
-            background: rgba(255, 255, 255, .7);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, .55);
-            box-shadow: rgb(0 0 0 / 0.08) 0px 5px 18px 0px;
-        }
-
-        .tab {
-            flex: 1 1 0;
-            padding: 9px 4px;
-            font-family: inherit;
-            font-size: .8rem;
-            color: #6b7280;
-            border: none;
-            border-radius: 10px;
-            background: transparent;
-            cursor: pointer;
-            transition: all .25s ease;
-            white-space: nowrap;
-        }
-
-        .tab:hover { background: rgba(120, 155, 250, .12); }
-
-        .tab.on {
-            color: #fff;
-            font-weight: 700;
-            background: linear-gradient(135deg, #789bfa, #b48ce0);
-            box-shadow: 0 4px 14px rgb(120 155 250 / .4);
-        }
-
-        .panel { display: none; margin-top: 12px; }
-        .panel.on { display: block; }
-
-        .item {
-            padding: 14px 16px;
-            margin-bottom: 10px;
-            border-radius: 14px;
-            background: rgba(255, 255, 255, .82);
-            backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, .58);
-            box-shadow: rgb(0 0 0 / 0.08) 0px 5px 18px 0px;
-            animation: fade_in .35s ease-out both;
-        }
-
-        .item-title {
-            font-size: .88rem;
-            font-weight: 700;
-            color: #1f1f1f;
-            margin-bottom: 6px;
-            word-break: break-word;
-        }
-
-        .item-title a { color: inherit; text-decoration: none; }
-        .item-title a:hover { color: #33479c; text-decoration: underline; }
-
-        .item-text {
-            font-size: .8rem;
-            line-height: 1.8;
-            color: #5a5a5a;
-            white-space: pre-wrap;
-            word-break: break-word;
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-
-        .item-meta {
-            margin-top: 8px;
-            font-size: .68rem;
-            color: #9aa0a8;
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .none {
-            padding: 36px 0;
-            text-align: center;
-            font-size: .8rem;
-            color: #9aa0a8;
-        }
-
-        @keyframes fade_in {
-            0% { opacity: 0; transform: translateY(8px); }
-            100% { opacity: 1; transform: none; }
-        }
-
-        @media (max-width: 520px) {
-            body { padding: 10px 10px 40px; }
-            .hero-bg { height: 110px; }
-            .avatar-wrap { width: 76px; height: 76px; margin-top: -38px; }
-            .stat .n { font-size: 1.05rem; }
-            .tab { font-size: .74rem; }
-        }
-
-        /* 个人主页信息卡：不受全局 a:hover 下划线影响 */
-        .hero-body .nm,
-        .hero-body .badge,
-        .hero-body .lv-chip,
-        .hero-body .uid,
-        .hero-body .bio,
-        .hero-body .exp-num,
-        .name-row,
-        .lv-row {
-            text-decoration: none !important;
-        }
-
-        .hero-body .nm,
-        .hero-body .badge,
-        .hero-body .lv-chip {
-            border-bottom: none !important;
-        }
-
-        /* ---- 最强兜底：整页不允许任何下划线 ---- */
-        html body,
-        html body *,
-        html body a,
-        html body a:link,
-        html body a:visited,
-        html body a:hover,
-        html body a:active,
-        html body a:focus {
-            text-decoration: none !important;
-            border-bottom-width: 0 !important;
-        }
-
-        /* 允许内容区里的链接悬停时用颜色变化提示，但不加线 */
-        .item-title a:hover,
-        .back:hover,
-        .edit-btn:hover {
-            text-decoration: none !important;
-        }
-
-        /* webkit 前缀兜底 */
-        .name-row .nm,
-        .badge,
-        .lv-chip {
-            -webkit-text-decoration: none !important;
-            -webkit-text-decoration-line: none !important;
-            text-decoration-line: none !important;
-            text-decoration-color: transparent !important;
-        }
-
-        /* 名字区悬停也别出下划线 */
-        .name-row:hover .nm,
-        .name-row .nm:hover,
-        .badge:hover,
-        .lv-chip:hover {
-            text-decoration: none !important;
-            -webkit-text-decoration: none !important;
-            border-bottom: none !important;
-            color: inherit;
-        }
-
-
-        .github-card {
-            margin-bottom: 14px;
-            padding: 18px 20px 16px;
-            border: 1px solid rgba(255, 255, 255, .72);
-            border-radius: 18px;
-            background: rgba(255, 255, 255, .78);
-            box-shadow: 0 8px 24px rgba(70, 80, 150, .08);
-        }
-
-        .github-card-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 10px;
-        }
-
-        .github-card-title {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: #24292f;
-            font-size: .92rem;
-            font-weight: 700;
-            letter-spacing: .5px;
-        }
-
-        .github-card-title svg { width: 19px; height: 19px; flex: 0 0 auto; }
-
-        .github-card-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 5px 13px;
-            border-radius: 999px;
-            font-size: .74rem;
-            font-weight: 700;
-            letter-spacing: .3px;
-            color: #5b4a7a;
-            text-decoration: none;
-            white-space: nowrap;
-            background: linear-gradient(135deg, rgba(232, 216, 255, .78), rgba(214, 226, 255, .78));
-            border: 1px solid rgba(150, 130, 210, .28);
-            box-shadow: 0 2px 8px rgb(140 120 200 / .12);
-            transition: all .25s ease;
-        }
-
-        .github-card-link svg {
-            width: 11px;
-            height: 11px;
-            flex: 0 0 auto;
-            opacity: .7;
-            transition: transform .25s ease;
-        }
-
-        .github-card-link:hover,
-        .github-card-link:focus {
-            color: #3f3160;
-            text-decoration: none;
-            background: linear-gradient(135deg, rgba(224, 204, 255, .96), rgba(202, 218, 255, .96));
-            box-shadow: 0 4px 14px rgb(140 120 200 / .28);
-            transform: translateY(-1px);
-        }
-
-        .github-card-link:hover svg { transform: translate(2px, -2px); opacity: 1; }
-
-        .github-stats {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 7px;
-            margin-bottom: 12px;
-        }
-
-        .github-stat {
-            display: inline-flex;
-            align-items: baseline;
-            gap: 5px;
-            padding: 4px 11px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, rgba(232, 216, 255, .7), rgba(214, 226, 255, .7));
-            border: 1px solid rgba(150, 130, 210, .22);
-        }
-
-        .github-stat b {
-            font-size: .86rem;
-            font-weight: 800;
-            color: #4c3d72;
-        }
-
-        .github-stat span {
-            font-size: .7rem;
-            color: #6f6688;
-        }
-
-        .github-chart {
-            display: block;
-            width: 100%;
-            height: auto;
-            padding: 0;
-            border-radius: 10px;
-            background: transparent;
-        }
-
-        .github-card-note {
-            margin: 10px 2px 0;
-            color: #8d8fa3;
-            font-size: .72rem;
-        }
-
-        @media (max-width: 560px) {
-            .github-card { padding: 14px 14px 12px; }
-            .github-card-title { font-size: .84rem; }
-            .github-stat { padding: 3px 9px; }
-            .github-stat b { font-size: .8rem; }
-        }
-
-    </style>
-    <!-- Microsoft Clarity -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ u.display_name }} 的主页 · 小秋の垃圾桶</title>
+<link rel="icon" href="/static/img/favicon.ico">
+<style>{% raw %}
+@font-face{font-family:"筑紫A圆体D";src:url("/static/fonts/font.ttf") format("truetype");font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#193655;--blue:#096bd9;--bg:#fffbfc;--muted:#56718f}
+html{scroll-behavior:smooth;scroll-padding-top:25px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "筑紫A圆体D","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+[hidden]{display:none!important}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+button,a{color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s,background-color .2s,transform .2s,box-shadow .2s}
+button{font:inherit;border:none;background:none;padding:0}
+a{text-decoration:none}
+a:hover,button:hover{color:var(--blue)}
+button:active,a:active{transform:scale(.97)}
+:focus-visible{outline:3px solid #115fd2;outline-offset:4px}
+h1,h2,h3,p{margin:0}
+.wrap{width:min(84%,1240px);margin:auto}
+.i{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;flex:none}
+header{position:relative;z-index:4;background:white;box-shadow:0 2px 13px #1848810a}
+.bar,.brand,.main-nav,.tools,.tools>a,.main-nav a,.actions,.actions>a,.actions button,.heading,h2,.heading a,footer .wrap,.footlinks,#pager,#pages{display:flex;align-items:center}
+.bar{height:76px;justify-content:space-between;font-size:16px;font-weight:600;white-space:nowrap}
+.brand{min-height:44px;font-size:22px;letter-spacing:.02em;gap:9px;font-weight:800;-webkit-text-stroke:0}
+.mark{width:46px;height:46px}
+.group-avatar{border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px white,0 0 0 3px #e5edfa;flex:none}
+.bar .brand{gap:11px}
+@media(max-width:700px){.bar .brand{gap:8px}}
+.main-nav{height:100%;gap:clamp(24px,2.65vw,48px)}
+.main-nav a{height:100%;position:relative}
+.main-nav a[aria-current]{color:var(--blue)}
+.main-nav a:after{content:"";position:absolute;bottom:11px;width:22px;left:calc(50% - 11px);height:3px;border-radius:4px;background:#278fff;transform:scaleX(0);transition:transform .2s}
+.main-nav a:hover:after,.main-nav a[aria-current]:after{transform:scaleX(1)}
+.tools{gap:25px;font-size:15px}
+.tools>a{min-height:44px;gap:7px;justify-content:center}
+.tools .i{width:20px;height:20px}
+.music{position:relative}
+.daily{min-width:36px}
+.daily .i,.music .i{color:#2586ef}
+.tools .me,.join,dialog button{background:#096bd9;color:white;border-radius:99px;box-shadow:0 5px 16px #187cef2e}
+.tools .me{min-height:44px;padding:0 19px}
+.me .fb{width:27px;height:27px;font-size:14px;display:grid}
+.me img{border-radius:50%;width:27px;height:27px;object-fit:cover}
+.me span{max-width:5em;overflow:hidden;text-overflow:ellipsis}
+.tools .profile{padding:0 11px 0 6px;background:#edf6ff;color:#1263b5;box-shadow:none}
+#toggle{display:none}
+#drawer{position:absolute;top:100%;left:0;right:0;padding:14px 5vw 22px;background:white;display:grid;grid-template-columns:1fr 1fr;gap:6px;box-shadow:0 18px 25px #193d6421}
+#drawer a{text-align:center;line-height:48px;border-radius:12px;background:var(--bg)}
+footer{background:white;border-top:1px solid #e0ecfa}
+footer .wrap{justify-content:space-between;padding:32px 0}
+.footlinks{gap:28px;font-size:14px;color:var(--muted)}
+.footlinks>*{line-height:44px}
+@media(max-width:1240px){
+    .wrap{width:90%}
+    .tools{gap:17px}
+    .main-nav{gap:22px}
+    .bar{font-size:15px}
+}
+@media(max-width:1060px){
+    .bar{height:68px}
+    .brand{font-size:19px;gap:5px}
+    .mark{width:40px;height:40px}
+    .music span{display:none}
+    .main-nav{gap:17px}
+}
+@media(max-width:940px){
+    .main-nav{display:none}
+    #toggle{display:grid;place-items:center;width:44px;height:44px;margin-right:-9px}
+    #toggle .i{width:24px;height:24px}
+    .music span{display:inline}
+}
+@media(max-width:700px){
+    .footlinks>*{min-height:44px}
+    .bar{height:61px}
+    .brand{font-size:17px}
+    .mark{width:36px;height:36px}
+    .tools{gap:10px;font-size:14px}
+    .tools .me{min-height:44px;padding:0 14px}
+    .tools .profile{padding:4px}
+    .me .i,.profile span:not(.fb),.music span,.daily .i{display:none}
+    .tools .music{width:44px}
+    #toggle{margin-left:-5px}
+    footer .wrap{flex-direction:column;gap:9px;padding:22px 0}
+    .footlinks{gap:15px;font-size:13px}
+}
+@media(max-width:400px){
+    .tools .music,.tools .daily{min-width:34px;width:34px}
+    .bar{width:94%}
+    .brand{font-size:15px}
+    .tools{gap:clamp(4px,calc(10vw - 28px),10px)}
+    .mark{width:31px;height:31px}
+    .tools .me{padding:0 8px}
+    .footlinks{gap:10px;font-size:12px}
+}
+
+/* 与首页共用圆体、色板和导航 */
+:root{--paper:#fafbff;--quiet:#60748d;--edge:#e2eaf6;--accent:#1776e6}
+body{background:var(--paper)}
+html{scroll-padding-top:12px}
+button,input,select{font:inherit}
+button:disabled{cursor:default}
+.skip{position:fixed;top:-120px;left:10px;z-index:8;padding:12px;background:white}
+.skip:focus{top:8px}
+.fb{display:grid;place-items:center;border-radius:50%;background:#e0efff;color:#1c659b}
+.toast:not(:empty){position:fixed;z-index:8;background:#163352ec;color:white;border-radius:22px;bottom:26px;left:50%;transform:translateX(-50%);padding:9px 20px;white-space:nowrap;pointer-events:none}
+body{background:linear-gradient(165deg,#fff1f6,transparent 460px),linear-gradient(#e5f5ff,#f8faff 650px);min-height:100vh}
+main.wrap{width:min(90%,1120px);margin:32px auto 56px;overflow-wrap:anywhere}
+.paper{border:1px solid #e0e9f6;border-radius:23px;background:white;box-shadow:0 6px 24px #2b537b0a;overflow:hidden}
+.banner,.name,.meta,.meta span,.buttons,.buttons>*,.summary,.level>div,.numbers,.git-head,.git-head a,.git-inner,dl div,.tabs,.tabs a,.work,.tags,.post>div,.post a{display:flex;align-items:center}
+.banner{position:relative;isolation:isolate;min-height:235px;padding:36px 40px;gap:25px;background:linear-gradient(95deg,#fff6fb 2%,#fff7fbea 35%,#fff8fb8a 50%,transparent 68%),url('/static/img/qiu-sakura.webp') 52% 26%/cover}
+.banner:before{content:"";position:absolute;inset:0;background:radial-gradient(white 1.6px,transparent 2px) 0 0/17px 17px;mask-image:linear-gradient(90deg,#000a,transparent 60%);z-index:-1}
+.portrait{width:135px;height:135px;padding:5px;background:white;border-radius:50%;position:relative;flex:none;box-shadow:0 6px 20px #622e631c;transform:rotate(-3deg);transition:transform .35s}
+.portrait:hover{transform:rotate(3deg)}
+.portrait img,.portrait .fb{border-radius:50%;height:100%;width:100%;object-fit:cover;font-size:42px}
+.twinkle{position:absolute;right:3px;bottom:0;background:white;border-radius:50%;padding:5px;display:grid;place-items:center}
+.twinkle .i{color:#ffa832;stroke:none;width:24px;height:24px}
+.about{max-width:43%;text-shadow:0 1px 4px white}
+.name,.buttons,.meta,.tags,.post>div{flex-wrap:wrap}
+.name{gap:12px}
+h1{font-size:clamp(28px,3vw,38px);line-height:1.35}
+.role,.tags span,.post div span{border-radius:8px;padding:2px 9px;background:#e4f2ff;color:#195fb0;font-size:14px;font-weight:600;text-shadow:none}
+.role.dev{background:linear-gradient(105deg,#e2ecff,#ffeff8,#ffefdf);color:#3c548d;border-bottom:2px solid var(--dev-1,#789bfa)}
+.role.owner{background:#fff0ce;color:#a85500}
+.role.admin{background:#ffedf3;color:#be3056}
+.role.gtag{background:#ece6ff;color:#6641ab}
+.bio{font-size:18px;color:#344e6e;margin:10px 0 15px;white-space:pre-wrap}
+.meta{font-size:14px;color:#4d6685;gap:12px}
+.meta span{gap:6px}
+.meta .i{width:16px}
+.meta span+span{padding-left:12px;border-left:1px solid #cdd8e6}
+.buttons{position:absolute;right:20px;top:18px;gap:8px;justify-content:flex-end;max-width:34%}
+.buttons>*{border-radius:30px;background:#fffffff5;padding:0 16px;min-height:44px;font-size:14px;font-weight:bold;gap:7px;box-shadow:0 3px 12px #19365524}
+.buttons>*:hover{background:white;transform:translateY(-2px)}
+#share{width:44px;justify-content:center;padding:0}
+.summary{padding:24px 40px;gap:5%}
+.level{width:29%}
+.level>div,.git-head,dl div{justify-content:space-between}
+.level b{color:#136cd4;font-size:20px}
+.level span{font-size:14px;color:var(--muted)}
+progress{appearance:none;display:block;margin-top:8px;width:100%;height:9px;border:none;border-radius:12px;background:#e7f0fa;overflow:hidden}
+progress::-webkit-progress-bar{background:#e7f0fa}
+progress::-webkit-progress-value{border-radius:12px;background:linear-gradient(95deg,#439aff,#86b6ff,#b595f8,#ff9ebd)}
+progress::-moz-progress-bar{background:#439aff}
+.numbers{flex:1}
+.numbers>*{width:25%;text-align:center;font-size:14px;color:var(--muted);border-left:1px solid #e7edf8}
+.numbers b{display:block;font-size:25px;color:var(--ink);line-height:1.4}
+.numbers a:hover b,.work:hover h3{color:var(--blue)}
+.git{margin:22px 0;padding:20px 30px 23px}
+.git-head{gap:10px}
+.git-head h2{font-size:22px;gap:10px}
+.git-head svg{width:26px;height:26px}
+.git-head a{color:#325f9d;background:#f0f6ff;padding:6px 13px;border-radius:20px;gap:7px;font-weight:600;font-size:14px}
+.git-head a:hover{background:#ddecff}
+.git-head .i,.post .i{width:15px;height:15px}
+.git-inner{gap:30px;margin-top:10px}
+dl{margin:0;flex:none;width:165px;padding-right:28px;border-right:1px solid #e4eaf7;font-size:14px;color:#546b89}
+dl div{line-height:1.9}
+dd{margin:0;color:var(--ink);font-weight:700}
+dl div:first-child{justify-content:flex-end;flex-direction:row-reverse;gap:9px;align-items:baseline;line-height:1.25;margin-bottom:5px}
+dl div:first-child dd{font-size:32px;color:#7355cb}
+.graph{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#d8dbf1 transparent;flex:1}
+.graph img{display:block;width:100%;min-width:700px;height:auto}
+.tabs{gap:30px;margin:16px 0;flex-wrap:wrap}
+.tabs a{gap:8px;color:#506989;font-size:18px;font-weight:600;min-height:50px;position:relative}
+.tabs a[aria-current],.tabs a:hover{color:var(--blue)}
+.tabs a[aria-current]:after{content:"";position:absolute;height:3px;border-radius:9px;bottom:0;left:0;right:0;background:#409bff}
+.tabs span{background:#edf1f8;font-size:14px;padding:0 8px;border-radius:40px}
+.tabs a[aria-current] span{background:#e2f0ff}
+.panel{display:grid;gap:16px;animation:rise .28s ease-out}
+.works{grid-template-columns:repeat(2,minmax(0,1fr))}
+.work{padding:16px;gap:18px;border-radius:19px}
+.work:hover{transform:translateY(-3px);box-shadow:0 10px 26px #1b538017}
+.cover{width:35%;flex:none;aspect-ratio:1.6;position:relative;border-radius:12px;overflow:hidden;background:#edf5ff;color:#69a9f0;display:grid;place-items:center}
+.cover img{position:absolute;width:100%;height:100%;object-fit:cover}
+.desc{min-width:0;flex:1}
+.desc h3,.desc p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.desc h3{font-size:19px}
+.desc p{font-size:14px;color:var(--muted)}
+.tags{gap:5px;margin:6px 0}
+.tags span{font-size:12px;padding:1px 7px}
+.tags span+span{background:#f3f5f9;color:var(--muted)}
+.work>.i{color:#6498ce}
+.empty,.post{padding:22px 26px}
+.empty{text-align:center;grid-column:1/-1;color:var(--quiet)}
+.post>div{gap:10px}
+.post a{color:var(--blue);gap:6px;font-weight:bold}
+.post time{margin-left:auto;font-size:14px;color:var(--muted)}
+.post p{margin-top:12px;white-space:pre-wrap}
+.emoji{width:52px;height:52px;object-fit:contain;vertical-align:middle}
+@keyframes rise{from{opacity:0;transform:translateY(5px)}}
+@media(max-width:980px){
+.works{grid-template-columns:100%}.cover{width:175px}.banner{padding:30px;gap:20px}.portrait{width:108px;height:108px}.about{max-width:46%}.git-inner{gap:17px}dl{width:145px;padding-right:16px}.summary{padding:20px 25px}
+}
+@media(max-width:740px){
+main.wrap{width:93%;margin:16px auto 32px}.paper{border-radius:19px}
+.banner{display:block;background:white;padding:100px 20px 16px}
+.banner:before{height:156px;mask-image:none;background:linear-gradient(0deg,white,transparent 34%),url('/static/img/qiu-sakura.webp') 55% 24%/cover}
+.portrait{width:92px;height:92px;padding:4px}.twinkle{right:0;padding:4px}.twinkle .i{width:16px;height:16px}
+.buttons{top:10px;right:10px;max-width:98%;gap:6px}.buttons>*{padding:0 11px;font-size:13px}
+.about{max-width:100%;margin-top:11px}.name{gap:10px}.bio{margin:6px 0 10px;font-size:16px}.meta{font-size:13px;gap:9px}
+.summary{display:block;padding:0 19px 18px}.level{width:100%;margin-bottom:19px}.level b{font-size:17px}progress{margin-top:5px;height:7px}
+.numbers>*{font-size:13px}.numbers b{font-size:21px}.numbers>:first-child{border:0}
+.git{padding:15px;margin:15px 0}.git-inner{display:block}.git-head h2{font-size:18px;gap:6px}.git-head svg{width:21px;height:21px}.git-head a{font-size:13px;gap:2px;padding:5px 9px}
+dl{width:100%;display:flex;border:0;padding:0;margin:15px 0;justify-content:space-between}
+dl div,dl div:first-child{display:flex;flex-direction:column-reverse;justify-content:center;align-items:center;gap:4px;margin:0;font-size:12px;line-height:1.5}
+dd,dl div:first-child dd{font-size:17px}
+.tabs{margin:6px 0 12px;justify-content:space-between;gap:4px}.tabs a{font-size:15px;gap:5px}.tabs span{font-size:12px;padding:0 6px}
+.work{padding:12px;gap:12px}.cover{width:35%;aspect-ratio:1.2}.work>.i{display:none}.desc h3{font-size:16px}.desc p{font-size:13px}.panel{gap:12px}.post{padding:16px}
+}
+@media(max-width:375px){.tabs .i,.git-head a .i{display:none}.git-head h2{font-size:16px}.git-head a{font-size:12px}.git{padding:12px}}
+@media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+{% endraw %}</style>
+<!-- Microsoft Clarity -->
     <script>
         (function(c,l,a,r,i,t,y){
             c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -571,176 +224,229 @@
     </script>
 </head>
 <body>
-<div class="wrap">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
 
-    <header class="bar">
-        <a class="back" href="/index.html">← 首页</a>
-        <span class="t">个人主页</span>
-    </header>
+    <symbol id="spark" viewBox="0 0 32 32"><path fill="currentColor" d="M14.3 2q1.7-4 3.4 0C20 11 21 12 30 14.3q4 1.7 0 3.4C21 20 20 21 17.7 30q-1.7 4-3.4 0C12 21 11 20 2 17.7q-4-1.7 0-3.4C11 12 12 11 14.3 2"/></symbol>
 
-    <section class="hero">
-        <div class="hero-bg"></div>
-        <div class="hero-actions">
-            {% if is_me %}
-            <a class="edit-btn" href="/account">编辑资料</a>
-            {% endif %}
-            {% if can_manage %}
-            <a class="edit-btn admin-btn" href="{{ url_for('admin_home') }}">后台管理</a>
-            {% endif %}
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19"/></symbol>
+    
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21C4 12 20 12 20 21"/></symbol>
+    
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7.5 3v4m9-4v4M3 10h18M9 15l2 2 4-4"/></symbol>
+    <symbol id="music" viewBox="0 0 24 24"><path d="M9 17V6l12-3v12M9 10l12-3"/><ellipse cx="5.7" cy="18" rx="3.3" ry="2.7"/><ellipse cx="17.7" cy="15" rx="3.3" ry="2.7"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    
+    
+
+    
+
+
+<symbol id="ico-pin" viewBox="0 0 24 24"><path d="m14 3 7 7-3 1-3 4-1 4-9-9 4-1 4-3zM4 20l5.5-5.5"/></symbol>
+<symbol id="ico-save" viewBox="0 0 24 24"><path d="M6 3h12q1 0 1 2v16l-7-4.5L5 21V5q0-2 1-2Z"/></symbol>
+
+<symbol id="ico-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="ico-external" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+
+
+<symbol id="ico-chat" viewBox="0 0 24 24"><path d="M21 12c0 5-4 8.5-9 8.5a11 11 0 0 1-4-.8l-5 1.5L4.3 16A8.5 8.5 0 0 1 3 12C3 7 7 3.5 12 3.5S21 7 21 12Z"/><path d="M8 12h.1M12 12h.1M16 12h.1"/></symbol>
+<symbol id="ico-bilibili" viewBox="0 0 24 24"><path d="m7 3 4 4m6-4-4 4"/><rect x="2" y="7" width="20" height="14" rx="4"/><path d="M8 12v3m8-3v3" stroke-width="2.5"/></symbol>
+<symbol id="ico-touchgal" viewBox="0 0 24 24"><path d="M7 5h10c3 0 4 4 5 11 .5 4-2 5-4 3l-3-3H9l-3 3c-2 2-4.5 1-4-3C3 9 4 5 7 5Z"/><path d="M6 11h4m-2-2v4m7-1h.15m2.6-2.4h.15"/></symbol>
+<symbol id="ico-steam" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8m-4-4v4"/><path d="m10 8 4 2.5-4 2.5Z" fill="currentColor" stroke-width="1.4"/></symbol>
+<symbol id="ico-other" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-2 3-3a4.2 4.2 0 0 1 6 6l-3 3m-4 4-3 3a4.2 4.2 0 0 1-6-6l3-3"/></symbol><symbol id="share-link" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10.5 6-4m-6 7 6 4"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+<symbol id="write" viewBox="0 0 24 24"><path d="m16 4 4 4M5 15 17 3q1-1 2 0l2 2q1 1 0 2L9 19l-6 2zM14 20h7"/></symbol>
+<symbol id="smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8 14a4.5 4.5 0 0 0 8 0M9 9v1m6-1v1"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M3 10 21 3l-6 18-4-8zM11 13 21 3"/></symbol>
+<symbol id="bin" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7"/></symbol></defs>
+</svg>
+
+<a class="skip" href="#main">跳到个人主页</a>
+<header>
+    <div class="wrap bar">
+        <a class="brand" href="/" aria-label="小秋の垃圾桶首页"><img class="mark group-avatar" src="/static/img/qun_avatar.jpg" width="46" height="46" alt="">小秋の垃圾桶</a>
+        <nav aria-label="主导航" class="main-nav">
+            <a href="/">首页</a>
+            <a href="/RecWorks.html">作品推荐</a>
+            <a href="/art">画家专区</a>
+            <a href="/fanwork">二创专区</a>
+            <a aria-current="page" href="/#members">群友</a>
+        </nav>
+        <div class="tools">
+            <a class="music" href="https://folia.xn--rubbish-o27ow52hy3g.xyz" target="_blank" rel="noopener noreferrer" aria-label="音乐播放器（新窗口）"><svg aria-hidden="true" class="i"><use href="#music"/></svg><span>音乐</span></a>
+            <a class="daily" href="/checkin"><svg aria-hidden="true" class="i"><use href="#calendar"/></svg>签到</a>
+            {% if user %}<a class="me profile" id="me" href="/u/{{ user.id }}" aria-label="{{ user.display_name }} · 个人主页"><img src="/avatar/{{ user.id }}?v=2" alt="" onerror="this.onerror=null;this.src='/static/img/qun_avatar.jpg'"><span>{{ user.display_name }}</span></a>
+            {% else %}<a class="me" id="me" href="/login"><svg aria-hidden="true" class="i"><use href="#user"/></svg><span>登录</span></a>{% endif %}
+            <button id="toggle" aria-expanded="false" aria-controls="drawer" aria-label="菜单"><svg aria-hidden="true" class="i"><use href="#menu"/></svg></button>
         </div>
+        <nav aria-label="移动导航" id="drawer" hidden>
+            <a href="/">首页</a><a href="/#members">群友</a>
+            <a href="/RecWorks.html">作品推荐</a><a href="/art">画家专区</a>
+            <a href="/fanwork">二创专区</a><a href="/chat">聊天室</a>
+            <a href="/guestbook">留言板</a><a href="/nav">全部入口</a>
+        </nav>
+    </div>
+</header>
 
-        <div class="hero-body">
-            <div class="avatar-wrap">
-                {% if u.qq_id %}
-                <img src="https://q.qlogo.cn/headimg_dl?dst_uin={{ u.qq_id }}&spec=640&img_type=jpg"
-                     onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/qun_avatar.jpg') }}';"
-                     alt="{{ u.display_name }}">
-                {% else %}
-                <span class="fb">{{ u.display_name[:1] }}</span>
-                {% endif %}
-            </div>
-
-            <div class="name-row">
-                <h1 class="nm">{{ u.display_name }}</h1>
-                <span class="badge {{ role_tier }}">{{ role_label }}</span>
-            </div>
-
-            <div class="lv-row">
-                <span class="lv-chip {{ u.level_tier }}">LV{{ u.level }}</span>
-                <div class="exp-bar">
-                    <div class="exp-fill" style="width: {{ u.level_percent }}%"></div>
-                </div>
-                <span class="exp-num">{% if u.level >= u.level_cap %}满级{% else %}{{ u.level_exp_in }} / {{ u.level_exp_need }}{% endif %}</span>
-            </div>
-
-            <div class="uid">
-                UID: {{ '%05d' % u.id }}　·　{{ u.created_at.strftime('%Y-%m-%d') if u.created_at else '' }} 加入
-                　·  LV{{ u.level }}{% if u.level >= u.level_cap %}（封顶）{% endif %}
-            </div>
-
-            {% if u.bio %}
-            <p class="bio">{{ u.bio }}</p>
-            {% else %}
-            <p class="bio empty">这个人很懒，什么都没留下</p>
-            {% endif %}
+{% macro ic(name) -%}<svg aria-hidden="true" class="i"><use href="#{{ name }}"/></svg>{%- endmacro %}
+<main class="wrap" id="main">
+<section class="paper identity" aria-label="个人资料">
+    <div class="banner">
+        <div class="portrait">
+            {% if u.qq_id %}<img src="/avatar/{{ u.id }}?v=2" alt="{{ u.display_name }}" onerror="this.onerror=null;this.src='/static/img/qun_avatar.jpg'">
+            {% else %}<span class="fb">{{ u.display_name[:1] }}</span>{% endif %}
+            <span class="twinkle">{{ ic('spark') }}</span>
         </div>
-    </section>
-
-    <div class="stats">
-        <div class="stat"><div class="n">{{ n_rec }}</div><div class="l">推荐作品</div></div>
-        <div class="stat"><div class="n">{{ n_comment }}</div><div class="l">评论</div></div>
-        <div class="stat"><div class="n">{{ n_guest }}</div><div class="l">留言</div></div>
-        <div class="stat"><div class="n">{{ n_checkin }}</div><div class="l">签到</div></div>
+        <div class="about">
+            <div class="name"><h1>{{ u.display_name }}</h1><span class="role {{ role_tier }}">{{ role_label }}</span></div>
+            <p class="bio">{{ u.bio or '还没有留下个人签名。' }}</p>
+            <div class="meta"><span>UID {{ '%05d' % u.id }}</span>{% if u.created_at %}<span>{{ ic('calendar') }}{{ u.created_at.strftime('%Y-%m-%d') }} 加入</span>{% endif %}</div>
+        </div>
+        <div class="buttons">
+            {% if is_me %}<a href="/account">{{ ic('write') }}编辑资料</a>{% endif %}
+            {% if can_manage %}<a href="{{ url_for('admin_home') }}">后台管理</a>{% endif %}
+            <button id="share" title="复制主页链接" aria-label="复制主页链接">{{ ic('share-link') }}</button>
+        </div>
     </div>
-
-    <div class="tabs">
-        <button class="tab on" type="button" data-p="rec">推荐</button>
-        <button class="tab" type="button" data-p="cm">评论</button>
-        <button class="tab" type="button" data-p="gb">留言</button>
+    <div class="summary">
+        <div class="level">
+            <div><b class="{{ u.level_tier }}">Lv.{{ u.level }}</b><span>{% if u.level >= u.level_cap %}满级{% else %}{{ u.level_exp_in }} / {{ u.level_exp_need }} EXP{% endif %}</span></div>
+            <progress aria-label="等级进度" value="{{ u.level_percent }}" max="100"></progress>
+        </div>
+        <div class="numbers">
+        {% for label,n,p in [('推荐作品',n_rec,'rec'),('评论',n_comment,'cm'),('留言',n_guest,'gb'),('签到',n_checkin,'')] %}
+            {% if p %}<a href="#p-{{ p }}" data-jump="{{ p }}">{% else %}<div>{% endif %}<b>{{ n }}</b>{{ label }}{% if p %}</a>{% else %}</div>{% endif %}
+        {% endfor %}
+        </div>
     </div>
-
-    <div class="panel on" id="p-rec">
-        {% if u.id == 1 %}
-        <section class="github-card" aria-label="GitHub 贡献">
-            <div class="github-card-head">
-                <div class="github-card-title">
-                    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-                    <span>GitHub 贡献</span>
-                </div>
-                <a class="github-card-link" href="https://github.com/junxiang255" target="_blank" rel="noopener noreferrer" title="打开 GitHub 主页">
-                    <span>@junxiang255</span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M7 17 17 7"/><path d="M8 7h9v9"/>
-                    </svg>
-                </a>
-            </div>
-
-            <div class="github-stats">
-                <span class="github-stat"><b>47</b><span>次贡献</span></span>
-                <span class="github-stat"><b>27</b><span>天有提交</span></span>
-                <span class="github-stat"><b>5</b><span>天最长连续</span></span>
-                <span class="github-stat"><b>5</b><span>天当前连续</span></span>
-            </div>
-
-            <a href="https://github.com/junxiang255" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 junxiang255 的贡献记录">
-                <img class="github-chart" src="{{ url_for('static', filename='img/github-contributions-junxiang255.svg') }}" alt="junxiang255 近一年的 GitHub 贡献图" loading="lazy" decoding="async">
+</section>
+{% if u.id == 1 %}
+<section class="paper git" aria-label="GitHub 贡献">
+    <div class="git-head"><h2><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> GitHub 贡献</h2><a href="https://github.com/junxiang255" target="_blank" rel="noopener noreferrer">@junxiang255 {{ ic('ico-external') }}</a></div>
+    <div class="git-inner">
+        <dl>
+            <div><dt>次贡献</dt><dd>47</dd></div>
+            <div><dt>活跃天数</dt><dd>27 天</dd></div>
+            <div><dt>最长连续</dt><dd>5 天</dd></div>
+            <div><dt>当前连续</dt><dd>5 天</dd></div>
+        </dl>
+        <div class="graph" tabindex="0" aria-label="贡献记录，可横向滚动">
+            <a href="https://github.com/junxiang255" target="_blank" rel="noopener noreferrer">
+                <img width="828" height="128" src="{{ url_for('static', filename='img/github-contributions-junxiang255.svg') }}" alt="junxiang255 的 GitHub 贡献图">
             </a>
-
-            <p class="github-card-note">点击贡献图查看 GitHub 主页</p>
-        </section>
-        {% endif %}
-        {% for it in my_recs %}
-        <article class="item">
-            <div class="item-title">
-                <a href="/works/{{ it.id }}">{{ it.rw_work_name or '未命名作品' }}</a>
-                {% for t in (it.rw_tag or '').split() %}<span class="badge member" style="margin-left:5px;">{{ t }}</span>{% endfor %}
-            </div>
-            <div class="item-text">{{ it.rw_recwork or '（没有正文）' }}</div>
-            <div class="item-meta"><span>#{{ it.id }}</span></div>
-        </article>
-        {% else %}
-        <p class="none">还没有推荐过作品</p>
-        {% endfor %}
+        </div>
     </div>
-
-    <div class="panel" id="p-cm">
+</section>
+{% endif %}
+<section id="activity" aria-label="站内动态">
+    <nav class="tabs" aria-label="动态分类">
+    {% for id,label,n,icon in [('rec','作品推荐',n_rec,'ico-save'),('cm','评论',n_comment,'ico-chat'),('gb','留言',n_guest,'write')] %}
+        <a href="#p-{{ id }}" data-panel="{{ id }}" aria-controls="p-{{ id }}" {% if loop.first %}aria-current="true"{% endif %}>{{ ic(icon) }}{{ label }}<span>{{ n }}</span></a>
+    {% endfor %}
+    </nav>
+    <div class="panel works" id="p-rec">
+    {% for it in my_recs %}
+        <a class="paper work" href="/works/{{ it.id }}">
+            <div class="cover">{{ ic('ico-save') }}{% if it.rw_img_path %}<img src="/recworksimg/{{ it.rw_img_path|urlencode }}" loading="lazy" alt="" onerror="this.remove()">{% endif %}</div>
+            <div class="desc">
+                <h3>{{ it.rw_work_name or '未命名作品' }}</h3>
+                <div class="tags">{% for t in (it.rw_tag or '').split() %}<span>{{ t }}</span>{% endfor %}</div>
+                {% set text=(it.rw_recwork or '')|trim %}
+                <p>{{ (text[4:]|trim if text[:4] in ['推荐语:','推荐语：'] else text) or '暂无推荐语' }}</p>
+            </div>
+            {{ ic('arrow') }}
+        </a>
+    {% else %}<p class="paper empty">还没有推荐作品。</p>{% endfor %}
+    </div>
+    <div class="panel" id="p-cm" hidden>
         {% for c in my_comments %}
-        <article class="item">
-            <div class="item-title">
-                <a href="/works/{{ c.work_id }}">{{ work_titles.get(c.work_id, '作品') }}</a>
-            </div>
-            <div class="item-text">{{ c.content }}</div>
-            <div class="item-meta">
-                <span>{{ c.created_at | humanize if c.created_at else '' }}</span>
-            </div>
+        <article class="paper post">
+            <div>{% if c.work_id in work_titles %}<a href="/works/{{ c.work_id }}#comments">{{ work_titles[c.work_id] }} {{ ic('ico-external') }}</a>{% else %}<span>作品已移除</span>{% endif %}
+            <time>{{ c.created_at | humanize if c.created_at else '' }}</time></div>
+            <p>{{ c.content | emoji }}</p>
         </article>
-        {% else %}
-        <p class="none">还没有发表过评论</p>
-        {% endfor %}
+        {% else %}<p class="paper empty">还没有发表过评论。</p>{% endfor %}
     </div>
-
-    <div class="panel" id="p-gb">
+    <div class="panel" id="p-gb" hidden>
         {% for e in my_guests %}
-        <article class="item">
-            <div class="item-text">{{ e.content }}</div>
-            <div class="item-meta">
-                <span>{{ e.created_at | humanize if e.created_at else '' }}</span>
-                {% if e.reply %}<span>已回复</span>{% endif %}
-            </div>
+        <article class="paper post">
+            <div><a href="/guestbook">留言板 {{ ic('ico-external') }}</a>{% if e.reply %}<span>已回复</span>{% endif %}<time>{{ e.created_at | humanize if e.created_at else '' }}</time></div>
+            <p>{{ e.content | emoji }}</p>
         </article>
-        {% else %}
-        <p class="none">还没有在留言板留过言</p>
-        {% endfor %}
+        {% else %}<p class="paper empty">还没有留下留言。</p>{% endfor %}
     </div>
+</section>
+</main>
+<div class="toast" role="status" id="toast"></div>
+<footer>
+    <div class="wrap">
+        <a class="brand" href="/" aria-label="小秋の垃圾桶首页"><img class="mark group-avatar" src="/static/img/qun_avatar.jpg" width="46" height="46" alt="">小秋の垃圾桶</a>
+        <div class="footlinks">
+            <a href="https://qm.qq.com/q/YcYmHiZN2C" target="_blank" rel="noopener noreferrer">加入 QQ 群</a>
+            <a href="/devs.html">开发人员</a>
 
-</div>
 
-    
-    
+        </div>
+    </div>
+</footer>
 <script>
-(function () {
-    'use strict';
-
-    var tabs = document.querySelectorAll('.tab');
-    var panels = {
-        rec: document.getElementById('p-rec'),
-        cm: document.getElementById('p-cm'),
-        gb: document.getElementById('p-gb'),
+'use strict';
+const $ = id => document.getElementById(id);
+const el = (type, cls, text) => {
+    const node = document.createElement(type);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+};
+function menu(open) {
+    $('drawer').hidden = !open;
+    $('toggle').setAttribute('aria-expanded', String(open));
+}
+$('toggle').onclick = () => menu($('drawer').hidden);
+document.addEventListener('click', e => {
+    if (!e.target.closest('#toggle')) menu(false);
+});
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('drawer').hidden) {
+        menu(false);
+        $('toggle').focus();
+    }
+});
+matchMedia('(max-width:940px)').onchange = () => menu(false);
+const tabs=[...document.querySelectorAll('[data-panel]')];
+function show(key){
+    for(const tab of tabs){
+        const active=tab.dataset.panel===key;
+        $('p-'+tab.dataset.panel).hidden=!active;
+        if(active)tab.setAttribute('aria-current','true');
+        else tab.removeAttribute('aria-current');
+    }
+}
+function restore(){
+    const key=location.hash.slice(3);
+    show(tabs.some(t=>t.dataset.panel===key)?key:'rec');
+}
+restore();
+window.addEventListener('hashchange',restore);
+for(const link of document.querySelectorAll('[data-panel],[data-jump]')){
+    link.onclick=e=>{
+        if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();
+        const key=link.dataset.panel||link.dataset.jump;
+        show(key);
+        if(location.hash!==link.hash)history.replaceState(null,'',link.hash);
+        if(link.dataset.jump)$('activity').scrollIntoView();
     };
-
-    tabs.forEach(function (t) {
-        t.addEventListener('click', function () {
-            tabs.forEach(function (x) { x.classList.remove('on'); });
-            t.classList.add('on');
-            Object.keys(panels).forEach(function (k) {
-                if (panels[k]) { panels[k].classList.toggle('on', k === t.getAttribute('data-p')); }
-            });
-        });
-    });
-})();
+}
+const graph=document.querySelector('.graph');
+if(graph)graph.scrollLeft=graph.scrollWidth;
+let timer;
+$('share').onclick=async()=>{
+    const url=location.origin+location.pathname;
+    try{await navigator.clipboard.writeText(url);$('toast').textContent='主页链接已复制';clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',2200)}
+    catch{prompt('复制主页链接',url)}
+};
 </script>
-
-
 <script>
 /* 开发者标签配色：从 /api/theme 读取，注入 CSS 变量 */
 (function () {
