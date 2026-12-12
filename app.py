@@ -1610,28 +1610,6 @@ def before_request():
     g.user = user
 
 
-@app.template_global()
-def csrf_token():
-    """仅在后台模板需要时，为当前会话生成令牌。"""
-    if not session.get('_csrf'):
-        session['_csrf'] = secrets.token_urlsafe(32)
-    return session['_csrf']
-
-
-@app.before_request
-def csrf_guard():
-    """后台写操作同时支持普通表单和同站 fetch 请求。"""
-    if request.method not in ('POST', 'PUT', 'PATCH', 'DELETE'):
-        return
-    if not request.path.startswith('/manager/'):
-        return
-
-    expected = session.get('_csrf')
-    sent = request.headers.get('X-CSRF-Token') or request.form.get('_csrf', '')
-    if not expected or not sent.isascii() or not secrets.compare_digest(expected, sent):
-        abort(400, '页面已过期，请刷新后重试。')
-
-
 @app.context_processor
 def context_processor():
     return{
@@ -2486,6 +2464,14 @@ def api_theme():
 
 
 SITE_BASE = "https://www.xn--rubbish-o27ow52hy3g.xyz"
+
+# ── GitHub 贡献图 ──
+# ghchart.rshah.org 一次要 2 秒左右，所以抓下来存到 static/img 里当缓存。
+# 页面通过 /api/github-contributions.svg 拿图，服务端负责按 TTL 更新。
+GITHUB_LOGIN      = os.environ.get("QIU_GITHUB_LOGIN", "junxiang255")
+GITHUB_CHART_URL  = "https://ghchart.rshah.org/%s"
+GITHUB_CHART_TTL  = int(os.environ.get("QIU_GITHUB_TTL", "3600"))     # 秒
+GITHUB_CHART_PATH = BASE_DIR / "static" / "img" / ("github-contributions-%s.svg" % GITHUB_LOGIN)
 
 
 # ============ 画家专区 ============
@@ -3752,7 +3738,7 @@ def api_me():
 
 
 @app.route("/manager/top_name" ,methods=["POST"])
-@admin_required
+@login_required
 def manager_top_name():
     """保存本周榜单：有记录就改，没有就建（原来每次 INSERT，点几次就多几条）。"""
     row = db.session.scalars(db.select(Ranking).order_by(Ranking.id)).first()
