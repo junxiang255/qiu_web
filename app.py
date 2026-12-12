@@ -2473,6 +2473,17 @@ GITHUB_CHART_URL  = "https://ghchart.rshah.org/%s"
 GITHUB_CHART_TTL  = int(os.environ.get("QIU_GITHUB_TTL", "3600"))     # 秒
 GITHUB_CHART_PATH = BASE_DIR / "static" / "img" / ("github-contributions-%s.svg" % GITHUB_LOGIN)
 
+# ghchart 只会出绿色系，颜色参数也不认。抓下来之后自己换一遍，
+# 让热力图和站点的紫色主题对得上（键是 ghchart 原色，值是替换色）。
+GITHUB_CHART_PALETTE = {
+    b"#eeeeee": b"#eceef4",   # 0 次
+    b"#c6e48b": b"#ddd2fa",   # 1 次
+    b"#7bc96f": b"#bda6f5",   # 2 次
+    b"#239a3b": b"#9370ec",   # 3 次
+    b"#196127": b"#6439d4",   # 4 次以上
+    b"#767676": b"#8b8fa3",   # 月份 / 星期文字
+}
+
 
 # ============ 画家专区 ============
 
@@ -3797,6 +3808,28 @@ def background():
     """兼容旧的前端背景图地址。"""
     return send_from_directory(os.path.join(app.static_folder, "img"), "background.png")
 
+def _style_github_chart(svg: bytes) -> bytes:
+    """把 ghchart 出的绿色热力图换成站点的紫色，并补上 viewBox 好缩放。
+
+    ghchart 的颜色是写死在每个 rect 的 style 里的（fill:#xxxxxx），
+    所以直接做字节替换，比解析 XML 快也不会引入依赖。
+    """
+    for src, dst in GITHUB_CHART_PALETTE.items():
+        svg = svg.replace(src, dst)
+
+    # 没有 viewBox 的 SVG 一旦改变显示尺寸就会变形，补一个
+    if b"viewBox" not in svg[:800]:
+        m = re.search(rb'<svg[^>]*width="(\d+)"[^>]*height="(\d+)"', svg)
+        if m:
+            w, h = m.group(1).decode(), m.group(2).decode()
+            svg = svg.replace(
+                m.group(0),
+                m.group(0) + b' viewBox="0 0 ' + w.encode() + b" " + h.encode() + b'"',
+                1,
+            )
+    return svg
+
+
 @app.get("/api/github-contributions.svg")
 def github_contributions_svg():
     """GitHub 贡献图：服务端抓一次、缓存一段时间，抓不到就继续用上一份。
@@ -3827,6 +3860,7 @@ def github_contributions_svg():
 
             # 只接受真正的 SVG，防止把错误页写进缓存
             if b"<svg" in body[:600] and len(body) > 2000:
+                body = _style_github_chart(body)
                 cache.parent.mkdir(parents=True, exist_ok=True)
                 tmp = cache.with_name(cache.name + ".tmp")
                 tmp.write_bytes(body)
