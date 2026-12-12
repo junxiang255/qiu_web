@@ -1,290 +1,239 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>留言板 · 小秋的垃圾站</title>
-    <meta name="description" content="留言板：留句闲话再走。可以给站长留言，站长会回复。">
-    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/font.css') }}">
-    <style>
-        * { box-sizing: border-box; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>留言板 · 小秋の垃圾桶</title>
+<link rel="icon" href="/static/img/favicon.ico">
+<style>{% raw %}
+@font-face{font-family:"筑紫A圆体D";src:url("/static/fonts/font.ttf") format("truetype");font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#193655;--blue:#096bd9;--bg:#fffbfc;--muted:#56718f}
+html{scroll-behavior:smooth;scroll-padding-top:25px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "筑紫A圆体D","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+[hidden]{display:none!important}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+button,a{color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s,background-color .2s,transform .2s,box-shadow .2s}
+button{font:inherit;border:none;background:none;padding:0}
+a{text-decoration:none}
+a:hover,button:hover{color:var(--blue)}
+button:active,a:active{transform:scale(.97)}
+:focus-visible{outline:3px solid #115fd2;outline-offset:4px}
+h1,h2,h3,p{margin:0}
+.wrap{width:min(84%,1240px);margin:auto}
+.i{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;flex:none}
+header{position:relative;z-index:4;background:white;box-shadow:0 2px 13px #1848810a}
+.bar,.brand,.main-nav,.tools,.tools>a,.main-nav a,.actions,.actions>a,.actions button,.heading,h2,.heading a,footer .wrap,.footlinks,#pager,#pages{display:flex;align-items:center}
+.bar{height:76px;justify-content:space-between;font-size:16px;font-weight:600;white-space:nowrap}
+.brand{min-height:44px;font-size:22px;letter-spacing:.02em;gap:9px;font-weight:800;-webkit-text-stroke:0}
+.mark{width:46px;height:46px}
+.group-avatar{border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px white,0 0 0 3px #e5edfa;flex:none}
+.bar .brand{gap:11px}
+@media(max-width:700px){.bar .brand{gap:8px}}
+.main-nav{height:100%;gap:clamp(24px,2.65vw,48px)}
+.main-nav a{height:100%;position:relative}
+.main-nav a[aria-current]{color:var(--blue)}
+.main-nav a:after{content:"";position:absolute;bottom:11px;width:22px;left:calc(50% - 11px);height:3px;border-radius:4px;background:#278fff;transform:scaleX(0);transition:transform .2s}
+.main-nav a:hover:after,.main-nav a[aria-current]:after{transform:scaleX(1)}
+.tools{gap:25px;font-size:15px}
+.tools>a{min-height:44px;gap:7px;justify-content:center}
+.tools .i{width:20px;height:20px}
+.music{position:relative}
+.daily{min-width:36px}
+.daily .i,.music .i{color:#2586ef}
+.tools .me,.join,dialog button{background:#096bd9;color:white;border-radius:99px;box-shadow:0 5px 16px #187cef2e}
+.tools .me{min-height:44px;padding:0 19px}
+.me .fb{width:27px;height:27px;font-size:14px;display:grid}
+.me img{border-radius:50%;width:27px;height:27px;object-fit:cover}
+.me span{max-width:5em;overflow:hidden;text-overflow:ellipsis}
+.tools .profile{padding:0 11px 0 6px;background:#edf6ff;color:#1263b5;box-shadow:none}
+#toggle{display:none}
+#drawer{position:absolute;top:100%;left:0;right:0;padding:14px 5vw 22px;background:white;display:grid;grid-template-columns:1fr 1fr;gap:6px;box-shadow:0 18px 25px #193d6421}
+#drawer a{text-align:center;line-height:48px;border-radius:12px;background:var(--bg)}
+footer{background:white;border-top:1px solid #e0ecfa}
+footer .wrap{justify-content:space-between;padding:32px 0}
+.footlinks{gap:28px;font-size:14px;color:var(--muted)}
+.footlinks>*{line-height:44px}
+@media(max-width:1240px){
+    .wrap{width:90%}
+    .tools{gap:17px}
+    .main-nav{gap:22px}
+    .bar{font-size:15px}
+}
+@media(max-width:1060px){
+    .bar{height:68px}
+    .brand{font-size:19px;gap:5px}
+    .mark{width:40px;height:40px}
+    .music span{display:none}
+    .main-nav{gap:17px}
+}
+@media(max-width:940px){
+    .main-nav{display:none}
+    #toggle{display:grid;place-items:center;width:44px;height:44px;margin-right:-9px}
+    #toggle .i{width:24px;height:24px}
+    .music span{display:inline}
+}
+@media(max-width:700px){
+    .footlinks>*{min-height:44px}
+    .bar{height:61px}
+    .brand{font-size:17px}
+    .mark{width:36px;height:36px}
+    .tools{gap:10px;font-size:14px}
+    .tools .me{min-height:44px;padding:0 14px}
+    .tools .profile{padding:4px}
+    .me .i,.profile span:not(.fb),.music span,.daily .i{display:none}
+    .tools .music{width:44px}
+    #toggle{margin-left:-5px}
+    footer .wrap{flex-direction:column;gap:9px;padding:22px 0}
+    .footlinks{gap:15px;font-size:13px}
+}
+@media(max-width:400px){
+    .tools .music,.tools .daily{min-width:34px;width:34px}
+    .bar{width:94%}
+    .brand{font-size:15px}
+    .tools{gap:clamp(4px,calc(10vw - 28px),10px)}
+    .mark{width:31px;height:31px}
+    .tools .me{padding:0 8px}
+    .footlinks{gap:10px;font-size:12px}
+}
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            padding: 16px 16px 60px;
-            background: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, .3)),
-                        url("{{ url_for('static', filename='img/background.png') }}") center/cover no-repeat fixed;
-            font-family: "筑紫A圆体D", system-ui, sans-serif;
-            color: #1f1f1f;
-        }
-
-        .wrap { width: min(760px, 100%); margin: 0 auto; }
-
-        .bar {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 16px;
-            border-radius: 18px;
-            background: rgba(255, 255, 255, .8);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, .66);
-            box-shadow: rgb(0 0 0 / 0.12) 0px 8px 28px 0px;
-        }
-
-        .back {
-            font-size: .8rem;
-            color: #333;
-            text-decoration: none;
-            padding: 6px 14px;
-            border-radius: 11px;
-            background: rgba(255, 255, 255, .6);
-            border: 1px solid rgba(0, 0, 0, .07);
-            transition: all .3s ease;
-        }
-
-        .back:hover { background: #789bfa71; box-shadow: 0 0 18px #e6b5e6; }
-
-        .title { font-size: .9rem; font-weight: 700; letter-spacing: 3px; }
-        .title span { color: #8d9299; font-size: .76rem; font-weight: 400; }
-
-        .who {
-            margin-left: auto;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            font-size: .76rem;
-            color: #444;
-            text-decoration: none;
-        }
-
-        .who img {
-            width: 26px; height: 26px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid #fff;
-            box-shadow: 0 2px 8px rgb(0 0 0 / .18);
-        }
-
-        /* 写留言 */
-        .editor {
-            margin-top: 14px;
-            padding: 16px;
-            border-radius: 18px;
-            background: rgba(255, 255, 255, .8);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, .66);
-            box-shadow: rgb(0 0 0 / 0.12) 0px 8px 28px 0px;
-        }
-
-        .editor textarea {
-            width: 100%;
-            min-height: 76px;
-            padding: 12px 14px;
-            font-family: inherit;
-            font-size: .86rem;
-            line-height: 1.8;
-            color: #1f1f1f;
-            background: rgba(255, 255, 255, .92);
-            border: 1px solid rgba(0, 0, 0, .09);
-            border-radius: 14px;
-            outline: none;
-            resize: vertical;
-            transition: border-color .25s ease, box-shadow .25s ease;
-        }
-
-        .editor textarea:focus {
-            border-color: rgba(120, 155, 250, .6);
-            box-shadow: 0 0 0 3px #789bfa52;
-        }
-
-        .editor textarea:disabled { background: rgba(0, 0, 0, .04); color: #999; }
-
-        .editor-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-top: 10px;
-        }
-
-        .hint { font-size: .72rem; color: #9aa0a8; }
-        .hint.err { color: #c53030; }
-        .hint.ok { color: #2f855a; }
-
-        .btn {
-            margin-left: auto;
-            padding: 9px 24px;
-            font-family: inherit;
-            font-size: .84rem;
-            letter-spacing: 2px;
-            color: #fff;
-            border: none;
-            border-radius: 12px;
-            background: linear-gradient(135deg, #789bfa, #b48ce0);
-            box-shadow: 0 5px 16px rgb(120 155 250 / .42);
-            cursor: pointer;
-            transition: all .3s ease;
-        }
-
-        .btn:hover { box-shadow: 0 7px 22px rgb(120 155 250 / .55); }
-        .btn:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
-
-        .btn.ghost {
-            color: #333;
-            background: rgba(255, 255, 255, .85);
-            border: 1px solid rgba(0, 0, 0, .08);
-            box-shadow: 0 3px 12px rgb(0 0 0 / .08);
-            text-decoration: none;
-            display: inline-block;
-        }
-
-        .btn.ghost:hover { background: #789bfa71; }
-
-        /* 留言列表 */
-        .list { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
-
-        .entry {
-            padding: 16px 18px;
-            border-radius: 16px;
-            background: rgba(255, 255, 255, .8);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, .58);
-            box-shadow: rgb(0 0 0 / 0.1) 0px 6px 22px 0px;
-            animation: fade_in .4s ease-out both;
-        }
-
-        .entry-head {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            margin-bottom: 9px;
-        }
-
-        .entry-head img.av {
-            width: 32px; height: 32px;
-            flex: 0 0 32px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid #fff;
-            box-shadow: 0 2px 8px rgb(0 0 0 / .16);
-        }
-
-        .entry-head .avf {
-            width: 32px; height: 32px;
-            flex: 0 0 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            font-size: .78rem;
-            font-weight: 700;
-            color: #7d8798;
-            background: linear-gradient(135deg, #e7ecf7, #cfd9ec);
-            border: 2px solid #fff;
-        }
-
-        .entry-head b { font-size: .82rem; color: #33479c; }
-        .entry-head time { font-size: .7rem; color: #9aa0a8; }
-
-        .entry-head .act {
-            margin-left: auto;
-            display: flex;
-            gap: 6px;
-            opacity: 0;
-            transition: opacity .2s ease;
-        }
-
-        .entry:hover .act { opacity: 1; }
-
-        .mini {
-            padding: 2px 10px;
-            font-family: inherit;
-            font-size: .68rem;
-            color: #9aa0a8;
-            border: 1px solid rgba(0, 0, 0, .08);
-            border-radius: 8px;
-            background: rgba(255, 255, 255, .8);
-            cursor: pointer;
-            transition: all .25s ease;
-        }
-
-        .mini:hover { color: #333; background: #789bfa71; }
-        .mini.danger:hover { color: #b42318; border-color: rgba(180, 35, 24, .25); background: rgba(255, 241, 241, .9); }
-
-        .entry-body {
-            font-size: .87rem;
-            line-height: 1.9;
-            color: #3a3a3a;
-            white-space: pre-wrap;
-            word-break: break-word;
-        }
-
-        /* 管理员回复 */
-        .reply {
-            margin-top: 12px;
-            padding: 11px 14px;
-            border-radius: 12px;
-            font-size: .82rem;
-            line-height: 1.85;
-            background: rgba(219, 230, 255, .55);
-            border-left: 3px solid #789bfa;
-            white-space: pre-wrap;
-            word-break: break-word;
-        }
-
-        .reply b { color: #33479c; margin-right: 6px; }
-        .reply .who-tag { font-size: .68rem; color: #8d9299; }
-
-        .reply-form {
-            margin-top: 10px;
-            display: none;
-            gap: 8px;
-            flex-direction: column;
-        }
-
-        .reply-form.on { display: flex; }
-
-        .reply-form textarea {
-            width: 100%;
-            min-height: 60px;
-            padding: 9px 12px;
-            font-family: inherit;
-            font-size: .82rem;
-            line-height: 1.8;
-            border: 1px solid rgba(0, 0, 0, .09);
-            border-radius: 10px;
-            background: rgba(255, 255, 255, .95);
-            outline: none;
-            resize: vertical;
-        }
-
-        .reply-form textarea:focus { border-color: rgba(120, 155, 250, .6); }
-
-        .reply-form .row { display: flex; gap: 8px; justify-content: flex-end; }
-
-        .empty {
-            text-align: center;
-            color: #9aa0a8;
-            font-size: .82rem;
-            padding: 46px 0;
-        }
-
-        @keyframes fade_in {
-            0% { opacity: 0; transform: translateY(8px); }
-            100% { opacity: 1; transform: none; }
-        }
-
-        @media (max-width: 560px) {
-            body { padding: 10px 10px 40px; }
-            .entry-head .act { opacity: 1; }
-        }
-    </style>
-    <!-- Microsoft Clarity -->
+/* 与首页共用圆体、色板和导航 */
+:root{--paper:#fafbff;--quiet:#60748d;--edge:#e2eaf6;--accent:#1776e6}
+body{background:var(--paper)}
+html{scroll-padding-top:12px}
+button,input,select{font:inherit}
+button:disabled{cursor:default}
+.skip{position:fixed;top:-120px;left:10px;z-index:8;padding:12px;background:white}
+.skip:focus{top:8px}
+.fb{display:grid;place-items:center;border-radius:50%;background:#e0efff;color:#1c659b}
+body{background:#f8faff}
+.intro{background:linear-gradient(108deg,#ffedf3,#fff7f7 32%,#e2f3ff 82%,#eaf2ff);position:relative;overflow:hidden}
+.intro:before,.intro:after{content:"";position:absolute;inset:0;background:radial-gradient(#fffc 1.7px,transparent 2px) 0 0/18px 18px;mask-image:linear-gradient(95deg,#000b,transparent 36%,#000)}
+.intro:after{background:linear-gradient(transparent,#f8faff);top:auto;height:40px;mask-image:none}
+.lead{position:relative;z-index:1}
+h1{font-size:clamp(38px,3.8vw,54px);letter-spacing:.055em;line-height:1.32;position:relative;width:fit-content;font-weight:800}
+h1:after{content:"";display:block;position:absolute;right:0;bottom:-8px;width:56%;border-top:6px solid #ff8da7;border-radius:50%;height:8px;transform:rotate(-3deg)}
+h1 .i,.prints>.i{position:absolute;width:26px;height:26px;stroke:none;color:#ffb731;top:-3px;right:-29px}
+body{background:#f7faff}
+.scene,.board{max-width:1140px}
+.scene{position:relative;min-height:210px;display:flex;align-items:center;justify-content:space-between;padding:8px 0 22px}
+.lead p{margin:16px 0 0;color:#476380;font-size:18px}
+.letter{width:44%;max-height:190px;overflow:visible;margin-right:4%}
+.mail{animation:fly 5s ease-in-out infinite;filter:drop-shadow(0 7px 7px #2565b72a)}
+@keyframes fly{50%{transform:translateY(-7px)}}
+.board{display:grid;grid-template-columns:32% minmax(0,1fr);gap:30px;align-items:start;padding:18px 0 62px}
+.paper{background:white;border:1px solid #dfeafa;border-radius:22px;box-shadow:0 6px 22px #244c7909;overflow-wrap:anywhere}
+.writer{padding:23px;position:sticky;top:24px;isolation:isolate}
+.writer:before{position:absolute;content:"";inset:0 0 auto;border-radius:22px 22px 0 0;height:84px;background:linear-gradient(#fff5f8,transparent);z-index:-1}
+.writer:after{content:"";position:absolute;top:-9px;right:22px;width:72px;height:21px;transform:rotate(8deg);background:repeating-linear-gradient(45deg,#ffacc3c9 0 5px,#ffc2d4cc 5px 10px)}
+h2{font-size:22px;gap:9px}
+h2 .i{color:var(--blue);width:24px;height:24px}
+.invitation{line-height:2;color:var(--quiet);margin:16px 0 22px}
+textarea{display:block;resize:vertical;font:inherit;width:100%;min-height:100px;color:var(--ink);border-radius:14px;border:1px solid #d9e6f6;background:#f8fbff;padding:11px 13px}
+textarea:focus{outline:none;border-color:#60abfe;box-shadow:0 0 0 3px #3e99ff14}
+textarea::placeholder,input::placeholder{color:#6a819e}
+#content{height:182px;line-height:30px;background:repeating-linear-gradient(#f9fbff 0 29px,#e3eefb 29px 30px) 0 7px;margin:16px 0 14px}
+.primary,.compose,.filters,.filters button,.toolbar,.search,#sort,.head,.person,.reply-head,.more,#load{display:flex;align-items:center}
+.compose{gap:6px}
+#meter{font-size:13px;color:var(--quiet);white-space:nowrap}
+.primary{margin-left:auto;border-radius:25px;background:var(--blue);box-shadow:0 5px 12px #1676de22;padding:0 18px;min-height:46px;justify-content:center;font-size:15px;font-weight:600;gap:7px;color:white}
+.primary:hover{color:white;background:#0859b7;transform:translateY(-1px)}
+.primary:disabled{opacity:.65}
+#hint:not(:empty),.respond [role=status]:not(:empty){font-size:14px;color:#b12451;margin-top:10px}
+button:disabled{cursor:default}
+#smiles,.answer,.delete{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#607b9a;flex:none}
+#smiles{margin-left:-6px;width:44px;height:44px}
+#smiles .i{width:25px;height:25px}
+#smiles:hover,.answer:hover{color:var(--blue);background:#e6f3ff}
+.delete:hover{color:#ba2850;background:#fff0f5}
+.toolbar{gap:14px;margin-bottom:16px}
+.filters{gap:21px;margin-right:auto}
+.filters button{min-height:46px;gap:7px;position:relative;font-size:16px;font-weight:600;color:#536e8b;white-space:nowrap}
+.filters span,.mine{padding:1px 8px;font-size:13px;border-radius:20px;background:#eaf0f8}
+.filters button:hover,.filters [aria-pressed=true]{color:var(--blue)}
+.filters [aria-pressed=true] span,.mine{background:#e3f1ff;color:#1067c3}
+.filters [aria-pressed=true]:after{content:"";position:absolute;bottom:0;height:3px;background:#288bff;left:8%;right:8%;border-radius:5px}
+.search{border:1px solid #dbe6f6;border-radius:24px;min-height:44px;padding:0 14px;color:#6684a4;gap:8px;width:min(33%,238px);background:white}
+.search:focus-within{border-color:#75b6ff}
+.search input{border:0;outline:none;background:none;color:var(--ink);font-size:15px;min-width:0;width:100%}
+.search .i{width:18px}
+#sort{font-size:15px;min-height:44px;gap:4px;color:#466482;white-space:nowrap}
+#sort:hover{color:var(--blue)}
+#sort .i{width:18px}
+#sort.asc .i{transform:scaleY(-1)}
+.entry{padding:19px 24px 21px;--indent:57px}
+.entry+.entry{margin-top:15px}
+.head{gap:9px}
+.person{gap:13px;min-width:0;font-size:17px}
+.person b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;background:#ebf3ff}
+.mine{font-size:12px;flex:none}
+time{margin-left:auto;color:#5d7695;font-size:14px;white-space:nowrap}
+.head button{margin-left:-5px}
+.head button:last-child{margin-right:-10px}
+.head button .i{width:18px;height:18px}
+.text,.reply,.respond,.more{margin-left:var(--indent)}
+.text,.reply p{white-space:pre-wrap;line-height:1.85;color:#314d6c}
+.text{margin-top:3px}
+.text.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.more{gap:5px;color:var(--blue);font-weight:600;min-height:40px;font-size:14px;margin-bottom:-9px;margin-top:4px}
+.more[aria-expanded=true] .i{transform:rotate(180deg)}
+.text .emoji{width:54px;height:54px;object-fit:contain;margin:3px 2px;vertical-align:middle}
+.reply{border-radius:14px;background:#f1f7ff;margin-top:15px;padding:13px 16px}
+.reply-head{gap:8px;color:#2169b7;font-size:15px;flex-wrap:wrap}
+.reply-head span{font-size:12px;color:#4b70a2}
+.reply-head time{font-size:13px}
+.reply p{margin-top:6px;font-size:15px}
+.respond{margin-top:15px}
+.respond .compose{margin-top:10px;justify-content:flex-end}
+.respond button{margin:0;font-size:14px;padding:0 15px;min-height:42px}
+.tip{font-size:14px;color:var(--muted);margin-bottom:10px}
+#empty{text-align:center;padding:48px 16px;color:var(--quiet)}
+#empty .i{color:#79b8ff;width:44px;height:44px;margin-bottom:9px}
+#reset,#load{color:var(--blue);min-height:44px;font-weight:600;font-size:15px}
+#load{margin:20px auto 0;gap:5px}
+body .emoji-panel{max-width:calc(100vw - 16px);border-color:#dae7f7;box-shadow:0 10px 32px #213e6121}
+.toast:not(:empty){position:fixed;z-index:8;background:#193655ee;color:white;border-radius:22px;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 20px;pointer-events:none;text-align:center;max-width:92vw;width:max-content}
+@media(max-width:1180px){.board{gap:20px;grid-template-columns:310px minmax(0,1fr)}.writer{padding:18px}.filters{gap:15px}.toolbar{gap:10px}.filters button{font-size:15px}.entry{padding:17px 19px}.primary{padding:0 15px}}
+@media(max-width:1000px) and (min-width:861px){.toolbar{flex-wrap:wrap}.search{order:-2;flex:1}.filters{width:100%}#sort{order:-1}}
+@media(max-width:860px){.board{grid-template-columns:100%;gap:21px;max-width:700px}.writer{position:relative;top:auto;padding:20px}.scene{max-width:700px;min-height:165px}.letter{margin-right:0;width:48%}.lead p{font-size:16px}.invitation{margin:6px 0 0;font-size:15px}.writer>a{position:absolute;right:20px;top:calc(50% - 22px)}#content{height:107px;margin:12px 0 8px}}
+@media(max-width:650px){
+    .wrap.board{width:93%;padding:8px 0 34px;gap:16px}
+    .scene{min-height:139px;padding:17px 0 25px}
+    .letter{width:49%;position:absolute;right:-3%;top:10px}
+    h1{font-size:33px}h1 .i{width:17px;height:17px;right:-18px}
+    .lead p{margin-top:17px;font-size:14px}
+    .paper{border-radius:18px}
+    .writer{padding:15px}
+    .writer:after{width:59px;height:17px;right:16px}
+    h2{font-size:19px}
+    h2 .i{width:21px}
+    .invitation{font-size:13px;line-height:1.55;max-width:55%}
+    .writer>a{font-size:14px;right:13px;padding:0 12px;gap:4px}
+    #content{height:100px;font-size:16px;margin:10px 0 7px}
+    .primary{min-height:44px}
+    .toolbar{flex-wrap:wrap;gap:6px 12px;margin-bottom:12px}
+    .filters{width:100%;gap:20px}
+    .filters button{min-height:41px}
+    .search{order:-2;flex:1}
+    #sort{order:-1;min-width:58px}
+    .search input{font-size:16px}
+    .entry{--indent:0px;padding:15px 16px}
+    .entry+.entry{margin-top:12px}
+    .person{gap:10px;font-size:16px}
+    .av{width:36px;height:36px}
+    .head{gap:6px}
+    time{font-size:12px}
+    .text{margin-top:9px;line-height:1.8}
+    .reply{padding:10px 12px}
+    .reply-head{gap:5px}
+    .reply-head time{font-size:12px}
+}
+@media(min-width:465px) and (max-width:650px){.letter{top:8%;width:44%}}
+@media(max-width:360px){.entry{padding:13px}.head button{width:34px}.head .mine{display:none}.writer>a .i{display:none}.invitation{font-size:12px}.filters{gap:16px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+{% endraw %}</style>
     <script>
         (function(c,l,a,r,i,t,y){
             c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -294,343 +243,377 @@
     </script>
 </head>
 <body>
-<div class="wrap">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
 
-    <header class="bar">
-        <a class="back" href="/index.html">← 首页</a>
-        <h1 class="title">留言板 <span id="count">（{{ total }} 条）</span></h1>
-        {% if user %}
-        <a class="who" href="/u/{{ user.id }}">
-            {% if user.qq_id %}
-            <img src="https://q.qlogo.cn/headimg_dl?dst_uin={{ user.qq_id }}&spec=640&img_type=jpg"
-                 onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/qun_avatar.jpg') }}';" alt="">
-            {% endif %}
-            {{ user.display_name }}
-        </a>
-        {% else %}
-        <a class="back" style="margin-left:auto;" href="/login">登录后留言</a>
-        {% endif %}
-    </header>
+    <symbol id="spark" viewBox="0 0 32 32"><path fill="currentColor" d="M14.3 2q1.7-4 3.4 0C20 11 21 12 30 14.3q4 1.7 0 3.4C21 20 20 21 17.7 30q-1.7 4-3.4 0C12 21 11 20 2 17.7q-4-1.7 0-3.4C11 12 12 11 14.3 2"/></symbol>
 
-    <div class="editor">
-        <textarea id="content" maxlength="1000"
-                  placeholder="{{ '有什么想说的，写下来吧…' if user else '登录后才能留言' }}"
-                  {% if not user %}disabled{% endif %}></textarea>
-        <div class="editor-row">
-            <button type="button" class="emoji-btn" data-emoji-btn="#content" title="插入表情">😊</button>
-            <span class="hint" id="hint">{% if not user %}登录后就能留言啦{% endif %}</span>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19"/></symbol>
+    
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21C4 12 20 12 20 21"/></symbol>
+    
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7.5 3v4m9-4v4M3 10h18M9 15l2 2 4-4"/></symbol>
+    <symbol id="music" viewBox="0 0 24 24"><path d="M9 17V6l12-3v12M9 10l12-3"/><ellipse cx="5.7" cy="18" rx="3.3" ry="2.7"/><ellipse cx="17.7" cy="15" rx="3.3" ry="2.7"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    
+    
+
+    
+
+
+<symbol id="ico-pin" viewBox="0 0 24 24"><path d="m14 3 7 7-3 1-3 4-1 4-9-9 4-1 4-3zM4 20l5.5-5.5"/></symbol>
+<symbol id="ico-save" viewBox="0 0 24 24"><path d="M6 3h12q1 0 1 2v16l-7-4.5L5 21V5q0-2 1-2Z"/></symbol>
+
+<symbol id="ico-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="ico-external" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+
+
+<symbol id="ico-chat" viewBox="0 0 24 24"><path d="M21 12c0 5-4 8.5-9 8.5a11 11 0 0 1-4-.8l-5 1.5L4.3 16A8.5 8.5 0 0 1 3 12C3 7 7 3.5 12 3.5S21 7 21 12Z"/><path d="M8 12h.1M12 12h.1M16 12h.1"/></symbol>
+<symbol id="ico-bilibili" viewBox="0 0 24 24"><path d="m7 3 4 4m6-4-4 4"/><rect x="2" y="7" width="20" height="14" rx="4"/><path d="M8 12v3m8-3v3" stroke-width="2.5"/></symbol>
+<symbol id="ico-touchgal" viewBox="0 0 24 24"><path d="M7 5h10c3 0 4 4 5 11 .5 4-2 5-4 3l-3-3H9l-3 3c-2 2-4.5 1-4-3C3 9 4 5 7 5Z"/><path d="M6 11h4m-2-2v4m7-1h.15m2.6-2.4h.15"/></symbol>
+<symbol id="ico-steam" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8m-4-4v4"/><path d="m10 8 4 2.5-4 2.5Z" fill="currentColor" stroke-width="1.4"/></symbol>
+<symbol id="ico-other" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-2 3-3a4.2 4.2 0 0 1 6 6l-3 3m-4 4-3 3a4.2 4.2 0 0 1-6-6l3-3"/></symbol><symbol id="share-link" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10.5 6-4m-6 7 6 4"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+<symbol id="write" viewBox="0 0 24 24"><path d="m16 4 4 4M5 15 17 3q1-1 2 0l2 2q1 1 0 2L9 19l-6 2zM14 20h7"/></symbol>
+<symbol id="smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8 14a4.5 4.5 0 0 0 8 0M9 9v1m6-1v1"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M3 10 21 3l-6 18-4-8zM11 13 21 3"/></symbol>
+<symbol id="bin" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7"/></symbol><symbol id="search-icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol><symbol id="sort-arrow" viewBox="0 0 24 24"><path d="M4 5h10M4 11h7M4 17h4m10-13v16l-4-4m4 4 4-4"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="reply-arrow" viewBox="0 0 24 24"><path d="m9 5-6 6 6 6M3 11h10c5 0 8 3 8 9"/></symbol></defs>
+</svg>
+
+<a class="skip" href="#main">跳到留言板</a>
+<header>
+    <div class="wrap bar">
+        <a class="brand" href="/" aria-label="小秋の垃圾桶首页"><img class="mark group-avatar" src="/static/img/qun_avatar.jpg" width="46" height="46" alt="">小秋の垃圾桶</a>
+        <nav aria-label="主导航" class="main-nav">
+            <a href="/">首页</a>
+            <a href="/RecWorks.html">作品推荐</a>
+            <a href="/art">画家专区</a>
+            <a href="/fanwork">二创专区</a>
+            <a href="/#members">群友</a>
+            <a href="/guestbook" aria-current="page">留言板</a>
+        </nav>
+        <div class="tools">
+            <a class="music" href="https://folia.xn--rubbish-o27ow52hy3g.xyz" target="_blank" rel="noopener noreferrer" aria-label="音乐播放器（新窗口）"><svg aria-hidden="true" class="i"><use href="#music"/></svg><span>音乐</span></a>
+            <a class="daily" href="/checkin"><svg aria-hidden="true" class="i"><use href="#calendar"/></svg>签到</a>
+            {% if user %}<a class="me profile" id="me" href="/u/{{ user.id }}" aria-label="{{ user.display_name }} · 个人主页"><img src="/avatar/{{ user.id }}?v=2" alt="" onerror="this.onerror=null;this.src='/static/img/qun_avatar.jpg'"><span>{{ user.display_name }}</span></a>
+            {% else %}<a class="me" id="me" href="/login"><svg aria-hidden="true" class="i"><use href="#user"/></svg><span>登录</span></a>{% endif %}
+            <button id="toggle" aria-expanded="false" aria-controls="drawer" aria-label="菜单"><svg aria-hidden="true" class="i"><use href="#menu"/></svg></button>
+        </div>
+        <nav aria-label="移动导航" id="drawer" hidden>
+            <a href="/">首页</a><a href="/#members">群友</a>
+            <a href="/RecWorks.html">作品推荐</a><a href="/art">画家专区</a>
+            <a href="/fanwork">二创专区</a><a href="/chat">聊天室</a>
+            <a href="/guestbook" aria-current="page">留言板</a><a href="/nav">全部入口</a>
+        </nav>
+    </div>
+</header>
+
+{% macro ic(name) -%}<svg aria-hidden="true" class="i"><use href="#{{ name }}"/></svg>{%- endmacro %}
+<main id="main">
+    <section class="intro">
+        <div class="wrap scene">
+            <div class="lead">
+                <h1>留言板{{ ic('spark') }}</h1>
+                <p>路过这里，留一句想说的话吧。</p>
+            </div>
+            <svg class="letter" viewBox="0 0 510 194" aria-hidden="true">
+                <path d="M4 138C53 174 143 86 94 83C49 82 90 158 185 102S335 50 383 83Q416 101 457 57" fill="none" stroke="#6bb1ff" stroke-width="3" stroke-dasharray="6 10" stroke-linecap="round"/>
+                <g class="mail">
+                    <g transform="rotate(-9 264 102)" stroke-linejoin="round">
+                        <path d="M181 76 251 22Q260 15 269 22L342 76V157Q342 169 329 169H193Q181 169 181 157Z" fill="#79baff" stroke="white" stroke-width="13"/>
+                        <path d="M181 76 251 22Q260 15 269 22L342 76V157Q342 169 329 169H193Q181 169 181 157Z" fill="#75b7ff" stroke="#368bec" stroke-width="3.5"/>
+                        <rect x="199" y="42" width="125" height="100" rx="8" fill="#fffdfb" stroke="#488fe8" stroke-width="3"/>
+                        <path d="M216 63H270M216 78H305M216 93H288" stroke="#b4d7ff" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M181 76 261 125 342 76V157Q342 169 329 169H193Q181 169 181 157Z" fill="#aedcff" stroke="#358bef" stroke-width="3.5"/>
+                        <path d="M184 165 254 118Q261 113 269 118L339 165" fill="#d2edff" stroke="#368bec" stroke-width="3"/>
+                        <path d="M261 144C209 109 249 94 261 111 275 93 314 109 261 144Z" fill="#ff87a3" stroke="#fff" stroke-width="4"/>
+                    </g>
+                </g>
+                <g transform="translate(420 16) rotate(5)" stroke="#3b97fb" stroke-width="3.5" stroke-linejoin="round">
+                    <path d="M1 27 75 1 47 63 32 40 14 51 20 34Z" fill="white"/>
+                    <path d="M14 51 20 34 75 1 32 40Z" fill="#bedfff"/>
+                </g>
+                <use href="#spark" x="143" y="32" width="32" height="32" color="#ffb734"/>
+                <use href="#spark" x="121" y="63" width="16" height="16" color="#ff89a6"/>
+                <use href="#spark" x="364" y="111" width="27" height="27" color="#ffb734"/>
+                <use href="#spark" x="398" y="134" width="15" height="15" color="#66adff"/>
+            </svg>
+        </div>
+    </section>
+    <div class="wrap board">
+        <aside class="paper writer" id="writer">
+            <h2>{{ ic('write') }}写留言</h2>
             {% if user %}
-            <button class="btn" id="post-btn" type="button">发表留言</button>
+            <form id="editor">
+                <textarea aria-label="留言内容" id="content" maxlength="1000" placeholder="今天想和大家分享什么？" required></textarea>
+                <div class="compose">
+                    <button type="button" id="smiles" data-emoji-btn="#content" aria-label="插入表情" title="插入表情">{{ ic('smile') }}</button>
+                    <span id="meter">0 / 1000</span>
+                    <button type="submit" class="primary" id="post" title="Ctrl / ⌘ + Enter 发送">{{ ic('send') }}发表留言</button>
+                </div>
+                <p id="hint" role="status"></p>
+            </form>
             {% else %}
-            <a class="btn" href="/login">去登录</a>
+            <p class="invitation">登录后就能给群友留言啦。</p>
+            <a class="primary" href="{{ url_for('login',next=request.path) }}">登录后留言{{ ic('arrow') }}</a>
             {% endif %}
+        </aside>
+        <section class="feed" aria-label="群友留言">
+            <div class="toolbar">
+                <div class="filters" role="group" aria-label="筛选留言">
+                    <button data-filter="all" aria-pressed="true">全部<span id="count">{{ total }}</span></button>
+                    <button data-filter="answered" aria-pressed="false">已回复<span id="answered">{{ entries|selectattr('reply')|list|length }}</span></button>
+                    {% if user %}<button data-filter="mine" aria-pressed="false">我的留言</button>{% endif %}
+                </div>
+                <div class="search">{{ ic('search-icon') }}<input id="query" type="search" placeholder="搜索昵称或留言" aria-label="搜索昵称、留言或回复"></div>
+                <button id="sort" title="切换时间顺序">{{ ic('sort-arrow') }}<span>最新</span></button>
+            </div>
+            {% if total > entries|length %}<p class="tip">当前仅显示和搜索最近 {{ entries|length }} 条公开留言。</p>{% endif %}
+            <div id="list">
+            {% for e in entries %}
+                <article class="entry paper" data-id="{{ e.id }}" data-uid="{{ e.user_id or '' }}">
+                    <div class="head">
+                        {% if e.user_id %}<a class="person" href="/u/{{ e.user_id }}">{% else %}<span class="person">{% endif %}
+                            {% if e.user_id and e.qq_id %}<img class="av" loading="lazy" src="/avatar/{{ e.user_id }}?v=2" alt="" onerror="this.onerror=null;this.src='/static/img/qun_avatar.jpg'">{% else %}<span class="av fb">{{ (e.nickname or '匿')[:1] }}</span>{% endif %}
+                            <b>{{ e.nickname or '匿名' }}</b>
+                        {% if e.user_id %}</a>{% else %}</span>{% endif %}
+                        {% if user and user.id == e.user_id %}<span class="mine">我</span>{% endif %}
+                        <time>{{ e.created_at|humanize if e.created_at else '' }}</time>
+                        {% if user and user.is_admin %}<button class="answer" title="管理员回复" aria-label="管理员回复">{{ ic('reply-arrow') }}</button>{% endif %}
+                        {% if user and (user.id==e.user_id or user.is_admin) %}<button class="delete" title="删除留言" aria-label="删除留言">{{ ic('bin') }}</button>{% endif %}
+                    </div>
+                    <div class="text">{{ e.content|emoji }}</div>
+                    <button class="more" hidden aria-expanded="false"><span>展开全文</span>{{ ic('down') }}</button>
+                    {% if e.reply %}
+                    <div class="reply">
+                        <div class="reply-head">{{ ic('reply-arrow') }}<b>{{ e.reply_by or '站长' }}</b><span>管理员回复</span><time>{{ e.replied_at|humanize if e.replied_at else '' }}</time></div>
+                        <p>{{ e.reply }}</p>
+                    </div>
+                    {% endif %}
+                </article>
+            {% endfor %}
+            </div>
+            <div id="empty" class="paper" {% if entries %}hidden{% endif %}>{{ ic('ico-chat') }}<p>还没有留言，来写下第一条吧。</p><button id="reset" hidden>查看全部留言</button></div>
+            <button id="load" hidden>查看更多留言{{ ic('down') }}</button>
+        </section>
+    </div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+{% if user %}
+<template id="newEntry">
+<article class="entry paper" data-uid="{{ user.id }}">
+    <div class="head">
+        <a class="person" href="/u/{{ user.id }}"><img src="/avatar/{{ user.id }}?v=2" alt="" class="av" onerror="this.onerror=null;this.src='/static/img/qun_avatar.jpg'"><b>{{ user.display_name }}</b></a>
+        <span class="mine">我</span><time></time>
+        {% if user.is_admin %}<button class="answer" title="管理员回复" aria-label="管理员回复">{{ ic('reply-arrow') }}</button>{% endif %}
+        <button class="delete" title="删除留言" aria-label="删除留言">{{ ic('bin') }}</button>
+    </div>
+    <div class="text"></div>
+    <button class="more" hidden aria-expanded="false"><span>展开全文</span>{{ ic('down') }}</button>
+</article>
+</template>
+{% if user.is_admin %}
+<template id="replyForm">
+<form class="respond">
+    <textarea aria-label="管理员回复" maxlength="1000" placeholder="回复这条留言…" required></textarea>
+    <div class="compose"><button type="button" class="cancel">取消</button><button class="primary">保存回复</button></div>
+    <p role="status"></p>
+</form>
+</template>
+<template id="replyBlock"><div class="reply"><div class="reply-head">{{ ic('reply-arrow') }}<b></b><span>管理员回复</span><time></time></div><p></p></div></template>
+{% endif %}
+{% endif %}
+<footer>
+    <div class="wrap">
+        <a class="brand" href="/" aria-label="小秋の垃圾桶首页"><img class="mark group-avatar" src="/static/img/qun_avatar.jpg" width="46" height="46" alt="">小秋の垃圾桶</a>
+        <div class="footlinks">
+            <a href="https://qm.qq.com/q/YcYmHiZN2C" target="_blank" rel="noopener noreferrer">加入 QQ 群</a>
+            <a href="/devs.html">开发人员</a>
+
+
         </div>
     </div>
-
-    <div class="list" id="list">
-        {% for e in entries %}
-        <article class="entry" data-id="{{ e.id }}" data-uid="{{ e.user_id or '' }}">
-            <div class="entry-head">
-                {% if e.user_id %}<a href="/u/{{ e.user_id }}" target="_blank" style="flex:0 0 auto;">{% endif %}
-                {% if e.qq_id %}
-                <img class="av" src="https://q.qlogo.cn/headimg_dl?dst_uin={{ e.qq_id }}&spec=640&img_type=jpg"
-                     onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/qun_avatar.jpg') }}';"
-                     alt="{{ e.nickname or '' }}" loading="lazy">
-                {% else %}
-                <span class="avf">{{ (e.nickname or '?')[:1] }}</span>
-                {% endif %}
-                {% if e.user_id %}</a>{% endif %}
-                <b>{{ e.nickname or '匿名' }}</b>
-                <time>{{ e.created_at | humanize if e.created_at else '' }}</time>
-                <div class="act">
-                    {% if user and (e.user_id == user.id or user.is_admin) %}
-                    <button class="mini danger js-del" type="button" data-id="{{ e.id }}">删除</button>
-                    {% endif %}
-                    {% if user and user.is_admin %}
-                    <button class="mini js-reply" type="button" data-id="{{ e.id }}">回复</button>
-                    {% endif %}
-                </div>
-            </div>
-
-            <div class="entry-body">{{ e.content|emoji }}</div>
-
-            {% if e.reply %}
-            <div class="reply" data-reply-of="{{ e.id }}">
-                <b>{{ e.reply_by or '站长' }}：</b><span class="who-tag">{{ e.replied_at | humanize if e.replied_at else '' }}</span><br>{{ e.reply }}
-            </div>
-            {% endif %}
-
-            {% if user and user.is_admin %}
-            <div class="reply-form" id="rf-{{ e.id }}">
-                <textarea placeholder="回复这条留言…" maxlength="1000">{{ e.reply or '' }}</textarea>
-                <div class="row">
-                    <button class="mini js-cancel" type="button" data-id="{{ e.id }}">取消</button>
-                    <button class="mini js-send-reply" type="button" data-id="{{ e.id }}">提交回复</button>
-                </div>
-            </div>
-            {% endif %}
-        </article>
-        {% endfor %}
-
-        {% if not entries %}
-        <p class="empty" id="empty">还没有人留言，来写第一条吧</p>
-        {% endif %}
-    </div>
-
-</div>
-
+</footer>
+{% if user %}<script src="/static/js/emoji.js"></script>{% endif %}
 <script>
-(function () {
-    'use strict';
-
-    var LOGGED = {{ 'true' if user else 'false' }};
-    var IS_ADMIN = {{ 'true' if (user and user.is_admin) else 'false' }};
-    var MYID = {{ user.id if user else 'null' }};
-    var FALLBACK = '{{ url_for('static', filename='img/qun_avatar.jpg') }}';
-
-    var list = document.getElementById('list');
-    var countEl = document.getElementById('count');
-    var contentEl = document.getElementById('content');
-    var hint = document.getElementById('hint');
-    var postBtn = document.getElementById('post-btn');
-
-    function setHint(text, cls) {
-        if (!hint) { return; }
-        hint.textContent = text || '';
-        hint.className = 'hint' + (cls ? ' ' + cls : '');
+'use strict';
+const $ = id => document.getElementById(id);
+const el = (type, cls, text) => {
+    const node = document.createElement(type);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+};
+function menu(open) {
+    $('drawer').hidden = !open;
+    $('toggle').setAttribute('aria-expanded', String(open));
+}
+$('toggle').onclick = () => menu($('drawer').hidden);
+document.addEventListener('click', e => {
+    if (!e.target.closest('#toggle')) menu(false);
+});
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('drawer').hidden) {
+        menu(false);
+        $('toggle').focus();
     }
-
-    function bumpCount(delta) {
-        if (!countEl) { return; }
-        var m = /(\d+)/.exec(countEl.textContent);
-        var n = Math.max(0, (m ? parseInt(m[1], 10) : 0) + delta);
-        countEl.textContent = '（' + n + ' 条）';
+});
+matchMedia('(max-width:940px)').onchange = () => menu(false);
+const list=$('list'),editor=$('editor'),query=$('query'),myId=$('newEntry')?.content.firstElementChild.dataset.uid;
+let total=Number($('count').textContent),filter='all',latest=true,limit=10,toastTimer;
+const filters=[...document.querySelectorAll('[data-filter]')];
+function toast(text){
+    clearTimeout(toastTimer);
+    $('toast').textContent=text;
+    toastTimer=setTimeout(()=>$('toast').textContent='',2600);
+}
+function adjust(row){
+    if(!row||row.hidden)return;
+    const text=row.querySelector('.text'),btn=row.querySelector('.more');
+    if(btn.getAttribute('aria-expanded')==='true')return;
+    text.classList.add('clamp');
+    btn.hidden=text.scrollHeight<=text.clientHeight+1;
+}
+function measure(){for(const row of list.children)adjust(row)}
+function expanded(row,on){
+    const btn=row.querySelector('.more');
+    btn.setAttribute('aria-expanded',String(on));
+    btn.querySelector('span').textContent=on?'收起':'展开全文';
+    row.querySelector('.text').classList.toggle('clamp',!on);
+    if(!on&&row.getBoundingClientRect().top<0)row.scrollIntoView({block:'start'});
+}
+function draw(){
+    const keyword=query.value.trim().toLowerCase();
+    let matches=0;
+    for(const row of list.children){
+        const pass=(filter==='all'||(filter==='mine'?row.dataset.uid===myId:!!row.querySelector('.reply')));
+        const hit=pass&&(!keyword||['.person','.text','.reply'].some(sel=>(row.querySelector(sel)?.textContent||'').toLowerCase().includes(keyword))||
+            [...row.querySelectorAll('.emoji')].some(img=>img.alt.toLowerCase().includes(keyword)));
+        row.hidden=!hit||++matches>limit;
     }
+    filters.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
+    $('count').textContent=total;
+    $('answered').textContent=list.querySelectorAll('.reply').length;
+    $('empty').hidden=matches>0;
+    $('empty').querySelector('p').textContent=keyword?'没找到匹配的留言。':filter==='mine'?'你还没有留言。':filter==='answered'?'还没有管理员回复。':'还没有留言，来写下第一条吧。';
+    $('reset').hidden=!keyword&&filter==='all';
+    $('load').hidden=matches<=limit;
+    requestAnimationFrame(measure);
+}
+function order(desc){
+    if(latest!==desc)list.append(...Array.from(list.children).reverse());
+    latest=desc;
+    $('sort').classList.toggle('asc',!desc);
+    $('sort').querySelector('span').textContent=desc?'最新':'最早';
+}
+function reset(){
+    filter='all';query.value='';limit=10;order(true);draw();
+}
+$('sort').onclick=()=>{order(!latest);limit=10;draw()};
+$('reset').onclick=reset;
+$('load').onclick=()=>{limit+=10;draw()};
+filters.forEach(btn=>btn.onclick=()=>{filter=btn.dataset.filter;limit=10;draw()});
+query.oninput=()=>{limit=10;draw()};
+list.addEventListener('load',e=>{if(e.target.classList.contains('emoji'))adjust(e.target.closest('.entry'))},true);
+window.addEventListener('resize',measure);
+document.fonts.ready.then(measure);
+draw();
 
-    function entryNode(e) {
-        var art = document.createElement('article');
-        art.className = 'entry';
-        art.setAttribute('data-id', e.id);
-        art.setAttribute('data-uid', e.user_id || '');
-
-        var head = document.createElement('div');
-        head.className = 'entry-head';
-
-        if (e.qq_id) {
-            var av = document.createElement('img');
-            av.className = 'av';
-            av.loading = 'lazy';
-            av.alt = e.nickname || '';
-            av.src = 'https://q.qlogo.cn/headimg_dl?dst_uin=' + encodeURIComponent(e.qq_id) + '&spec=640&img_type=jpg';
-            av.addEventListener('error', function () { this.onerror = null; this.src = FALLBACK; });
-            head.appendChild(av);
-        } else {
-            var avf = document.createElement('span');
-            avf.className = 'avf';
-            avf.textContent = (e.nickname || '?').charAt(0);
-            head.appendChild(avf);
-        }
-
-        var nm = document.createElement('b');
-        nm.textContent = e.nickname || '匿名';
-        var tm = document.createElement('time');
-        tm.textContent = e.when || '';
-        head.appendChild(nm);
-        head.appendChild(tm);
-
-        var act = document.createElement('div');
-        act.className = 'act';
-
-        var del = document.createElement('button');
-        del.className = 'mini danger js-del';
-        del.type = 'button';
-        del.setAttribute('data-id', e.id);
-        del.textContent = '删除';
-        if (e.mine || IS_ADMIN) { act.appendChild(del); }
-
-        if (IS_ADMIN) {
-            var rp = document.createElement('button');
-            rp.className = 'mini js-reply';
-            rp.type = 'button';
-            rp.setAttribute('data-id', e.id);
-            rp.textContent = '回复';
-            act.appendChild(rp);
-        }
-        head.appendChild(act);
-
-        var body = document.createElement('div');
-        body.className = 'entry-body';
-        body.textContent = e.content;
-
-        art.appendChild(head);
-        art.appendChild(body);
-
-        if (IS_ADMIN) {
-            var rf = document.createElement('div');
-            rf.className = 'reply-form';
-            rf.id = 'rf-' + e.id;
-            var ta = document.createElement('textarea');
-            ta.placeholder = '回复这条留言…';
-            ta.maxLength = 1000;
-            var row = document.createElement('div');
-            row.className = 'row';
-            var cancel = document.createElement('button');
-            cancel.className = 'mini js-cancel';
-            cancel.type = 'button';
-            cancel.setAttribute('data-id', e.id);
-            cancel.textContent = '取消';
-            var send = document.createElement('button');
-            send.className = 'mini js-send-reply';
-            send.type = 'button';
-            send.setAttribute('data-id', e.id);
-            send.textContent = '提交回复';
-            row.appendChild(cancel);
-            row.appendChild(send);
-            rf.appendChild(ta);
-            rf.appendChild(row);
-            art.appendChild(rf);
-        }
-
-        return art;
+async function send(path,body){
+    const res=await fetch('/api/guestbook/'+path,{method:'POST',body:body?new URLSearchParams(body):null,credentials:'same-origin',cache:'no-store'});
+    if(!res.headers.get('content-type')?.includes('application/json'))throw Error('请求未完成，请刷新后重试');
+    const data=await res.json();
+    if(!res.ok||!data.ok)throw Error(data.msg||'操作失败，请稍后重试');
+    return data;
+}
+function reason(err){return err instanceof TypeError?'网络异常，请稍后重试':err.message}
+function showEntry(e){
+    const row=$('newEntry').content.firstElementChild.cloneNode(true);
+    row.dataset.id=e.id;
+    row.querySelector('time').textContent=e.when||e.created_at||'刚刚';
+    const body=row.querySelector('.text');
+    body.textContent=e.content;
+    if(window.emojiToHTML&&e.content.includes('['))body.innerHTML=window.emojiToHTML(e.content);
+    order(true);
+    list.prepend(row);
+    total++;
+    reset();
+}
+if(editor){
+    const input=$('content'),post=$('post');
+    function meter(){
+        const n=input.value.length;
+        $('meter').textContent=n+' / 1000';
+        $('hint').textContent=n>1000?'一条留言最多 1000 字':'';
+        post.disabled=input.readOnly||n>1000||!input.value.trim();
     }
-
-    /* ---- 发表留言 ---- */
-    if (postBtn) {
-        postBtn.addEventListener('click', function () {
-            var text = (contentEl.value || '').trim();
-            if (!text) { setHint('留言不能为空', 'err'); contentEl.focus(); return; }
-
-            postBtn.disabled = true;
-            setHint('发布中…');
-
-            fetch('/api/guestbook/post', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-                body: 'content=' + encodeURIComponent(text),
-                cache: 'no-store'
-            })
-                .then(function (r) { return r.json(); })
-                .then(function (d) {
-                    if (!d.ok) { setHint(d.msg || '发布失败', 'err'); postBtn.disabled = false; return; }
-                    var empty = document.getElementById('empty');
-                    if (empty) { empty.remove(); }
-                    list.insertBefore(entryNode(d.entry), list.firstChild);
-                    contentEl.value = '';
-                    bumpCount(1);
-                    setHint('留言已发布', 'ok');
-                    postBtn.disabled = false;
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                })
-                .catch(function () {
-                    setHint('网络错误，请稍后再试', 'err');
-                    postBtn.disabled = false;
-                });
-        });
+    input.oninput=meter;
+    meter();
+    input.onkeydown=e=>{
+        if(!e.isComposing&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!post.disabled){
+            e.preventDefault();editor.requestSubmit();
+        }
+    };
+    editor.onsubmit=async e=>{
+        e.preventDefault();meter();
+        if(post.disabled)return;
+        if($('smiles').classList.contains('on'))$('smiles').click();
+        input.readOnly=post.disabled=$('smiles').disabled=true;
+        let error='';
+        try{
+            const result=await send('post',{content:input.value.trim()});
+            showEntry(result.entry);
+            input.value='';
+            toast('留言已发表');
+            if(list.getBoundingClientRect().top<0)list.scrollIntoView({block:'start'});
+        }catch(err){error=reason(err)}
+        finally{
+            input.readOnly=$('smiles').disabled=false;
+            meter();$('hint').textContent=error;
+        }
+    };
+}
+function reply(row){
+    const existing=row.querySelector('.respond');
+    if(existing){existing.querySelector('textarea').focus();return}
+    const form=$('replyForm').content.firstElementChild.cloneNode(true);
+    const input=form.querySelector('textarea'),save=form.querySelector('.primary'),cancel=form.querySelector('.cancel');
+    input.value=row.querySelector('.reply p')?.textContent||'';
+    row.append(form);
+    input.focus();
+    cancel.onclick=()=>form.remove();
+    form.onsubmit=async e=>{
+        e.preventDefault();
+        if(save.disabled)return;
+        if(!input.value.trim()){form.querySelector('[role=status]').textContent='回复不能为空';return}
+        cancel.disabled=save.disabled=input.readOnly=true;
+        try{
+            const data=await send(row.dataset.id+'/reply',{reply:input.value.trim()});
+            const block=row.querySelector('.reply')||$('replyBlock').content.firstElementChild.cloneNode(true);
+            block.querySelector('b').textContent=data.reply_by||'站长';
+            block.querySelector('time').textContent=data.when||'';
+            block.querySelector('p').textContent=data.reply;
+            row.append(block);form.remove();draw();toast('回复已保存');
+        }catch(err){form.querySelector('[role=status]').textContent=reason(err)}
+        finally{save.disabled=cancel.disabled=input.readOnly=false}
+    };
+}
+list.onclick=async e=>{
+    const btn=e.target.closest('button'),row=e.target.closest('.entry');
+    if(!btn||!row||btn.disabled)return;
+    if(btn.classList.contains('more'))expanded(row,btn.getAttribute('aria-expanded')!=='true');
+    if(btn.classList.contains('answer'))reply(row);
+    if(btn.classList.contains('delete')&&confirm('确定删除这条留言吗？')){
+        btn.disabled=true;
+        try{
+            await send(row.dataset.id+'/delete');
+            row.remove();total=Math.max(0,total-1);draw();toast('留言已删除');
+        }catch(err){btn.disabled=false;toast(reason(err))}
     }
-
-    /* ---- 事件委托：删除 / 回复 / 取消 / 提交回复 ---- */
-    list.addEventListener('click', function (ev) {
-        var t = ev.target;
-
-        if (t.classList.contains('js-del')) {
-            var id = t.getAttribute('data-id');
-            if (!confirm('删除这条留言？')) { return; }
-            fetch('/api/guestbook/' + id + '/delete', { method: 'POST', cache: 'no-store' })
-                .then(function (r) { return r.json(); })
-                .then(function (d) {
-                    if (!d.ok) { alert(d.msg || '删除失败'); return; }
-                    var art = t.closest('.entry');
-                    if (art) { art.remove(); }
-                    bumpCount(-1);
-                    if (!list.querySelector('.entry')) {
-                        list.innerHTML = '<p class="empty">还没有人留言，来写第一条吧</p>';
-                    }
-                })
-                .catch(function () { alert('网络错误'); });
-            return;
-        }
-
-        if (t.classList.contains('js-reply')) {
-            var rid = t.getAttribute('data-id');
-            var box = document.getElementById('rf-' + rid);
-            if (box) {
-                box.classList.toggle('on');
-                if (box.classList.contains('on')) {
-                    var ta2 = box.querySelector('textarea');
-                    if (ta2) { ta2.focus(); }
-                }
-            }
-            return;
-        }
-
-        if (t.classList.contains('js-cancel')) {
-            var cid = t.getAttribute('data-id');
-            var b = document.getElementById('rf-' + cid);
-            if (b) { b.classList.remove('on'); }
-            return;
-        }
-
-        if (t.classList.contains('js-send-reply')) {
-            var sid = t.getAttribute('data-id');
-            var form = document.getElementById('rf-' + sid);
-            var area = form ? form.querySelector('textarea') : null;
-            var text = area ? area.value.trim() : '';
-            if (!text) { area && area.focus(); return; }
-
-            t.disabled = true;
-            fetch('/api/guestbook/' + sid + '/reply', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-                body: 'reply=' + encodeURIComponent(text),
-                cache: 'no-store'
-            })
-                .then(function (r) { return r.json(); })
-                .then(function (d) {
-                    if (!d.ok) { alert(d.msg || '回复失败'); t.disabled = false; return; }
-
-                    var art2 = t.closest('.entry');
-                    var old = art2.querySelector('.reply');
-                    if (old) { old.remove(); }
-
-                    var box2 = document.createElement('div');
-                    box2.className = 'reply';
-                    var who = document.createElement('b');
-                    who.textContent = (d.reply_by || '站长') + '：';
-                    var tag = document.createElement('span');
-                    tag.className = 'who-tag';
-                    tag.textContent = d.when || '';
-                    box2.appendChild(who);
-                    box2.appendChild(tag);
-                    box2.appendChild(document.createElement('br'));
-                    box2.appendChild(document.createTextNode(d.reply));
-
-                    var rf = document.getElementById('rf-' + sid);
-                    art2.insertBefore(box2, rf || null);
-                    if (rf) { rf.classList.remove('on'); }
-                    t.disabled = false;
-                })
-                .catch(function () { alert('网络错误'); t.disabled = false; });
-        }
-    });
-})();
+};
 </script>
-
-<script>
-/* 开发者标签配色：从 /api/theme 读取，注入 CSS 变量 */
-(function () {
-    fetch('/api/theme', { cache: 'no-store' })
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-            var cs = (d && d.colors) || [];
-            if (!cs.length) { return; }
-            var root = document.documentElement;
-            cs.forEach(function (c, i) {
-                root.style.setProperty('--dev-' + (i + 1), c);
-            });
-        })
-        .catch(function () {});
-})();
-</script>
-<script src="/static/js/emoji.js"></script>
 </body>
 </html>
