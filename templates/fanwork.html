@@ -1,329 +1,444 @@
-{# 二创专区：列表页 #}
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <META HTTP-EQUIV="pragma" CONTENT="no-cache">
-    <title>二创专区 · 小秋的垃圾站</title>
-    <meta name="description" content="二创专区——群友做的同人图、梗图、同人游戏和改编作品，按标签翻找。">
-    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/font.css') }}">
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0; min-height: 100vh;
-            background: linear-gradient(rgba(255,255,255,.16), rgba(255,255,255,.26)),
-                        url("{{ url_for('static', filename='img/background.png') }}") center/cover no-repeat fixed;
-            font-family: "筑紫A圆体D", system-ui, sans-serif;
-            color: #1f1f1f;
-        }
-        html, body { max-width: 100%; overflow-x: hidden; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>二创专区 · 小秋の垃圾桶</title>
+<link rel="icon" href="/static/img/favicon.ico">
+<style>{% raw %}
+@font-face{font-family:"筑紫A圆体D";src:url("/static/fonts/font.ttf") format("truetype");font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#193655;--blue:#096bd9;--bg:#fffbfc;--muted:#56718f}
+html{scroll-behavior:smooth;scroll-padding-top:25px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "筑紫A圆体D","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+[hidden]{display:none!important}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+button,a{color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s,background-color .2s,transform .2s,box-shadow .2s}
+button{font:inherit;border:none;background:none;padding:0}
+a{text-decoration:none}
+a:hover,button:hover{color:var(--blue)}
+button:active,a:active{transform:scale(.97)}
+:focus-visible{outline:3px solid #115fd2;outline-offset:4px}
+h1,h2,h3,p{margin:0}
+.wrap{width:min(84%,1240px);margin:auto}
+.i{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;flex:none}
+header{position:relative;z-index:4;background:white;box-shadow:0 2px 13px #1848810a}
+.bar,.brand,.main-nav,.tools,.tools>a,.main-nav a,.actions,.actions>a,.actions button,.heading,h2,.heading a,footer .wrap,.footlinks,#pager,#pages{display:flex;align-items:center}
+.bar{height:76px;justify-content:space-between;font-size:16px;font-weight:600;white-space:nowrap}
+.brand{min-height:44px;font-size:22px;letter-spacing:.02em;gap:9px;font-weight:800;-webkit-text-stroke:0}
+.mark{width:46px;height:46px}
+.group-avatar{border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px white,0 0 0 3px #e5edfa;flex:none}
+.bar .brand{gap:11px}
+@media(max-width:700px){.bar .brand{gap:8px}}
+.main-nav{height:100%;gap:clamp(24px,2.65vw,48px)}
+.main-nav a{height:100%;position:relative}
+.main-nav a[aria-current]{color:var(--blue)}
+.main-nav a:after{content:"";position:absolute;bottom:11px;width:22px;left:calc(50% - 11px);height:3px;border-radius:4px;background:#278fff;transform:scaleX(0);transition:transform .2s}
+.main-nav a:hover:after,.main-nav a[aria-current]:after{transform:scaleX(1)}
+.tools{gap:25px;font-size:15px}
+.tools>a{min-height:44px;gap:7px;justify-content:center}
+.tools .i{width:20px;height:20px}
+.music{position:relative}
+.daily{min-width:36px}
+.daily .i,.music .i{color:#2586ef}
+.tools .me,.join,dialog button{background:#096bd9;color:white;border-radius:99px;box-shadow:0 5px 16px #187cef2e}
+.tools .me{min-height:44px;padding:0 19px}
+.me .fb{width:27px;height:27px;font-size:14px;display:grid}
+.me img{border-radius:50%;width:27px;height:27px;object-fit:cover}
+.me span{max-width:5em;overflow:hidden;text-overflow:ellipsis}
+.tools .profile{padding:0 11px 0 6px;background:#edf6ff;color:#1263b5;box-shadow:none}
+#toggle{display:none}
+#drawer{position:absolute;top:100%;left:0;right:0;padding:14px 5vw 22px;background:white;display:grid;grid-template-columns:1fr 1fr;gap:6px;box-shadow:0 18px 25px #193d6421}
+#drawer a{text-align:center;line-height:48px;border-radius:12px;background:var(--bg)}
+footer{background:white;border-top:1px solid #e0ecfa}
+footer .wrap{justify-content:space-between;padding:32px 0}
+.footlinks{gap:28px;font-size:14px;color:var(--muted)}
+.footlinks>*{line-height:44px}
+@media(max-width:1240px){
+    .wrap{width:90%}
+    .tools{gap:17px}
+    .main-nav{gap:22px}
+    .bar{font-size:15px}
+}
+@media(max-width:1060px){
+    .bar{height:68px}
+    .brand{font-size:19px;gap:5px}
+    .mark{width:40px;height:40px}
+    .music span{display:none}
+    .main-nav{gap:17px}
+}
+@media(max-width:940px){
+    .main-nav{display:none}
+    #toggle{display:grid;place-items:center;width:44px;height:44px;margin-right:-9px}
+    #toggle .i{width:24px;height:24px}
+    .music span{display:inline}
+}
+@media(max-width:700px){
+    .footlinks>*{min-height:44px}
+    .bar{height:61px}
+    .brand{font-size:17px}
+    .mark{width:36px;height:36px}
+    .tools{gap:10px;font-size:14px}
+    .tools .me{min-height:44px;padding:0 14px}
+    .tools .profile{padding:4px}
+    .me .i,.profile span:not(.fb),.music span,.daily .i{display:none}
+    .tools .music{width:44px}
+    #toggle{margin-left:-5px}
+    footer .wrap{flex-direction:column;gap:9px;padding:22px 0}
+    .footlinks{gap:15px;font-size:13px}
+}
+@media(max-width:400px){
+    .tools .music,.tools .daily{min-width:34px;width:34px}
+    .bar{width:94%}
+    .brand{font-size:15px}
+    .tools{gap:clamp(4px,calc(10vw - 28px),10px)}
+    .mark{width:31px;height:31px}
+    .tools .me{padding:0 8px}
+    .footlinks{gap:10px;font-size:12px}
+}
 
-        .wrap { width: min(1100px, 92vw); margin: 26px auto 0; padding-bottom: 7vh; }
+/* 与首页共用圆体、色板和导航 */
+:root{--paper:#fafbff;--quiet:#60748d;--edge:#e2eaf6;--accent:#1776e6}
+body{background:var(--paper)}
+html{scroll-padding-top:12px}
+button,input,select{font:inherit}
+button:disabled{cursor:default}
+.skip{position:fixed;top:-120px;left:10px;z-index:8;padding:12px;background:white}
+.skip:focus{top:8px}
+.fb{display:grid;place-items:center;border-radius:50%;background:#e0efff;color:#1c659b}
+body{background:#f8faff}
+.intro{background:linear-gradient(108deg,#ffedf3,#fff7f7 32%,#e2f3ff 82%,#eaf2ff);position:relative;overflow:hidden}
+.intro:before,.intro:after{content:"";position:absolute;inset:0;background:radial-gradient(#fffc 1.7px,transparent 2px) 0 0/18px 18px;mask-image:linear-gradient(95deg,#000b,transparent 36%,#000)}
+.intro:after{background:linear-gradient(transparent,#f8faff);top:auto;height:40px;mask-image:none}
+.scene,.toolbar,.sort,.sort a,#search,.pin,.credit,.artist,.tags,#results,.bottom,.bottom a{display:flex;align-items:center}
+.scene{position:relative;justify-content:space-between;min-height:270px;padding:28px 0 38px}
+.lead{position:relative;z-index:1}
+h1{font-size:clamp(38px,3.8vw,54px);letter-spacing:.055em;line-height:1.32;position:relative;width:fit-content;font-weight:800}
+h1:after{content:"";display:block;position:absolute;right:0;bottom:-8px;width:56%;border-top:6px solid #ff8da7;border-radius:50%;height:8px;transform:rotate(-3deg)}
+h1 .i,.prints>.i{position:absolute;width:26px;height:26px;stroke:none;color:#ffb731;top:-3px;right:-29px}
+.lead p{font-size:18px;color:#4e6583;margin:14px 0 24px}
+.lead p span{margin:0 4px}
+.actions{gap:13px;font-size:16px;font-weight:600}
+.actions a{background:white;min-height:48px;border-radius:25px;gap:7px;justify-content:center;padding:0 21px;border:1px solid #d8e6fb;color:#215188}
+.actions .primary{background:#096cdd;border-color:transparent;color:white;box-shadow:0 6px 15px #126fdf30}
+.actions .fan{padding:0 6px;background:none;border:none;color:#506987}
+.actions a:hover{transform:translateY(-2px);box-shadow:0 6px 16px #13569818}
+body{min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+.scene{min-height:250px;padding:19px 0 26px}
+.doodle{width:45%;margin-right:3%;max-height:235px;overflow:visible}
+.pad,.sheet,.pencil{filter:drop-shadow(0 7px 6px #324d8526)}
+.pad{animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-7px)}}
+.shelf{padding:22px 0 60px}
+.shelf section+section{margin-top:36px}
+h2{gap:10px;font-size:24px;margin-bottom:17px}
+h2 .i{color:#1879eb}
+h2 span{font-size:15px;color:#1766b4;border-radius:25px;background:#e8f2ff;padding:1px 10px}
+.feature,.tile,.notice{background:white;border:1px solid #dfe9f6;box-shadow:0 8px 20px #2449750a;border-radius:25px;padding:22px;overflow-wrap:anywhere}
+.feature{display:grid;grid-template-columns:51% minmax(0,1fr);align-items:center;gap:clamp(26px,3vw,50px)}
+.feature+.feature{margin-top:22px}
+.cover{display:grid;place-items:center;position:relative;background:linear-gradient(135deg,#e0f0ff,#f6eaff);color:#5e9ff1;border-radius:16px;overflow:hidden;aspect-ratio:1.64}
+.cover .i{width:25%;height:auto;aspect-ratio:1}
+.cover img{width:100%;height:100%;position:absolute;inset:0;object-fit:contain;transition:transform .35s}
+.cover:hover img{transform:scale(1.025)}
+.info{padding:10px 18px 10px 0}
+.labels,.artist,.launch,.launch a,.labels span{display:flex;align-items:center}
+.labels,.launch{flex-wrap:wrap;gap:7px}
+.labels span{border-radius:8px;color:#346aab;background:#e9f4ff;font-weight:600;font-size:14px;padding:3px 11px;gap:4px}
+.labels span:nth-child(2){color:#905296;background:#f9ecff}
+.labels span:nth-child(3){color:#16786c;background:#e1f8f2}
+.labels span.pin{color:#c33061;background:#ffedf4}
+.info h3{font-size:clamp(27px,2.7vw,39px);line-height:1.35;margin:12px 0}
+.artist{gap:9px;color:#415b7a;font-size:16px;font-weight:600;width:fit-content;max-width:100%}
+.artist img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.desc{color:#47617f;margin:17px 0;font-size:17px;line-height:1.8;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.launch{margin-top:24px;gap:12px}
+.launch a{border-radius:26px;background:#edf5ff;color:#136bc9;font-weight:600;gap:8px;min-height:48px;padding:0 19px;border:1px solid #cfe4fb}
+.launch .go{background:#096cdd;color:white;border-color:transparent;box-shadow:0 5px 14px #1473ed29}
+.launch .go .i:first-child:not(:last-child){width:17px;height:17px;fill:currentColor}
+.launch .go .i:last-child{width:15px;transition:transform .2s}
+.launch a:hover{transform:translateY(-2px);box-shadow:0 7px 15px #1473ed29}
+.launch .go:hover .i:last-child{transform:translate(2px,-2px)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.tile{padding:0;overflow:hidden;border-radius:19px}
+.tile .cover{border-radius:0;aspect-ratio:1.18}
+.tile .cover img{object-fit:cover;object-position:center 35%}
+.caption{padding:14px 16px}
+.caption h3{font-size:18px;margin-bottom:6px}
+.caption .artist{font-size:14px}
+.caption .artist img{width:28px;height:28px}
+.caption .labels:not(:empty){margin-top:10px}
+.caption .labels span{font-size:12px;padding:2px 7px}
+.notice{margin-bottom:18px;color:#496783;text-align:center}
+#pager{justify-content:center;gap:7px;margin-top:30px;flex-wrap:wrap}
+#pager a{display:grid;place-items:center;width:44px;height:44px;background:white;border-radius:50%}
+#pager a[aria-current]{background:var(--blue);color:white}
+@media(max-width:1050px){
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.feature{padding:17px;grid-template-columns:48% minmax(0,1fr);gap:22px}
+.info{padding:6px 0}
+.launch{gap:8px;margin-top:16px}
+.launch a{font-size:15px;padding:0 13px;gap:6px}
+.desc{font-size:16px;margin:12px 0}
+}
+@media(max-width:800px){
+.feature{grid-template-columns:100%;gap:15px}
+.info{padding:0 6px 5px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.doodle{margin-right:0}
+}
+@media(max-width:700px){
+.scene{padding:25px 0 32px;min-height:0}
+.doodle{position:absolute;right:1%;width:46%;top:5px}
+h1{font-size:33px}
+h1 .i{width:17px;height:17px;right:-17px}
+.lead p{font-size:15px;margin:19px 0 16px}
+.actions{gap:9px;font-size:14px}
+.actions a{padding:0 15px;min-height:44px}
+.shelf{width:93%;padding:9px 0 28px}
+h2{font-size:20px;margin:0 0 13px 4px}
+.feature{padding:11px;gap:16px;border-radius:21px}
+.cover{border-radius:13px}
+.labels span{font-size:13px;padding:2px 8px}
+.info h3{margin:9px 0;font-size:26px}
+.artist{font-size:15px}
+.artist img{width:30px;height:30px}
+.desc{font-size:15px}
+.launch a{min-height:44px}
+.grid{gap:10px}
+.caption{padding:11px}
+.caption h3{font-size:16px}
+}
+@media(min-width:460px) and (max-width:700px){.doodle{width:41%;top:12%}.lead p{font-size:14px}.actions a{padding:0 11px}}
+@media(max-width:380px){.doodle{width:41%}.actions a{padding:0 11px}.launch a{font-size:14px;padding:0 11px}.launch .go .i:last-child{display:none}.info{padding:0 2px 4px}h1{font-size:29px}}
 
-        /* 顶栏 */
-        .bar {
-            display: flex; align-items: center; gap: 12px;
-            padding: 12px 18px; margin-bottom: 18px;
-            border-radius: 20px;
-            background: rgba(255,255,255,.82);
-            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255,255,255,.7);
-            box-shadow: 0 8px 26px rgb(0 0 0 / .12);
-        }
-        .bar .back {
-            padding: 6px 14px; border-radius: 10px;
-            font-size: .8rem; font-weight: 600; color: #333; text-decoration: none;
-            background: rgba(255,255,255,.7); border: 1px solid rgba(0,0,0,.06);
-            transition: all .25s ease;
-        }
-        .bar .back:hover { background: rgba(47,184,160,.16); text-decoration: none; }
-        .bar .t {
-            font-size: 1rem; font-weight: 800; letter-spacing: 3px; color: #1a4a40;
-        }
-        .bar .spacer { flex: 1 1 auto; }
-        .bar .btn {
-            padding: 7px 16px; border-radius: 11px;
-            font-size: .8rem; font-weight: 700; letter-spacing: 1px;
-            color: #fff; text-decoration: none; white-space: nowrap;
-            background: linear-gradient(135deg, #2fb8a0, #4fc3b0);
-            box-shadow: 0 4px 14px rgb(47 184 160 / .34);
-            transition: all .25s ease;
-        }
-        .bar .btn:hover { filter: brightness(1.06); transform: translateY(-1px); text-decoration: none; }
-        .bar .btn.ghost {
-            color: #2b7a6a; background: rgba(47,184,160,.12);
-            border: 1px solid rgba(47,184,160,.3); box-shadow: none;
-        }
-        .bar .btn.ghost:hover { background: rgba(47,184,160,.22); }
-
-        /* hero */
-        .hero {
-            padding: 30px 28px; margin-bottom: 20px; text-align: center;
-            border-radius: 24px;
-            background: rgba(255,255,255,.84);
-            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255,255,255,.72);
-            box-shadow: 0 12px 36px rgb(0 0 0 / .1);
-        }
-        .hero h1 {
-            margin: 0 0 8px; font-size: 1.72rem; font-weight: 900; letter-spacing: 5px;
-            background: linear-gradient(135deg, #1f8f7d, #2fb8a0 45%, #7ad4c8);
-            -webkit-background-clip: text; background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .hero p { margin: 0; font-size: .84rem; color: #7b8d88; letter-spacing: 1px; }
-
-        .pending-tip {
-            margin-top: 14px; padding: 9px 16px;
-            font-size: .8rem; color: #8a6b2e; border-radius: 10px;
-            background: rgba(255, 226, 150, .5);
-            border: 1px solid rgba(220, 180, 90, .32);
-        }
-
-        .flash-box { margin-bottom: 16px; }
-        .flash {
-            padding: 10px 16px; margin-bottom: 8px;
-            font-size: .84rem; border-radius: 10px;
-        }
-        .flash.success { background: rgba(47,184,160,.16); color: #1a6b5c; }
-        .flash.error { background: rgba(255,107,107,.16); color: #b23b3b; }
-
-        /* 游戏 / 外链卡片 */
-        .sec-h {
-            margin: 0 0 14px; font-size: .95rem; font-weight: 800;
-            letter-spacing: 2px; color: #1a4a40;
-        }
-        .links { display: flex; flex-direction: column; gap: 14px; margin-bottom: 26px; }
-
-        .link-card {
-            display: flex; gap: 0; overflow: hidden;
-            border-radius: 20px; text-decoration: none; color: inherit;
-            background: rgba(255,255,255,.9);
-            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(47,184,160,.26);
-            box-shadow: 0 10px 30px rgb(47 184 160 / .14);
-            transition: transform .3s ease, box-shadow .3s ease;
-        }
-        .link-card:hover {
-            transform: translateY(-4px); text-decoration: none; color: inherit;
-            box-shadow: 0 16px 44px rgb(47 184 160 / .26);
-        }
-
-        .link-cover {
-            position: relative; flex: 0 0 42%; max-width: 380px;
-            aspect-ratio: 16 / 10; overflow: hidden; background: #e8f5f2;
-        }
-        .link-cover img {
-            width: 100%; height: 100%; object-fit: cover; display: block;
-            transition: transform .5s ease;
-        }
-        .link-card:hover .link-cover img { transform: scale(1.04); }
-        .link-cover .go {
-            position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
-            padding: 10px 24px; font-size: .84rem; font-weight: 800; letter-spacing: 2px;
-            color: #fff; border-radius: 999px;
-            background: rgba(47,184,160,.94);
-            box-shadow: 0 6px 20px rgb(47 184 160 / .5);
-            opacity: 0; transition: opacity .3s ease; pointer-events: none;
-        }
-        .link-card:hover .link-cover .go { opacity: 1; }
-
-        .link-body {
-            flex: 1 1 auto; min-width: 0; padding: 20px 24px;
-            display: flex; flex-direction: column; gap: 8px; justify-content: center;
-        }
-        .link-title { margin: 0; font-size: 1.25rem; font-weight: 800; color: #1a4a40; }
-        .link-author { margin: 0; font-size: .84rem; font-weight: 700; color: #2b7a6a; }
-        .link-desc { margin: 0; font-size: .82rem; line-height: 1.7; color: #6b7a76; }
-        .link-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
-        .link-tags span {
-            padding: 2px 10px; font-size: .68rem; font-weight: 600;
-            color: #2b7a6a; border-radius: 999px;
-            background: rgba(47,184,160,.14); border: 1px solid rgba(47,184,160,.26);
-        }
-
-        /* 图片网格 */
-        .grid {
-            display: grid; gap: 14px;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        }
-        .cell {
-            position: relative; border-radius: 16px; overflow: hidden;
-            background: rgba(255,255,255,.8);
-            border: 1px solid rgba(255,255,255,.7);
-            box-shadow: 0 6px 20px rgb(0 0 0 / .1);
-            text-decoration: none; color: inherit;
-            transition: transform .25s ease, box-shadow .25s ease;
-        }
-        .cell:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgb(0 0 0 / .16); text-decoration: none; color: inherit; }
-        .cell .thumb { aspect-ratio: 1; overflow: hidden; background: #f0f7f5; }
-        .cell .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .cell .meta { padding: 9px 11px 11px; }
-        .cell .nm {
-            font-size: .82rem; font-weight: 700; color: #22333a;
-            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-        }
-        .cell .au { margin-top: 2px; font-size: .7rem; color: #8ba5a0; }
-        .pin-tag, .pend-tag {
-            position: absolute; top: 8px; left: 8px; z-index: 2;
-            padding: 2px 9px; font-size: .62rem; font-weight: 700; border-radius: 999px;
-        }
-        .pin-tag { color: #7a4f00; background: linear-gradient(135deg,#ffe08a,#ffc45c); }
-        .pend-tag { color: #7a5a00; background: linear-gradient(135deg,#ffe9a8,#ffd76e); }
-
-        .empty {
-            padding: 60px 20px; text-align: center;
-            font-size: .9rem; color: #8fa8a2;
-            border-radius: 20px;
-            background: rgba(255,255,255,.62);
-            border: 1px dashed rgba(47,184,160,.22);
-        }
-        .empty .btn-primary {
-            display: inline-block; margin-top: 16px;
-            padding: 10px 26px; font-size: .86rem; font-weight: 700;
-            color: #fff; text-decoration: none; border-radius: 12px;
-            background: linear-gradient(135deg, #2fb8a0, #4fc3b0);
-            box-shadow: 0 5px 16px rgb(47 184 160 / .34);
-        }
-
-        /* 分页 */
-        .pager {
-            display: flex; justify-content: center; gap: 8px;
-            margin-top: 24px; flex-wrap: wrap;
-        }
-        .pager a, .pager span {
-            padding: 7px 15px; font-size: .8rem; font-weight: 600;
-            border-radius: 10px; text-decoration: none; color: #2b7a6a;
-            background: rgba(255,255,255,.8); border: 1px solid rgba(47,184,160,.24);
-        }
-        .pager .on {
-            color: #fff; background: linear-gradient(135deg,#2fb8a0,#4fc3b0);
-            border-color: transparent;
-        }
-
-        @media (max-width: 640px) {
-            .wrap { width: 94vw; margin-top: 16px; }
-            .hero { padding: 22px 18px; }
-            .hero h1 { font-size: 1.35rem; letter-spacing: 3px; }
-            .bar { padding: 10px 12px; gap: 8px; }
-            .bar .btn { padding: 6px 12px; font-size: .74rem; }
-            .link-card { flex-direction: column; }
-            .link-cover { flex: 0 0 auto; max-width: none; aspect-ratio: 16 / 9; }
-            .link-body { padding: 16px 18px; }
-            .link-title { font-size: 1.05rem; }
-            .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-        }
-    </style>
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+{% endraw %}</style>
+<!-- Microsoft Clarity -->
+    <script>
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i+"?ref=bwt";
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "zim1v5iu9g");
+    </script>
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
 
-<div class="wrap">
-    <header class="bar">
-        <a class="back" href="/index.html">← 首页</a>
-        <span class="t">二创专区</span>
-        <span class="spacer"></span>
-        {% if logged_in %}
-        <a class="btn" href="{{ url_for('fanwork_upload') }}">+ 投稿</a>
-        {% else %}
-        <a class="btn ghost" href="{{ url_for('login', next=url_for('fanwork_upload')) }}">登录后投稿</a>
-        {% endif %}
-    </header>
+    <symbol id="spark" viewBox="0 0 32 32"><path fill="currentColor" d="M14.3 2q1.7-4 3.4 0C20 11 21 12 30 14.3q4 1.7 0 3.4C21 20 20 21 17.7 30q-1.7 4-3.4 0C12 21 11 20 2 17.7q-4-1.7 0-3.4C11 12 12 11 14.3 2"/></symbol>
 
-    <div class="hero">
-        <h1>二创专区</h1>
-        <p>同人图、梗图、同人游戏、改编作品 · 共 {{ total }} 件</p>
-        {% if my_pending %}
-        <div class="pending-tip">
-            你有 {{ my_pending }} 件还在等审核，通过后就会出现在这里
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19"/></symbol>
+    
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21C4 12 20 12 20 21"/></symbol>
+    
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7.5 3v4m9-4v4M3 10h18M9 15l2 2 4-4"/></symbol>
+    <symbol id="music" viewBox="0 0 24 24"><path d="M9 17V6l12-3v12M9 10l12-3"/><ellipse cx="5.7" cy="18" rx="3.3" ry="2.7"/><ellipse cx="17.7" cy="15" rx="3.3" ry="2.7"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    
+    
+
+    
+
+
+<symbol id="ico-pin" viewBox="0 0 24 24"><path d="m14 3 7 7-3 1-3 4-1 4-9-9 4-1 4-3zM4 20l5.5-5.5"/></symbol>
+<symbol id="ico-save" viewBox="0 0 24 24"><path d="M6 3h12q1 0 1 2v16l-7-4.5L5 21V5q0-2 1-2Z"/></symbol>
+
+<symbol id="ico-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="ico-external" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+
+
+<symbol id="ico-chat" viewBox="0 0 24 24"><path d="M21 12c0 5-4 8.5-9 8.5a11 11 0 0 1-4-.8l-5 1.5L4.3 16A8.5 8.5 0 0 1 3 12C3 7 7 3.5 12 3.5S21 7 21 12Z"/><path d="M8 12h.1M12 12h.1M16 12h.1"/></symbol>
+<symbol id="ico-bilibili" viewBox="0 0 24 24"><path d="m7 3 4 4m6-4-4 4"/><rect x="2" y="7" width="20" height="14" rx="4"/><path d="M8 12v3m8-3v3" stroke-width="2.5"/></symbol>
+<symbol id="ico-touchgal" viewBox="0 0 24 24"><path d="M7 5h10c3 0 4 4 5 11 .5 4-2 5-4 3l-3-3H9l-3 3c-2 2-4.5 1-4-3C3 9 4 5 7 5Z"/><path d="M6 11h4m-2-2v4m7-1h.15m2.6-2.4h.15"/></symbol>
+<symbol id="ico-steam" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8m-4-4v4"/><path d="m10 8 4 2.5-4 2.5Z" fill="currentColor" stroke-width="1.4"/></symbol>
+<symbol id="ico-other" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-2 3-3a4.2 4.2 0 0 1 6 6l-3 3m-4 4-3 3a4.2 4.2 0 0 1-6-6l3-3"/></symbol><symbol id="share-link" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10.5 6-4m-6 7 6 4"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+<symbol id="write" viewBox="0 0 24 24"><path d="m16 4 4 4M5 15 17 3q1-1 2 0l2 2q1 1 0 2L9 19l-6 2zM14 20h7"/></symbol>
+<symbol id="smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8 14a4.5 4.5 0 0 0 8 0M9 9v1m6-1v1"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M3 10 21 3l-6 18-4-8zM11 13 21 3"/></symbol>
+<symbol id="bin" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7"/></symbol><symbol id="search-icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol><symbol id="game" viewBox="0 0 130 118">
+        <g transform="rotate(-16 65 60)" stroke-linejoin="round">
+            <path d="M38 35Q16 33 12 81C9 105 27 104 41 84H89C103 105 121 105 118 81Q114 33 92 35Z" fill="#4396fb" stroke="#287de0" stroke-width="3"/>
+            <path d="M37 29C22 29 14 49 12 78C11 97 24 97 40 77H90C106 97 119 97 118 78C116 49 108 29 93 29Z" fill="#92ceff" stroke="#287de0" stroke-width="3.5"/>
+            <rect x="19" y="34" width="92" height="37" rx="18" fill="#f9fdff"/>
+            <path d="M37 44v18M28 53h18" fill="none" stroke="#306cca" stroke-width="7.8" stroke-linecap="round"/>
+            <circle cx="87" cy="58" r="5.8" fill="#ff8196"/><circle cx="98" cy="48" r="5.8" fill="#ffc950"/>
+            <path d="M57 57h4m7 0h4" stroke="#6caef9" stroke-width="4" stroke-linecap="round"/>
+        </g>
+    </symbol><symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3 21 12 6 21z"/></symbol></defs>
+</svg>
+
+<a class="skip" href="#main">跳到二创作品</a>
+<header>
+    <div class="wrap bar">
+        <a class="brand" href="/" aria-label="小秋の垃圾桶首页"><img class="mark group-avatar" src="/static/img/qun_avatar.jpg" width="46" height="46" alt="">小秋の垃圾桶</a>
+        <nav aria-label="主导航" class="main-nav">
+            <a href="/">首页</a>
+            <a href="/RecWorks.html">作品推荐</a>
+            <a href="/art">画家专区</a>
+            <a aria-current="page" href="/fanwork">二创专区</a>
+            <a href="/#members">群友</a>
+        </nav>
+        <div class="tools">
+            <a class="music" href="https://folia.xn--rubbish-o27ow52hy3g.xyz" target="_blank" rel="noopener noreferrer" aria-label="音乐播放器（新窗口）"><svg aria-hidden="true" class="i"><use href="#music"/></svg><span>音乐</span></a>
+            <a class="daily" href="/checkin"><svg aria-hidden="true" class="i"><use href="#calendar"/></svg>签到</a>
+            {% if user %}<a class="me profile" id="me" href="/u/{{ user.id }}" aria-label="{{ user.display_name }} · 个人主页"><img src="/avatar/{{ user.id }}?v=2" alt="" onerror="this.onerror=null;this.src='/static/img/qun_avatar.jpg'"><span>{{ user.display_name }}</span></a>
+            {% else %}<a class="me" id="me" href="/login"><svg aria-hidden="true" class="i"><use href="#user"/></svg><span>登录</span></a>{% endif %}
+            <button id="toggle" aria-expanded="false" aria-controls="drawer" aria-label="菜单"><svg aria-hidden="true" class="i"><use href="#menu"/></svg></button>
         </div>
-        {% endif %}
+        <nav aria-label="移动导航" id="drawer" hidden>
+            <a href="/">首页</a><a href="/#members">群友</a>
+            <a href="/RecWorks.html">作品推荐</a><a href="/art">画家专区</a>
+            <a href="/fanwork">二创专区</a><a href="/chat">聊天室</a>
+            <a href="/guestbook">留言板</a><a href="/nav">全部入口</a>
+        </nav>
     </div>
+</header>
 
-    {% with msgs = get_flashed_messages(with_categories=true) %}
-    {% if msgs %}
-    <div class="flash-box">
-        {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
-    </div>
-    {% endif %}
-    {% endwith %}
-
-    {# ── 游戏 / 外链 ── #}
-    {% if links %}
-    <section style="margin-bottom:26px;">
-        <h2 class="sec-h">同人游戏 / 外链</h2>
-        <div class="links">
-            {% for it in links %}
-            <a class="link-card" href="{{ it.link_url }}" target="_blank" rel="noopener">
-                <div class="link-cover">
-                    {% if it.cover_url %}
-                    <img src="{{ it.cover_url }}" alt="{{ it.title }}" loading="lazy" decoding="async">
-                    {% endif %}
-                    <span class="go">▶ 去看看</span>
-                </div>
-                <div class="link-body">
-                    <h3 class="link-title">{{ it.title }}</h3>
-                    <p class="link-author">作者：{{ it.author.display_name if it.author else '群友' }}</p>
-                    {% if it.description %}
-                    <p class="link-desc">{{ it.description }}</p>
-                    {% endif %}
-                    {% if it.tags %}
-                    <div class="link-tags">
-                        {% for tg in it.tags.split(',') %}<span>{{ tg.strip() }}</span>{% endfor %}
-                    </div>
-                    {% endif %}
-                </div>
-            </a>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
-
-    {# ── 图片 ── #}
-    {% if images %}
-    <section>
-        <h2 class="sec-h">同人图 / 梗图</h2>
-        <div class="grid">
-            {% for it in images %}
-            <a class="cell" href="{{ url_for('fanwork_detail', fid=it.id) }}">
-                {% if it.pinned %}<span class="pin-tag">置顶</span>{% endif %}
-                <div class="thumb">
-                    {% if it.cover_url %}
-                    <img src="{{ it.cover_url }}" alt="{{ it.title }}" loading="lazy" decoding="async">
-                    {% endif %}
-                </div>
-                <div class="meta">
-                    <div class="nm">{{ it.title }}</div>
-                    <div class="au">{{ it.author.display_name if it.author else '群友' }}</div>
-                </div>
-            </a>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
-
-    {% if not links and not images %}
-    <div class="empty">
-        还没有人投稿，来当第一个
-        {% if logged_in %}
-        <br><a class="btn-primary" href="{{ url_for('fanwork_upload') }}">投稿二创</a>
-        {% else %}
-        <br><a class="btn-primary" href="{{ url_for('login', next=url_for('fanwork_upload')) }}">登录后投稿</a>
-        {% endif %}
-    </div>
-    {% endif %}
-
-    {% if pages > 1 %}
-    <nav class="pager">
-        {% if page > 1 %}<a href="?page={{ page - 1 }}">上一页</a>{% endif %}
-        {% for p in range(1, pages + 1) %}
-        {% if p == page %}<span class="on">{{ p }}</span>{% else %}<a href="?page={{ p }}">{{ p }}</a>{% endif %}
-        {% endfor %}
-        {% if page < pages %}<a href="?page={{ page + 1 }}">下一页</a>{% endif %}
-    </nav>
-    {% endif %}
+{% macro ic(name) -%}<svg aria-hidden="true" class="i"><use href="#{{ name }}"/></svg>{%- endmacro %}
+{% macro by(it) -%}
+{% if it.author %}<a class="artist" href="{{ url_for('user_profile',uid=it.author.id) }}"><img src="/avatar/{{ it.author.id }}?v=2" alt="" onerror="this.onerror=null;this.src='/static/img/qun_avatar.jpg'">{{ it.author.display_name }}</a>{% else %}<span>群友</span>{% endif %}
+{%- endmacro %}
+{% macro tags(it) -%}
+<div class="labels">
+    {% if it.pinned %}<span class="pin">{{ ic('ico-pin') }}置顶</span>{% endif %}
+    {% for tg in (it.tags or '').replace('，',',').split(',') if tg.strip() %}<span>{{ tg.strip() }}</span>{% endfor %}
 </div>
+{%- endmacro %}
+<main id="main">
+    <section class="intro">
+        <div class="wrap scene">
+            <div class="lead">
+                <h1>二创专区{{ ic('spark') }}</h1>
+                <p>群友的同人游戏、插画与改编作品</p>
+                <div class="actions">
+                    <a class="primary" href="{{ url_for('fanwork_upload') if logged_in else url_for('login',next=url_for('fanwork_upload')) }}">{{ ic('upload') }}{{ '投稿二创' if logged_in else '登录后投稿' }}</a>
+                    <a href="/art">画家专区{{ ic('arrow') }}</a>
+                </div>
+            </div>
+            <svg class="doodle" viewBox="0 0 500 220" aria-hidden="true">
+                <defs>
+                    <pattern id="lines" width="21" height="21" patternUnits="userSpaceOnUse"><path d="M0 21V0H21" fill="none" stroke="#c6e2ff" stroke-width="1.6"/></pattern>
+                </defs>
+                <path d="M6 135 Q90 186 119 109 C134 70 47 59 108 129 S208 116 238 82 S302 39 356 78 S419 202 490 121" fill="none" stroke="#68aeff" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 10"/>
+                <g class="sheet" transform="rotate(10 325 108)">
+                    <rect x="239" y="37" width="166" height="154" rx="11" fill="#ab9ee8"/>
+                    <rect x="235" y="31" width="166" height="154" rx="11" fill="white"/>
+                    <rect x="245" y="42" width="145" height="134" rx="6" fill="url(#lines)"/>
+                    <path fill="#ffc4d2" opacity=".85" d="M279 22h76l-3 6 3 6-3 6 3 6h-76l3-6-3-6 3-6z"/>
+                    <path d="M313 150C253 108 271 68 297 76Q310 78 316 91C343 49 391 100 313 150Z" fill="#ff91ae" stroke="#fb7296" stroke-width="5" stroke-linejoin="round"/>
+                    <path d="M285 98q0-10 9-11" stroke="white" stroke-width="6" stroke-linecap="round" fill="none"/>
+                </g>
+                <g class="pencil" transform="rotate(36 402 111)" stroke-width="3.5" stroke-linejoin="round" stroke="#ae6d43">
+                    <rect x="387" y="36" width="30" height="129" rx="8" fill="#ff99a9"/>
+                    <path fill="#ffcb65" d="M387 64h30v99l-15 28-15-28Z"/>
+                    <path d="M387 161l8-6 7 6 7-6 8 6-15 30Z" fill="#fff1d5"/>
+                    <path d="M397 182h10l-5 9Z" fill="#9a654f"/>
+                    <path d="M386 52h32v14h-32z" fill="#b8dff7" stroke="#4d8dc4"/>
+                    <path d="M396 73v74" stroke="white" opacity=".75"/>
+                </g>
+                <g class="pad"><use href="#game" x="82" y="20" width="207" height="188"/></g>
+                <use href="#spark" x="77" y="32" width="28" height="28" color="#ffbb32"/>
+                <use href="#spark" x="54" y="66" width="15" height="15" color="#ff8eab"/>
+                <use href="#spark" x="445" y="137" width="32" height="32" color="#ffb82b"/>
+                <use href="#spark" x="423" y="173" width="17" height="17" color="#55a4ff"/>
+            </svg>
+        </div>
+    </section>
+    <div class="wrap shelf">
+        {% if my_pending %}<p class="notice">你有 {{ my_pending }} 件二创作品正在等待审核。</p>{% endif %}
+        {% for cat,m in get_flashed_messages(with_categories=true) %}<p role="status" class="notice">{{ m }}</p>{% endfor %}
+        {% if links %}
+        <section aria-labelledby="links">
+            <h2 id="links">{{ ic('ico-touchgal') }}游戏与外链<span>{{ links|length }}</span></h2>
+            {% for it in links %}
+            {% set target=(it.link_url or '')|trim %}
+            {% set game=target.startswith('/gal/') or 'gal' in (it.tags or '')|lower or '游戏' in (it.tags or '') %}
+            <article class="feature">
+                <a class="cover" href="{{ url_for('fanwork_detail',fid=it.id) }}" aria-label="查看{{ it.title }}详情">
+                    {{ ic('ico-touchgal' if game else 'ico-other') }}
+                    {% if it.cover_url %}<img src="{{ it.cover_url }}" alt="{{ it.title }}" decoding="async" onerror="this.remove()">{% endif %}
+                </a>
+                <div class="info">
+                    {{ tags(it) }}
+                    <h3><a href="{{ url_for('fanwork_detail',fid=it.id) }}">{{ it.title }}</a></h3>
+                    {{ by(it) }}
+                    {% if it.description %}<p class="desc">{{ it.description }}</p>{% endif %}
+                    <div class="launch">
+                        {% if (target|lower).startswith(('https://','http://')) or (target.startswith('/') and not target.startswith('//') and '\\' not in target) %}<a class="go" href="{{ target }}" target="_blank" rel="noopener noreferrer">{{ ic('play' if game else 'ico-external') }}{{ '开始游戏' if game else '打开作品' }}{{ ic('ico-external') if game else '' }}</a>{% endif %}
+                        <a href="{{ url_for('fanwork_detail',fid=it.id) }}">{{ ic('ico-chat') }}详情与评论</a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </section>
+        {% endif %}
+        {% if images %}
+        <section aria-labelledby="pictures">
+            <h2 id="pictures">{{ ic('write') }}图片作品<span>{{ images|length }}</span></h2>
+            <div class="grid">
+            {% for it in images %}
+                <article class="tile">
+                    <a class="cover" href="{{ url_for('fanwork_detail',fid=it.id) }}" aria-label="查看{{ it.title }}详情">{{ ic('write') }}{% if it.cover_url %}<img src="{{ it.cover_url }}" alt="{{ it.title }}" loading="lazy" onerror="this.remove()">{% endif %}</a>
+                    <div class="caption">
+                        <h3><a href="{{ url_for('fanwork_detail',fid=it.id) }}">{{ it.title }}</a></h3>
+                        {{ by(it) }}{{ tags(it) }}
+                    </div>
+                </article>
+            {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+        {% if not images and not links %}<p class="notice">还没有公开的二创作品。来投稿第一件吧！</p>{% endif %}
+        {% if pages>1 %}
+        <nav id="pager" aria-label="二创翻页">
+            {% for n in range(1,pages+1) %}
+                {% if n==1 or n==pages or page-2<=n<=page+2 %}<a href="{{ url_for('fanwork_gallery',page=n) }}" {% if n==page %}aria-current="page"{% endif %}>{{ n }}</a>
+                {% elif n==page-3 or n==page+3 %}<span>…</span>{% endif %}
+            {% endfor %}
+        </nav>
+        {% endif %}
+    </div>
+</main>
+<footer>
+    <div class="wrap">
+        <a class="brand" href="/" aria-label="小秋の垃圾桶首页"><img class="mark group-avatar" src="/static/img/qun_avatar.jpg" width="46" height="46" alt="">小秋の垃圾桶</a>
+        <div class="footlinks">
+            <a href="https://qm.qq.com/q/YcYmHiZN2C" target="_blank" rel="noopener noreferrer">加入 QQ 群</a>
+            <a href="/devs.html">开发人员</a>
 
+
+        </div>
+    </div>
+</footer>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const el = (type, cls, text) => {
+    const node = document.createElement(type);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+};
+function menu(open) {
+    $('drawer').hidden = !open;
+    $('toggle').setAttribute('aria-expanded', String(open));
+}
+$('toggle').onclick = () => menu($('drawer').hidden);
+document.addEventListener('click', e => {
+    if (!e.target.closest('#toggle')) menu(false);
+});
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('drawer').hidden) {
+        menu(false);
+        $('toggle').focus();
+    }
+});
+matchMedia('(max-width:940px)').onchange = () => menu(false);
+</script>
 </body>
 </html>
