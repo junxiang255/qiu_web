@@ -1,169 +1,189 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>登录 · 小秋的垃圾站</title>
-    <meta name="description" content="登录小秋的垃圾站，进来看群友推荐、排行榜、聊天室和留言板。">
-    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/font.css') }}">
-    <style>
-        body {
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px 16px;
-            box-sizing: border-box;
-            background: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, .3)),
-                        url("{{ url_for('static', filename='img/background.png') }}") center/cover no-repeat fixed;
-            font-family: "筑紫A圆体D", system-ui, sans-serif;
-            color: #1f1f1f;
-        }
-
-        .card {
-            width: min(400px, 100%);
-            padding: 32px 28px 28px;
-            border-radius: 22px;
-            background: rgba(255, 255, 255, .8);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, .66);
-            box-shadow: rgb(0 0 0 / 0.16) 0px 14px 44px 0px;
-            box-sizing: border-box;
-        }
-
-        h1 {
-            margin: 0 0 6px;
-            font-size: 1.35rem;
-            letter-spacing: 4px;
-            text-align: center;
-        }
-
-        .sub {
-            margin: 0 0 22px;
-            font-size: .76rem;
-            color: #8d9299;
-            text-align: center;
-        }
-
-        .flash-wrap { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
-
-        .flash {
-            padding: 10px 14px;
-            font-size: .78rem;
-            line-height: 1.6;
-            border-radius: 12px;
-            border-left: 4px solid #999;
-            background: rgba(255, 255, 255, .85);
-            box-shadow: rgb(0 0 0 / 0.1) 0px 5px 18px 0px;
-        }
-
-        .flash-success { border-left-color: #38a169; background: rgba(237, 250, 242, .94); }
-        .flash-warning { border-left-color: #d69e2e; background: rgba(255, 250, 235, .94); }
-        .flash-error   { border-left-color: #e53e3e; background: rgba(255, 241, 241, .95); }
-
-        form { display: flex; flex-direction: column; gap: 14px; }
-
-        .field { display: flex; flex-direction: column; gap: 6px; }
-
-        .field label { font-size: .78rem; font-weight: 700; color: #4b5563; }
-
-        .field input {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 11px 13px;
-            font-family: inherit;
-            font-size: .84rem;
-            color: #1f1f1f;
-            background: rgba(255, 255, 255, .88);
-            border: 1px solid rgba(0, 0, 0, .09);
-            border-radius: 12px;
-            outline: none;
-            transition: border-color .25s ease, box-shadow .25s ease;
-        }
-
-        .field input:focus {
-            background: #fff;
-            border-color: rgba(120, 155, 250, .6);
-            box-shadow: 0 0 0 3px #789bfa52;
-        }
-
-        .btn {
-            width: 100%;
-            padding: 13px 0;
-            font-family: inherit;
-            font-size: .9rem;
-            letter-spacing: 5px;
-            color: #fff;
-            border: none;
-            border-radius: 13px;
-            background: linear-gradient(135deg, #789bfa, #b48ce0);
-            box-shadow: 0 8px 22px rgb(120 155 250 / 0.4);
-            cursor: pointer;
-            transition: all .3s ease;
-        }
-
-        .btn:hover { box-shadow: 0 10px 28px rgb(120 155 250 / 0.5); transform: translateY(-1px); }
-
-        .foot {
-            margin-top: 16px;
-            font-size: .76rem;
-            color: #7d838c;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .foot a { color: #5b7fe0; text-decoration: none; }
-        .foot a:hover { text-decoration: underline; }
-    </style>
-    <!-- Microsoft Clarity -->
-    <script>
-        (function(c,l,a,r,i,t,y){
-            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i+"?ref=bwt";
-            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-        })(window, document, "clarity", "script", "zim1v5iu9g");
-    </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 · 小秋の垃圾桶</title>
+<meta name="description" content="登录小秋の垃圾桶，与群友分享喜欢的作品。">
+<link rel="icon" href="{{ url_for('static',filename='img/favicon.ico') }}">
+<style>
+@font-face{font-family:"筑紫A圆体D";src:url("/static/fonts/font.ttf") format("truetype");font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#193655;--blue:#096bd9;--quiet:#56718f}
+body{margin:0;color:var(--ink);font:16px/1.55 "筑紫A圆体D","PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 10% 3%,#ffe8f1,transparent 59%),radial-gradient(ellipse at 99% 91%,#dcefff,transparent 65%),#f7faff}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(#ffffffdb 1.6px,transparent 1.9px) 0 0/18px 18px;pointer-events:none;mask-image:linear-gradient(120deg,black,transparent 47%,black);z-index:-1}
+[hidden]{display:none!important}
+a{color:var(--blue);text-decoration:none}
+button,input{font:inherit;color:inherit}
+button{padding:0;border:0;cursor:pointer;background:none}
+a,button{transition:background-color .2s,color .2s,transform .2s,box-shadow .2s}
+:focus-visible{outline:3px solid #167bea;outline-offset:4px}
+.i{width:21px;height:21px;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+header{background:white;box-shadow:0 2px 13px #1848810a}
+nav,.brand,.home,.control,.eye,.submit,.join{display:flex;align-items:center}
+nav{width:min(86%,1240px);margin:auto;min-height:76px;justify-content:space-between;gap:12px}
+.brand{color:var(--ink);font-size:22px;letter-spacing:.02em;font-weight:800;gap:11px}
+.brand img{border-radius:50%;width:46px;height:46px;object-fit:cover;box-shadow:0 0 0 2px white,0 0 0 3px #e5edfa}
+.home{color:#466485;gap:8px;min-height:44px;font-weight:600}
+.home:hover,.brand:hover{color:var(--blue)}
+.home svg{transition:transform .2s}
+.home:hover svg{transform:translateX(-4px)}
+main{display:grid;place-items:center;flex:1;padding:40px 5% clamp(40px,8vh,96px)}
+.card{display:grid;grid-template-columns:49% 51%;width:min(100%,1010px);border-radius:33px;padding:11px;background:white;box-shadow:0 23px 68px #224e8617,0 3px 12px #4471a00b;animation:arrive .45s ease-out}
+.illustration{position:relative;overflow:hidden;border-radius:24px;background:#f7edf5;min-height:525px}
+.illustration img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:70% 43%}
+.petal{position:absolute;top:-24px;left:var(--x);width:10px;height:16px;border-radius:95% 4% 85% 15%;background:linear-gradient(120deg,#ffb6d3,#fff5fa);animation:drift var(--d) linear infinite;animation-delay:var(--delay);pointer-events:none}
+.petal:nth-of-type(2n){width:8px;height:12px;filter:blur(1px)}
+@keyframes drift{0%{transform:translate(0,0) rotate(0);opacity:0}12%,80%{opacity:.85}43%{transform:translate(-42px,245px) rotate(200deg)}100%{transform:translate(4px,625px) rotate(520deg);opacity:0}}
+@keyframes arrive{from{opacity:0;transform:translateY(10px)}}
+.panel{padding:44px clamp(34px,4.3vw,68px);min-width:0;align-self:center}
+.welcome{position:relative}
+h1{font-size:clamp(34px,3vw,42px);line-height:1.3;letter-spacing:.05em;margin:0;width:max-content;position:relative;font-weight:800}
+h1:after{content:"";height:8px;width:53%;position:absolute;bottom:-8px;right:0;border-radius:50%;border-top:5px solid #ff91ab;transform:rotate(-3deg)}
+.spark{position:absolute;top:-1px;right:-26px;width:23px;height:23px;color:#ffb52d}
+.plane{position:absolute;width:30%;max-width:116px;right:0;bottom:-7px;transform:rotate(-8deg)}
+.sub{margin:14px 0 29px;color:var(--quiet)}
+.alert{border-radius:12px;padding:10px 14px;margin:0 0 17px;font-size:14px;background:#eaf5ff;color:#225f9e;overflow-wrap:anywhere}
+.error,.danger{color:#ae234a;background:#fff0f4}
+.warning{color:#8b5200;background:#fff6e3}
+.success{color:#126f53;background:#e8faf3}
+label{display:block;font-size:15px;font-weight:600;margin-bottom:8px}
+.field+.field{margin-top:19px}
+.control{border:1px solid #d7e4f3;border-radius:15px;background:#f8faff;padding-left:16px;color:#6888ab;gap:11px;transition:border-color .18s,box-shadow .18s,background-color .18s}
+.control:focus-within{border-color:#4f9ffd;background:white;color:var(--blue);box-shadow:0 0 0 4px #388eff16}
+input{min-width:0;flex:1;height:52px;border:none;background:none;color:var(--ink);outline:none!important;padding:0 12px 0 0}
+input::placeholder{color:#7990aa}
+.eye{width:46px;height:46px;justify-content:center;border-radius:12px;margin:0 3px 0 -9px;color:#627e9e}
+.eye:hover,.eye[aria-pressed="true"]{background:#eaf4ff;color:var(--blue)}
+.eye[aria-pressed="false"] .slash{display:none}
+#caps{color:#9c5305;font-size:14px;margin:7px 0 0}
+.submit{margin-top:26px;width:100%;background:var(--blue);color:white;min-height:53px;font-size:18px;font-weight:700;gap:12px;justify-content:center;border-radius:16px;box-shadow:0 7px 18px #1473ed30}
+.submit svg{transition:transform .2s}
+.submit:hover{background:#055fc6;transform:translateY(-2px)}
+.submit:hover svg{transform:translateX(4px)}
+.submit:active{transform:scale(.985)}
+.submit:disabled{cursor:wait;opacity:.72}
+.join{justify-content:center;gap:9px;color:var(--quiet);font-size:15px;margin:15px 0 -9px}
+.join a{line-height:44px;font-weight:bold}
+.join a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:1000px){
+    nav{width:90%;min-height:68px}
+    .card{grid-template-columns:44% 56%}
+    .panel{padding:36px 32px}
+    .illustration{min-height:485px}
+    .plane{width:26%}
+}
+@media(max-width:740px){
+    nav{width:91%;min-height:62px}
+    .brand{font-size:17px;gap:8px}.brand img{width:35px;height:35px}
+    .home{font-size:14px;gap:5px}.home svg{width:18px}
+    main{padding:21px 4% 32px}
+    .card{grid-template-columns:100%;max-width:460px;border-radius:25px;padding:8px}
+    .illustration{min-height:0;height:clamp(132px,21svh,192px);border-radius:18px}
+    .illustration img{object-position:58% 27%}
+    .panel{padding:22px clamp(13px,4vw,25px) 12px}
+    h1{font-size:30px}.spark{width:18px;height:18px;right:-21px}
+    .sub{margin:11px 0 17px;font-size:15px}
+    .plane{width:31%}
+    .field+.field{margin-top:14px}
+    input{height:48px}
+    .submit{margin-top:21px;min-height:50px}
+    .join{margin:9px 0 -6px}
+}
+@media(max-width:365px){
+    .brand{font-size:15px}.brand img{width:30px;height:30px}
+    .home{font-size:13px}.plane{width:26%}
+}
+@media(max-height:700px) and (max-width:740px){
+    main{padding-top:12px}.illustration{height:108px}.panel{padding-top:14px}.field+.field{margin-top:10px}
+}
+@media(prefers-reduced-motion:reduce){*,*:after,*:before{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
-<div class="card">
-    <h1>登录</h1>
-    <p class="sub">小秋的垃圾站 · 后台</p>
-
-    {% with msgs = get_flashed_messages(with_categories=true) %}
-    {% if msgs %}
-    <div class="flash-wrap">
-        {% for cat, msg in msgs %}
-        <div class="flash flash-{{ cat }}">{{ msg }}</div>
-        {% endfor %}
-    </div>
-    {% endif %}
-    {% endwith %}
-
-    <form method="post" action="{{ url_for('login') }}">
-        <div class="field">
-            <label for="username">用户名</label>
-            <input id="username" name="username" type="text" maxlength="50"
-                   autocomplete="username" autofocus required>
+<header>
+    <nav aria-label="站点导航">
+        <a class="brand" href="{{ url_for('home') }}"><img src="/static/img/qun_avatar.jpg" alt="">小秋の垃圾桶</a>
+        <a class="home" href="{{ url_for('home') }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>返回首页</a>
+    </nav>
+</header>
+<main>
+    <section class="card" aria-labelledby="welcome">
+        <div class="illustration" aria-hidden="true">
+            <img src="/static/img/qiu-sakura.webp" alt="" fetchpriority="high">
+            {% for x,d,t in [(12,10,3),(31,9,2),(79,12,5),(93,11,2),(70,9,7),(48,13,8),(22,10,9)] %}
+            <span class="petal" style="--x:{{ x }}%;--d:{{ d }}s;--delay:-{{ t }}s"></span>
+            {% endfor %}
         </div>
-
-        <div class="field">
-            <label for="password">密码</label>
-            <input id="password" name="password" type="password"
-                   autocomplete="current-password" required>
+        <div class="panel">
+            <div class="welcome">
+                <h1 id="welcome">欢迎回来<svg aria-hidden="true" class="spark" viewBox="0 0 32 32"><path fill="currentColor" d="M14.3 2q1.7-4 3.4 0C20 11 21 12 30 14.3q4 1.7 0 3.4C21 20 20 21 17.7 30q-1.7 4-3.4 0C12 21 11 20 2 17.7q-4-1.7 0-3.4C11 12 12 11 14.3 2"/></svg></h1>
+                <p class="sub">登录小秋の垃圾桶</p>
+                <svg class="plane" aria-hidden="true" viewBox="0 0 156 45" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 36Q30 44 51 27C79 3 40 4 48 24Q60 47 112 20" stroke="#83baff" stroke-width="2" stroke-dasharray="4 6"/>
+                    <path d="M103 13 146 4 124 37 119 23 110 28 113 18Z" fill="white" stroke="#4399fa" stroke-width="2.4"/>
+                    <path d="M110 28 113 18 146 4 119 23Z" fill="#abd9ff" stroke="#4399fa" stroke-width="2"/>
+                </svg>
+            </div>
+            {% for cat,msg in get_flashed_messages(with_categories=true) %}
+            <p class="alert {{ cat }}" role="alert">{{ msg }}</p>
+            {% endfor %}
+            <form action="{{ url_for('login') }}" method="post" data-clarity-mask="true">
+                <div class="field">
+                    <label for="username">用户名</label>
+                    <div class="control">
+                        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21C4 12 20 12 20 21"/></svg>
+                        <input id="username" type="text" name="username" required maxlength="50" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="请输入用户名">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="password">密码</label>
+                    <div class="control">
+                        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg>
+                        <input id="password" type="password" name="password" required autocomplete="current-password" placeholder="请输入密码" aria-describedby="caps">
+                        <button type="button" hidden class="eye" aria-controls="password" aria-pressed="false" aria-label="显示密码" title="显示密码">
+                            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3 21 21"/></svg>
+                        </button>
+                    </div>
+                    <p role="status" id="caps" hidden>大写锁定已开启</p>
+                </div>
+                <button type="submit" class="submit"><span>登录</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+            </form>
+            <p class="join">还没有账号？<a href="{{ url_for('register') }}">去注册</a></p>
         </div>
-
-        <button class="btn" type="submit">登录</button>
-    </form>
-
-    <div class="foot">
-        <span>还没有账号？<a href="{{ url_for('register') }}">去注册</a></span>
-        <span><a href="{{ url_for('home') }}">← 回到首页</a></span>
-    </div>
-</div>
+    </section>
+</main>
+<script>
+const form=document.querySelector('form'),eye=form.querySelector('.eye'),password=document.getElementById('password');
+const caps=document.getElementById('caps'),submit=form.querySelector('.submit');
+function reveal(on){
+    password.type=on?'text':'password';
+    eye.setAttribute('aria-pressed',String(on));
+    eye.title=on?'隐藏密码':'显示密码';
+}
+eye.hidden=false;
+eye.onclick=()=>reveal(password.type==='password');
+function showCaps(e){caps.hidden=!e.getModifierState?.('CapsLock')}
+password.onkeydown=showCaps;
+password.onkeyup=showCaps;
+password.onblur=()=>caps.hidden=true;
+let timer;
+function reset(){
+    clearTimeout(timer);
+    reveal(false);
+    submit.disabled=false;
+    submit.querySelector('span').textContent='登录';
+}
+form.addEventListener('submit',e=>{
+    if(e.defaultPrevented)return;
+    if(submit.disabled){e.preventDefault();return}
+    reveal(false);
+    submit.disabled=true;
+    submit.querySelector('span').textContent='登录中…';
+    timer=setTimeout(reset,12000);
+});
+window.addEventListener('pageshow',reset);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)reveal(false)});
+</script>
 </body>
 </html>
