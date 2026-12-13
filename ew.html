@@ -1,347 +1,228 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>垃圾桶之夜名单 · 小秋的垃圾站</title>
-    <meta name="description" content="垃圾桶之夜名单——本周乐色王前三名，看看这周谁上榜了。">
-    <link rel="shortcut icon" href="static/img/favicon.ico">
-    <script src="static/js/ranking.js"></script>
-    <script src="static/js/top_name.js"></script>
-    <script src="static/js/top_qqid.js"></script>
-    <style>
-        * { box-sizing: border-box; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本周乐色王 · 小秋の垃圾桶</title>
+<meta name="description" content="小秋の垃圾桶 · 本周乐色王前三名，给上榜的群友撒花吧！">
+<link rel="icon" href="/static/img/favicon.ico">
+<style>
+@font-face{font-family:"筑紫A圆体D";src:url("/static/fonts/font.ttf") format("truetype");font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#193655;--blue:#096bd9;--bg:#fffbfc;--muted:#56718f}
+html{scroll-behavior:smooth;scroll-padding-top:25px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "筑紫A圆体D","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+[hidden]{display:none!important}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+button,a{color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s,background-color .2s,transform .2s,box-shadow .2s}
+button{font:inherit;border:none;background:none;padding:0}
+a{text-decoration:none}
+a:hover,button:hover{color:var(--blue)}
+button:active,a:active{transform:scale(.97)}
+:focus-visible{outline:3px solid #115fd2;outline-offset:4px}
+h1,h2,h3,p{margin:0}
+.wrap{width:min(84%,1240px);margin:auto}
+.i{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;flex:none}
+header{position:relative;z-index:4;background:white;box-shadow:0 2px 13px #1848810a}
+.bar,.brand,.main-nav,.tools,.tools>a,.main-nav a,.actions,.actions>a,.actions button,.heading,h2,.heading a,footer .wrap,.footlinks,#pager,#pages{display:flex;align-items:center}
+.bar{height:76px;justify-content:space-between;font-size:16px;font-weight:600;white-space:nowrap}
+.brand{min-height:44px;font-size:22px;letter-spacing:.02em;gap:9px;font-weight:800;-webkit-text-stroke:0}
+.mark{width:46px;height:46px}
+.group-avatar{border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px white,0 0 0 3px #e5edfa;flex:none}
+.bar .brand{gap:11px}
+@media(max-width:700px){.bar .brand{gap:8px}}
+.main-nav{height:100%;gap:clamp(24px,2.65vw,48px)}
+.main-nav a{height:100%;position:relative}
+.main-nav a[aria-current]{color:var(--blue)}
+.main-nav a:after{content:"";position:absolute;bottom:11px;width:22px;left:calc(50% - 11px);height:3px;border-radius:4px;background:#278fff;transform:scaleX(0);transition:transform .2s}
+.main-nav a:hover:after,.main-nav a[aria-current]:after{transform:scaleX(1)}
+.tools{gap:25px;font-size:15px}
+.tools>a{min-height:44px;gap:7px;justify-content:center}
+.tools .i{width:20px;height:20px}
+.music{position:relative}
+.daily{min-width:36px}
+.daily .i,.music .i{color:#2586ef}
+.tools .me,.join,dialog button{background:#096bd9;color:white;border-radius:99px;box-shadow:0 5px 16px #187cef2e}
+.tools .me{min-height:44px;padding:0 19px}
+.me .fb{width:27px;height:27px;font-size:14px;display:grid}
+.me img{border-radius:50%;width:27px;height:27px;object-fit:cover}
+.me span{max-width:5em;overflow:hidden;text-overflow:ellipsis}
+.tools .profile{padding:0 11px 0 6px;background:#edf6ff;color:#1263b5;box-shadow:none}
+#toggle{display:none}
+#drawer{position:absolute;top:100%;left:0;right:0;padding:14px 5vw 22px;background:white;display:grid;grid-template-columns:1fr 1fr;gap:6px;box-shadow:0 18px 25px #193d6421}
+#drawer a{text-align:center;line-height:48px;border-radius:12px;background:var(--bg)}
+footer{background:white;border-top:1px solid #e0ecfa}
+footer .wrap{justify-content:space-between;padding:32px 0}
+.footlinks{gap:28px;font-size:14px;color:var(--muted)}
+.footlinks>*{line-height:44px}
+@media(max-width:1240px){
+    .wrap{width:90%}
+    .tools{gap:17px}
+    .main-nav{gap:22px}
+    .bar{font-size:15px}
+}
+@media(max-width:1060px){
+    .bar{height:68px}
+    .brand{font-size:19px;gap:5px}
+    .mark{width:40px;height:40px}
+    .music span{display:none}
+    .main-nav{gap:17px}
+}
+@media(max-width:940px){
+    .main-nav{display:none}
+    #toggle{display:grid;place-items:center;width:44px;height:44px;margin-right:-9px}
+    #toggle .i{width:24px;height:24px}
+    .music span{display:inline}
+}
+@media(max-width:700px){
+    .footlinks>*{min-height:44px}
+    .bar{height:61px}
+    .brand{font-size:17px}
+    .mark{width:36px;height:36px}
+    .tools{gap:10px;font-size:14px}
+    .tools .me{min-height:44px;padding:0 14px}
+    .tools .profile{padding:4px}
+    .me .i,.profile span:not(.fb),.music span,.daily .i{display:none}
+    .tools .music{width:44px}
+    #toggle{margin-left:-5px}
+    footer .wrap{flex-direction:column;gap:9px;padding:22px 0}
+    .footlinks{gap:15px;font-size:13px}
+}
+@media(max-width:400px){
+    .tools .music,.tools .daily{min-width:34px;width:34px}
+    .bar{width:94%}
+    .brand{font-size:15px}
+    .tools{gap:clamp(4px,calc(10vw - 28px),10px)}
+    .mark{width:31px;height:31px}
+    .tools .me{padding:0 8px}
+    .footlinks{gap:10px;font-size:12px}
+}
 
-        html, body {
-            max-width: 100%;
-            overflow-x: hidden;
-        }
+/* 与首页共用圆体、色板和导航 */
+:root{--paper:#fafbff;--quiet:#60748d;--edge:#e2eaf6;--accent:#1776e6}
+body{background:var(--paper)}
+html{scroll-padding-top:12px}
+button,input,select{font:inherit}
+button:disabled{cursor:default}
+.skip{position:fixed;top:-120px;left:10px;z-index:8;padding:12px;background:white}
+.skip:focus{top:8px}
+.fb{display:grid;place-items:center;border-radius:50%;background:#e0efff;color:#1c659b}
+body{background:#f8faff}
+main{position:relative;isolation:isolate;overflow:hidden;text-align:center;background:white}
+.sky{position:absolute;z-index:-1;inset:0 0 152px;background:repeating-conic-gradient(from -5deg at 50% 88%,#ffffff57 0deg 9deg,transparent 9deg 18deg),radial-gradient(ellipse at 50% 84%,#fff6d6 0%,#fff7f5 33%,transparent 74%),linear-gradient(#d8edff,#eff7ff 63%,#fff)}
+.sky:before{content:"";position:absolute;inset:0;background:radial-gradient(white 1.6px,transparent 2px) 0 0/21px 21px;mask-image:linear-gradient(90deg,#0009,transparent 45%,transparent 55%,#0009)}
+.sky .i{position:absolute;left:-2%;top:-2px;width:min(32%,490px);height:auto;aspect-ratio:420/160;stroke:none;filter:drop-shadow(0 4px 3px #629ac426)}
+.sky .i+.i{left:auto;right:-2%;transform:scaleX(-1)}
+.clouds{position:absolute;bottom:-2px;left:0;width:100%;height:clamp(180px,21vw,380px)}
+.fest{width:min(91%,970px);position:relative;margin:auto;padding:52px 0 26px}
+.heading-rank,.step,.qq,.party,.party>* ,a.home{display:flex;align-items:center;justify-content:center}
+.heading-rank{gap:18px;color:#ffb830;filter:drop-shadow(0 4px 0 white)}
+.heading-rank .i,.step .i{stroke:none;width:44px;height:78px}
+.heading-rank .i:last-child,.step .i:last-child{transform:scaleX(-1)}
+h1{font-size:clamp(38px,4.4vw,64px);letter-spacing:.045em;color:#1c3a61;line-height:1.2;paint-order:stroke;-webkit-text-stroke:6px white}
+h1 span{color:#1375dc;position:relative}
+h1 span:after{content:"";width:96%;height:11px;position:absolute;left:1%;bottom:-16px;border-radius:50%;border-top:7px solid #ff8da7;transform:rotate(-2deg)}
+.sprinkles .i{position:absolute;color:#ffbe31;stroke:none;width:32px;height:32px;animation:twinkle 2.8s ease-in-out infinite}
+.sprinkles .i:nth-child(1){left:25%;top:23%}
+.sprinkles .i:nth-child(2){right:25%;top:25%;color:#ff86a9;animation-delay:-1s}
+.sprinkles .i:nth-child(3){right:3%;top:37%;width:21px}
+.sprinkles .i:nth-child(4){left:4%;top:34%;width:22px;color:#78aeff;animation-delay:-1.4s}
+.sprinkles .i:nth-child(5){left:34%;top:37%;width:19px;color:#ff90b0}
+.sprinkles .i:nth-child(6){right:34%;top:35%;width:18px;color:#68a8ff;animation-delay:-.5s}
+@keyframes twinkle{50%{transform:scale(.68) rotate(24deg)}}
+.stage{position:relative;margin:99px auto 0;width:100%;display:grid;grid-template-columns:1fr 1.09fr 1fr;align-items:end;list-style:none;padding:0}
+.stage:before{content:"";background:#e4eeff;position:absolute;bottom:-11px;left:-3%;width:106%;height:28px;border-radius:50%;z-index:-1;filter:blur(6px)}
+.place{min-width:0;--tone:#76a8ef;--dark:#3465af;--pale:#dceeff;--top:#94c4ff;--base:#679eeb;--step:112px;--portrait:130px}
+.rank1{grid-column:2;grid-row:1;z-index:1;--tone:#ffbd36;--dark:#934900;--pale:#fff4b3;--top:#ffdb68;--base:#ffab26;--step:165px;--portrait:164px}
+.rank2{grid-column:1;grid-row:1}
+.rank3{--tone:#ff94ad;--dark:#b63863;--pale:#ffe0e7;--top:#ffb0c2;--base:#fa80a4;--step:84px}
+.player{padding-bottom:26px;animation:rise .55s both}
+.rank2 .player{animation-delay:.1s}
+.rank3 .player{animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.portrait{width:var(--portrait);height:var(--portrait);margin:auto;position:relative;transition:transform .28s}
+.portrait:hover{transform:translateY(-4px) rotate(3deg)}
+.photo{width:100%;height:100%;padding:5px;border-radius:50%;border:5px solid var(--tone);background:white;box-shadow:0 0 0 5px white,0 12px 35px #33589c26;overflow:hidden}
+.photo img,.photo span{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.photo span{display:grid;place-items:center;background:var(--pale);color:var(--dark);font-size:36px}
+.portrait>.i{width:53%;height:42%;position:absolute;top:-31%;left:23.5%;stroke:none;filter:drop-shadow(0 3px white);animation:sway 3.4s infinite ease-in-out}
+@keyframes sway{50%{transform:translateY(-6px) rotate(4deg)}}
+.medal{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(115deg,var(--pale),var(--top));border:3px solid white;border-radius:50px;color:var(--dark);font-size:15px;font-weight:bold;letter-spacing:2px;white-space:nowrap;padding:2px 18px;box-shadow:0 3px 8px #27467619}
+.place h2{display:block;font-size:24px;line-height:1.28;margin:27px 4px 1px;overflow-wrap:anywhere}
+.rank1 h2{font-size:28px}
+.qq{gap:7px;font-size:15px;color:#456182;margin:auto;min-height:38px;padding:0 10px;border-radius:19px}
+.qq:hover{background:#ffffffad;color:#085bbb}
+.qq .i{width:16px;height:16px}
+.step{height:var(--step);border-radius:16px 16px 7px 7px;gap:10px;position:relative;color:white;background:linear-gradient(120deg,transparent 25%,#ffffff23 25% 34%,transparent 34% 38%,#ffffff1c 38% 41%,transparent 41%),linear-gradient(var(--top),var(--base));box-shadow:inset 0 5px #ffffff52,inset 0 -7px #6635210d;overflow:hidden}
+.step b{font:bold 65px/1 "筑紫A圆体D",sans-serif;text-shadow:0 4px #74260218}
+.step .i{width:27px;height:52px;opacity:.83}
+.rank1 .step b{font-size:86px}
+.rank1 .step{box-shadow:inset 0 6px #ffffff6b,inset 0 -8px #ec8c1b54,0 6px 24px #d9953230}
+.party{gap:18px;margin:55px auto 10px;padding-left:78px}
+.party>*{min-height:54px;gap:9px;padding:0 27px;border-radius:40px;font-size:18px;font-weight:bold;box-shadow:0 6px 16px #1962bc29,inset 0 3px #ffffff45}
+#celebrate{background:#ff739b;color:#fff;position:relative;box-shadow:0 6px 16px #ee517c26,inset 0 3px #ffffff45}
+#celebrate img{position:absolute;right:calc(100% + 9px);bottom:0;width:82px}
+#celebrate:disabled{background:#c3cfde;box-shadow:none}
+.party .join:hover{background:#0559c1;color:white}
+#celebrate:hover:enabled{background:#e74879}
+.party a:hover,.party button:enabled:hover{transform:translateY(-3px)}
+a.home{width:fit-content;margin:9px auto 0;gap:6px;min-height:44px;color:#56718f;font-size:15px}
+a.home:hover{color:var(--blue)}
+.home svg{transform:scaleX(-1)}
+#status{margin-top:26px}
+#retry{margin-top:9px;padding:7px 16px;border-radius:50px;background:#e9f3ff;color:var(--blue)}
+#toast{position:fixed;bottom:9%;left:50%;transform:translateX(-50%);background:#1b3556;color:white;z-index:6;border-radius:30px;padding:12px 23px;width:max-content;max-width:90%}
+.confetti{position:fixed;z-index:5;pointer-events:none;top:0;left:0;width:9px;height:15px;border-radius:2px}
+@media(max-width:960px){
+.fest{padding-top:44px}
+.place{--portrait:112px}.rank1{--portrait:142px}
+.heading-rank .i{width:36px;height:64px}
+.stage{margin-top:86px}
+}
+@media(max-width:700px){
+.fest{width:96%;padding:64px 0 16px}
+.heading-rank{gap:10px}
+.heading-rank .i{width:27px;height:48px}
+.sky .i{width:40%}
+.stage{margin-top:74px;grid-template-columns:1fr 1.14fr 1fr}
+.place{--portrait:clamp(72px,20vw,108px);--step:78px}
+.rank1{--portrait:clamp(90px,25vw,133px);--step:112px}
+.rank3{--step:61px}
+.photo{border-width:3px;padding:3px;box-shadow:0 0 0 3px white,0 5px 18px #507ab029}
+.medal{font-size:12px;letter-spacing:1px;border-width:2px;padding:1px 12px}
+.place h2{font-size:17px;margin:22px 3px 3px}
+.rank1 h2{font-size:19px}
+.qq{padding:2px;margin:auto;font-size:12px;gap:2px;min-height:36px;line-height:1.35}
+.qq .i{width:13px;height:13px}
+.step{gap:4px;border-radius:10px 10px 4px 4px}
+.step .i{width:17px;height:32px}
+.step b{font-size:41px}.rank1 .step b{font-size:52px}
+.player{padding-bottom:13px}
+.party{gap:10px;margin-top:42px;padding-left:54px}
+.party>*{min-height:46px;gap:5px;padding:0 15px;font-size:15px}
+#celebrate img{width:53px;right:calc(100% + 4px)}
+.sprinkles .i{width:19px;height:19px}.sprinkles .i:nth-child(5),.sprinkles .i:nth-child(6){display:none}
+h1{font-size:clamp(29px,8.6vw,39px);-webkit-text-stroke:4px white}
+h1 span:after{border-width:5px}
+}
+@media(max-width:490px){.qq span{display:grid}.qq .i{display:none}.qq{min-height:44px}.place h2{font-size:15px}.rank1 h2{font-size:17px}.sprinkles .i:nth-child(1),.sprinkles .i:nth-child(2){top:24%}}
+@media(max-width:365px){.qq{font-size:11px}.party>*{font-size:14px;padding:0 10px}.party{padding-left:48px}#celebrate img{width:46px}.place h2{font-size:14px}.rank1 h2{font-size:16px}}
+@media(prefers-reduced-motion:reduce){#celebrate img{display:none}.party{padding-left:0}}
+.qq>span{display:flex;gap:5px}
+@media(max-width:490px){
+.qq{position:relative}.qq>span{flex-direction:column;gap:1px}
+.qq .prefix{margin-right:15px}.qq .i{display:block;position:absolute;left:calc(50% + 6px);top:6px;color:#5485b8}
+}
+@media(min-width:701px) and (max-height:810px){
+.fest{padding-top:30px}.heading-rank .i{height:62px}h1{font-size:46px}.stage{margin-top:75px}
+.place{--portrait:110px;--step:92px}.rank1{--portrait:130px;--step:132px}.rank3{--step:72px}
+.player{padding-bottom:13px}.place h2{margin-top:21px;font-size:21px}.rank1 h2{font-size:24px}
+.party{margin-top:42px}#celebrate img{width:72px}.rank1 .step b{font-size:72px}.step b{font-size:54px}
+}
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            padding: 16px 16px 50px;
-            background: linear-gradient(rgba(255, 255, 255, .18), rgba(255, 255, 255, .28)),
-                        url("static/img/background.png") center/cover no-repeat fixed;
-            font-family: "筑紫A圆体D", system-ui, -apple-system, sans-serif;
-            color: #1f1f1f;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        /* ---------- 顶栏 ---------- */
-        .tb {
-            width: min(1100px, 100%);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 16px;
-            border-radius: 18px;
-            background: rgba(255, 255, 255, .8);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, .66);
-            box-shadow: rgb(0 0 0 / .12) 0 8px 28px 0;
-            margin-bottom: 22px;
-        }
-
-        .tb-brand {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            text-decoration: none;
-            color: #1f1f1f;
-            flex: 0 0 auto;
-        }
-
-        .tb-avatar {
-            width: 38px;
-            height: 38px;
-            border-radius: 999px;
-            object-fit: cover;
-            border: 2px solid rgba(255, 255, 255, .9);
-            box-shadow: 0 2px 10px rgb(0 0 0 / .12);
-        }
-
-        .tb-name {
-            font-size: .8rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            white-space: nowrap;
-        }
-
-        .tb-links {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex: 1 1 auto;
-            min-width: 0;
-            overflow: hidden;
-        }
-
-        .tb-links a {
-            font-size: .74rem;
-            color: #333;
-            text-decoration: none;
-            padding: 6px 14px;
-            border-radius: 11px;
-            background: rgba(255, 255, 255, .6);
-            border: 1px solid rgba(0, 0, 0, .07);
-            transition: all .3s ease;
-            white-space: nowrap;
-        }
-
-        .tb-links a:hover { background: #789bfa71; box-shadow: 0 0 18px #e6b5e6; }
-
-        .tb-account {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex: 0 0 auto;
-            margin-left: auto;
-            text-decoration: none;
-            color: #1f1f1f;
-        }
-
-        .tb-user-avatar {
-            width: 34px;
-            height: 34px;
-            border-radius: 999px;
-            object-fit: cover;
-            border: 2px solid rgba(255, 255, 255, .9);
-            box-shadow: 0 2px 10px rgb(0 0 0 / .12);
-        }
-
-        .tb-user-name {
-            font-size: .76rem;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .tb-checkin {
-            flex: 0 0 auto;
-            padding: 7px 16px;
-            font-size: .8rem;
-            font-weight: 700;
-            letter-spacing: 2px;
-            color: #333;
-            text-decoration: none;
-            border-radius: 11px;
-            background: #fff;
-            border: 1px solid rgba(0, 0, 0, .08);
-            box-shadow: 0 3px 12px rgb(0 0 0 / .1);
-            transition: all .3s ease;
-            white-space: nowrap;
-        }
-
-        .tb-checkin:hover {
-            text-decoration: none;
-            box-shadow: 0 5px 18px rgb(0 0 0 / .16);
-            transform: translateY(-1px);
-        }
-
-        .tb-home {
-            flex: 0 0 auto;
-            padding: 7px 16px;
-            font-size: .8rem;
-            font-weight: 700;
-            letter-spacing: 2px;
-            color: #333;
-            text-decoration: none;
-            border-radius: 11px;
-            background: rgba(255, 255, 255, .85);
-            border: 1px solid rgba(0, 0, 0, .08);
-            box-shadow: 0 3px 12px rgb(0 0 0 / .1);
-            transition: all .3s ease;
-            white-space: nowrap;
-        }
-
-        .tb-home:hover { box-shadow: 0 5px 18px rgb(0 0 0 / .16); transform: translateY(-1px); }
-
-        /* ---------- 表情包 ---------- */
-        .han_win {
-            width: min(400px, 78vw);
-            margin: 0 auto -6px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .han_win img {
-            width: 100%;
-            height: auto;
-            display: block;
-            filter: drop-shadow(0 12px 28px rgba(120, 100, 140, .22));
-        }
-
-        /* ---------- 榜单卡片 ---------- */
-        .rank-board {
-            width: min(560px, 92vw);
-            margin: 0 auto;
-            padding: 26px 24px 28px;
-            border-radius: 26px;
-            background: rgba(255, 255, 255, .88);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border: 1px solid rgba(255, 255, 255, .78);
-            box-shadow: 0 18px 52px rgba(120, 100, 140, .22);
-            position: relative;
-            z-index: 2;
-        }
-
-        .rank-title {
-            margin: 0 0 20px;
-            font-size: 1.45rem;
-            font-weight: 900;
-            letter-spacing: 8px;
-            text-align: center;
-            color: #1f1f1f;
-            text-shadow: 0 1px 2px rgba(255, 255, 255, .8);
-        }
-
-        .rank-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .rank-item {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 12px 16px;
-            border-radius: 16px;
-            background: rgba(255, 255, 255, .72);
-            border: 1px solid rgba(0, 0, 0, .05);
-            transition: transform .25s ease;
-        }
-
-        .rank-item:hover { transform: translateX(3px); }
-
-        .rank-item[data-rank="1"] {
-            background: linear-gradient(135deg, rgba(255, 215, 130, .38), rgba(255, 170, 190, .26));
-            border-color: rgba(255, 180, 90, .45);
-            box-shadow: 0 4px 18px rgba(255, 180, 90, .2);
-        }
-
-        .rank-item[data-rank="2"] {
-            background: linear-gradient(135deg, rgba(200, 220, 245, .38), rgba(220, 235, 250, .28));
-            border-color: rgba(150, 190, 230, .4);
-        }
-
-        .rank-item[data-rank="3"] {
-            background: linear-gradient(135deg, rgba(232, 210, 242, .38), rgba(245, 225, 245, .28));
-            border-color: rgba(200, 160, 220, .4);
-        }
-
-        .rank-medal {
-            flex: 0 0 auto;
-            width: 26px;
-            font-size: 1.2rem;
-            text-align: center;
-            line-height: 1;
-        }
-
-        .rank-ava {
-            flex: 0 0 auto;
-            width: 58px;
-            height: 58px;
-            border-radius: 999px;
-            overflow: hidden;
-            background: #f0edf3;
-            box-shadow: 0 3px 14px rgba(0, 0, 0, .14);
-            border: 2px solid rgba(255, 255, 255, .9);
-        }
-
-        .rank-ava img,
-        .rank-ava .div_pp {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        .rank-info {
-            flex: 1 1 auto;
-            min-width: 0;
-        }
-
-        .rank-name {
-            margin: 0;
-            font-size: 1.02rem;
-            font-weight: 700;
-            color: #1f1f1f;
-            line-height: 1.35;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .rank-qq {
-            margin: 5px 0 0;
-            font-size: .74rem;
-            color: #8d9299;
-            letter-spacing: 1px;
-        }
-
-        .rank-qq b {
-            color: #5a6ea8;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-        }
-
-        /* ---------- 按钮 ---------- */
-        .button-Join {
-            width: min(560px, 92vw);
-            text-align: center;
-            margin-top: 14px;
-        }
-
-        .button-Join button {
-            width: 100%;
-            padding: 12px 38px;
-            font-family: inherit;
-            font-size: .86rem;
-            font-weight: 700;
-            letter-spacing: 3px;
-            color: #fff;
-            border: none;
-            border-radius: 14px;
-            cursor: pointer;
-            background: linear-gradient(135deg, #789bfa, #b48ce0);
-            box-shadow: 0 5px 20px rgba(120, 155, 250, .45);
-            transition: all .3s ease;
-        }
-
-        .button-Join button:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 8px 28px rgba(120, 155, 250, .6);
-        }
-
-        .button-Join.back button {
-            background: rgba(255, 255, 255, .9);
-            color: #555;
-            box-shadow: 0 3px 14px rgba(0, 0, 0, .1);
-        }
-
-        .button-Join.back button:hover {
-            background: #fff;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, .15);
-        }
-
-        @media (max-width: 560px) {
-            body { padding: 10px 10px 40px; }
-            .rank-board { width: 94vw; padding: 20px 16px 22px; }
-            .rank-title { font-size: 1.2rem; letter-spacing: 4px; }
-            .rank-ava { width: 50px; height: 50px; }
-            .rank-name { font-size: .95rem; }
-            .rank-item { gap: 10px; padding: 10px 12px; }
-            .han_win { width: 68vw; }
-            .tb-name { display: none; }
-            .tb-links { display: none; }
-        }
-    </style>
-    <!-- Microsoft Clarity -->
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<!-- Microsoft Clarity -->
     <script>
         (function(c,l,a,r,i,t,y){
             c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -351,108 +232,254 @@
     </script>
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
 
-<header class="tb">
-    <a class="tb-brand" href="https://qm.qq.com/q/YcYmHiZN2C" target="_blank" rel="noopener">
-        <img class="tb-avatar" src="static/img/qun_avatar.jpg" alt="小秋の垃圾桶">
-        <span class="tb-name">小秋の垃圾桶</span>
-    </a>
-    <div class="tb-links"></div>
-    <a class="tb-account" id="tb-account" href="index.html" hidden>
-        <img class="tb-user-avatar" id="tb-user-avatar" alt="">
-        <span class="tb-user-name" id="tb-user-name"></span>
-    </a>
-    <a class="tb-checkin" href="checkin">签到</a>
-    <a class="tb-home" href="index.html">主页</a>
+    <symbol id="spark" viewBox="0 0 32 32"><path fill="currentColor" d="M14.3 2q1.7-4 3.4 0C20 11 21 12 30 14.3q4 1.7 0 3.4C21 20 20 21 17.7 30q-1.7 4-3.4 0C12 21 11 20 2 17.7q-4-1.7 0-3.4C11 12 12 11 14.3 2"/></symbol>
+
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19"/></symbol>
+    
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21C4 12 20 12 20 21"/></symbol>
+    
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7.5 3v4m9-4v4M3 10h18M9 15l2 2 4-4"/></symbol>
+    <symbol id="music" viewBox="0 0 24 24"><path d="M9 17V6l12-3v12M9 10l12-3"/><ellipse cx="5.7" cy="18" rx="3.3" ry="2.7"/><ellipse cx="17.7" cy="15" rx="3.3" ry="2.7"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="3"/><path d="M4 16q-2 0-2-3V6q0-4 4-4h7q3 0 3 2"/></symbol>
+<symbol id="crown" viewBox="0 0 96 66"><g stroke="#eb9219" stroke-width="3.5" stroke-linejoin="round">
+<path fill="#ffda49" d="M15 46 7 12l23 15L48 5l18 22L89 12l-8 34Z"/>
+<path fill="#ffad28" d="M16 43h64l-1 7H17z"/>
+<rect x="14" y="49" width="68" height="10" rx="5" fill="#ffea65"/>
+<g fill="#ffdf5b"><circle cx="7" cy="11" r="5"/><circle cx="89" cy="11" r="5"/><circle cx="48" cy="7" r="5"/></g>
+<path fill="#ff7190" stroke="white" stroke-width="2" d="m48 20 8 10-8 10-8-10z"/>
+<path stroke="#fff" stroke-linecap="round" d="M21 54h14M15 25l2 7"/></g></symbol>
+<symbol id="sprig" viewBox="0 0 48 84"><g fill="currentColor" stroke="none">
+<path d="M45 82Q8 64 18 15Q5 60 45 76Z"/>
+<path d="M18 22Q14 6 29 1Q30 16 18 22M13 34Q1 29 4 14Q15 20 13 34M13 50Q0 47 0 34Q12 36 13 50M19 63Q6 65 3 53Q14 50 19 63M30 74Q17 81 10 70Q20 64 30 74M18 38Q17 24 33 20Q31 33 18 38M20 53Q16 39 31 34Q31 47 20 53M28 64Q20 53 34 47Q37 59 28 64M40 74Q30 63 42 58Q48 67 40 74"/></g></symbol>
+<symbol id="bunting" viewBox="0 0 420 160"><path d="M-9 145Q230 133 424-18" stroke="#8cb7e7" stroke-width="3" fill="none" transform="translate(0,-43)"/>
+<g stroke-width="4" stroke="#fff" stroke-linejoin="round"><path fill="#ff89a6" d="M-7 102 58 96 32 149Z"/><path fill="#ffcf54" d="m71 94 63-14-19 59Z"/><path fill="#7cbfff" d="m148 77 63-21-14 62Z"/><path fill="#ff90b9" d="m225 50 58-25-5 61Z"/><path fill="#ffcc55" d="m298 17 55-28 1 58Z"/></g></symbol>
+<symbol id="pop" viewBox="0 0 28 28"><g stroke-width="2"><path d="m3 25 5-16 11 11zM6 17l5 5M16 12q5-8 8-5M20 15l5 1M13 8q-2-3 2-6M24 2h.2"/></g></symbol>
+<symbol id="group" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-10 14-10 14 0m0-17q7 4 0 8m2 3q4 1 4 6"/></symbol>
+</defs>
+</svg>
+
+<a class="skip" href="#main">跳到排行榜</a>
+<header>
+    <div class="wrap bar">
+        <a class="brand" href="/" aria-label="小秋の垃圾桶首页"><img class="mark group-avatar" src="/static/img/qun_avatar.jpg" width="46" height="46" alt="">小秋の垃圾桶</a>
+        <nav aria-label="主导航" class="main-nav">
+            <a href="/">首页</a>
+            <a href="/RecWorks.html">作品推荐</a>
+            <a href="/art">画家专区</a>
+            <a href="/fanwork">二创专区</a>
+            <a href="/#members">群友</a>
+            <a href="/guestbook">留言板</a>
+        </nav>
+        <div class="tools">
+            <a class="music" href="https://folia.xn--rubbish-o27ow52hy3g.xyz" target="_blank" rel="noopener noreferrer" aria-label="音乐播放器（新窗口）"><svg aria-hidden="true" class="i"><use href="#music"/></svg><span>音乐</span></a>
+            <a class="daily" href="/checkin"><svg aria-hidden="true" class="i"><use href="#calendar"/></svg>签到</a>
+            <a class="me" id="me" href="/login"><svg aria-hidden="true" class="i"><use href="#user"/></svg><span>登录</span></a>
+            <button id="toggle" aria-expanded="false" aria-controls="drawer" aria-label="菜单"><svg aria-hidden="true" class="i"><use href="#menu"/></svg></button>
+        </div>
+        <nav aria-label="移动导航" id="drawer" hidden>
+            <a href="/">首页</a><a href="/#members">群友</a>
+            <a href="/RecWorks.html">作品推荐</a><a href="/art">画家专区</a>
+            <a href="/fanwork">二创专区</a><a href="/chat">聊天室</a>
+            <a href="/guestbook">留言板</a><a href="/nav">全部入口</a>
+        </nav>
+    </div>
 </header>
 
-<div class="han_win">
-    <img src="static/img/han_win.gif" alt="hanser">
+
+<main id="main">
+<div class="sky" aria-hidden="true">
+<svg aria-hidden="true" class="i"><use href="#bunting"/></svg><svg aria-hidden="true" class="i"><use href="#bunting"/></svg>
+<svg class="clouds" viewBox="0 0 1440 320" preserveAspectRatio="none"><path fill="#ffffffa6" d="M0 35Q75 25 102 105Q205 38 250 155Q340 119 388 212H1090Q1132 127 1210 157Q1250 60 1320 107Q1370 12 1440 36V320H0Z"/>
+<path fill="#fff" d="M0 136Q74 83 140 171Q220 153 256 224Q323 193 370 252H1080Q1122 202 1190 220Q1238 151 1325 177Q1370 114 1440 146V320H0Z"/></svg>
 </div>
-
-<div class="rank-board">
-    <h1 class="rank-title">本周乐色王</h1>
-
-    <div class="rank-list">
-        <div class="rank-item" data-rank="1">
-            <span class="rank-medal">🥇</span>
-            <div class="rank-ava" id="top1_img"></div>
-            <div class="rank-info">
-                <h3 class="rank-name" id="top1_name"></h3>
-                <p class="rank-qq">QQ <b id="top1_qqid"></b></p>
-            </div>
+<div class="fest">
+<div class="heading-rank"><svg aria-hidden="true" class="i"><use href="#sprig"/></svg><h1>本周<span>乐色王</span></h1><svg aria-hidden="true" class="i"><use href="#sprig"/></svg></div>
+<div class="sprinkles" aria-hidden="true"><svg aria-hidden="true" class="i"><use href="#spark"/></svg><svg aria-hidden="true" class="i"><use href="#spark"/></svg><svg aria-hidden="true" class="i"><use href="#spark"/></svg><svg aria-hidden="true" class="i"><use href="#spark"/></svg><svg aria-hidden="true" class="i"><use href="#spark"/></svg><svg aria-hidden="true" class="i"><use href="#spark"/></svg></div>
+<ol class="stage" aria-label="本周排名" aria-busy="true"><li class="place rank1" data-rank="1">
+    <div class="player">
+        <div class="portrait">
+            <div class="photo"><img alt="" hidden><span>?</span></div>
+            <svg aria-hidden="true" class="i"><use href="#crown"/></svg>
+            <span class="medal">冠军</span>
         </div>
-
-        <div class="rank-item" data-rank="2">
-            <span class="rank-medal">🥈</span>
-            <div class="rank-ava" id="top2_img"></div>
-            <div class="rank-info">
-                <h3 class="rank-name" id="top2_name"></h3>
-                <p class="rank-qq">QQ <b id="top2_qqid"></b></p>
-            </div>
+        <h2>加载中…</h2>
+        <button class="qq" hidden><span></span><svg aria-hidden="true" class="i"><use href="#copy"/></svg></button>
+    </div>
+    <div class="step" aria-hidden="true"><svg aria-hidden="true" class="i"><use href="#sprig"/></svg><b>1</b><svg aria-hidden="true" class="i"><use href="#sprig"/></svg></div>
+</li>
+<li class="place rank2" data-rank="2">
+    <div class="player">
+        <div class="portrait">
+            <div class="photo"><img alt="" hidden><span>?</span></div>
+            
+            <span class="medal">亚军</span>
         </div>
+        <h2>加载中…</h2>
+        <button class="qq" hidden><span></span><svg aria-hidden="true" class="i"><use href="#copy"/></svg></button>
+    </div>
+    <div class="step" aria-hidden="true"><svg aria-hidden="true" class="i"><use href="#sprig"/></svg><b>2</b><svg aria-hidden="true" class="i"><use href="#sprig"/></svg></div>
+</li>
+<li class="place rank3" data-rank="3">
+    <div class="player">
+        <div class="portrait">
+            <div class="photo"><img alt="" hidden><span>?</span></div>
+            
+            <span class="medal">季军</span>
+        </div>
+        <h2>加载中…</h2>
+        <button class="qq" hidden><span></span><svg aria-hidden="true" class="i"><use href="#copy"/></svg></button>
+    </div>
+    <div class="step" aria-hidden="true"><svg aria-hidden="true" class="i"><use href="#sprig"/></svg><b>3</b><svg aria-hidden="true" class="i"><use href="#sprig"/></svg></div>
+</li>
+</ol>
+<p id="status" role="status" hidden></p>
+<button id="retry" hidden>重新加载</button>
+<div class="party">
+<button id="celebrate" disabled><img src="/static/img/han_win.gif" alt=""><svg aria-hidden="true" class="i"><use href="#pop"/></svg>撒花庆祝</button>
+<a class="join" href="https://qm.qq.com/q/YcYmHiZN2C" target="_blank" rel="noopener"><svg aria-hidden="true" class="i"><use href="#group"/></svg>加入 QQ 群</a>
+</div>
+<a class="home" href="/"><svg aria-hidden="true" class="i"><use href="#arrow"/></svg>返回首页</a>
+</div>
+<div id="toast" hidden role="status"></div>
+</main>
+<footer>
+    <div class="wrap">
+        <a class="brand" href="/" aria-label="小秋の垃圾桶首页"><img class="mark group-avatar" src="/static/img/qun_avatar.jpg" width="46" height="46" alt="">小秋の垃圾桶</a>
+        <div class="footlinks">
+            <a href="https://qm.qq.com/q/YcYmHiZN2C" target="_blank" rel="noopener noreferrer">加入 QQ 群</a>
+            <a href="/devs.html">开发人员</a>
 
-        <div class="rank-item" data-rank="3">
-            <span class="rank-medal">🥉</span>
-            <div class="rank-ava" id="top3_img"></div>
-            <div class="rank-info">
-                <h3 class="rank-name" id="top3_name"></h3>
-                <p class="rank-qq">QQ <b id="top3_qqid"></b></p>
-            </div>
+
         </div>
     </div>
-</div>
-
-<div class="button-Join">
-    <a href="https://qm.qq.com/q/YcYmHiZN2C" target="_blank" rel="noopener" style="text-decoration:none;">
-        <button type="button">加入我们</button>
-    </a>
-</div>
-
-<div class="button-Join back">
-    <a href="index.html" style="text-decoration:none;">
-        <button type="button">返回首页</button>
-    </a>
-</div>
-
+</footer>
 <script>
-/* 顶栏账号区 */
-(function () {
-    'use strict';
-    var accEl = document.getElementById('tb-account');
-    if (!accEl) { return; }
+'use strict';
+const $ = id => document.getElementById(id);
+const el = (type, cls, text) => {
+    const node = document.createElement(type);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+};
+function menu(open) {
+    $('drawer').hidden = !open;
+    $('toggle').setAttribute('aria-expanded', String(open));
+}
+$('toggle').onclick = () => menu($('drawer').hidden);
+document.addEventListener('click', e => {
+    if (!e.target.closest('#toggle')) menu(false);
+});
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('drawer').hidden) {
+        menu(false);
+        $('toggle').focus();
+    }
+});
+matchMedia('(max-width:940px)').onchange = () => menu(false);
+const stage=document.querySelector('.stage');
+const noMotion=matchMedia('(prefers-reduced-motion:reduce)');
+let timer,lastBurst=-1000;
+function say(text){
+    clearTimeout(timer);$('toast').textContent=text;$('toast').hidden=false;
+    timer=setTimeout(()=>$('toast').hidden=true,2300);
+}
+async function api(key){
+    const control=new AbortController(),end=setTimeout(()=>control.abort(),10000);
+    try{
+        const res=await fetch('/api/'+key,{cache:'no-store',signal:control.signal});
+        if(!res.ok)throw new Error('status '+res.status);
+        return await res.json();
+    }finally{clearTimeout(end)}
+}
+function avatar(rank,qq){
+    return 'https://q.qlogo.cn/headimg_dl?dst_uin='+qq+'&spec=640&img_type=jpg';
+}
+async function copy(number){
+    try{await navigator.clipboard.writeText(number);say('QQ 号已复制')}
+    catch{window.prompt('请手动复制 QQ 号',number)}
+}
+function render(place,name,number){
+    const rank=place.dataset.rank,img=place.querySelector('img'),fallback=place.querySelector('.photo span');
+    const qq=place.querySelector('.qq'),title=place.querySelector('h2');
+    const valid=/^[1-9]\d{4,11}$/.test(number);
+    title.textContent=name||(valid?'群友':'虚位以待');
+    fallback.textContent=name?Array.from(name)[0]:'?';
+    img.hidden=true;fallback.hidden=false;
+    qq.hidden=!valid;
+    if(valid){
+        img.onerror=()=>{img.hidden=true;fallback.hidden=false};
+        img.onload=()=>{img.hidden=false;fallback.hidden=true};
+        img.referrerPolicy='no-referrer';
+        img.src=avatar(rank,number);
+        qq.querySelector('span').replaceChildren(el('span','prefix','QQ'),el('span','digits',number));
+        qq.setAttribute('aria-label','复制'+title.textContent+'的 QQ 号 '+number);
+        qq.title='复制 QQ 号';qq.onclick=()=>copy(number);
+    }
+    return Boolean(name||valid);
+}
+async function load(){
+    stage.setAttribute('aria-busy','true');
+    $('retry').hidden=true;$('status').hidden=true;
+    try{
+        const [names,ids]=await Promise.all([api('top_name'),api('top_qqid')]);
+        const places=[...stage.children];
+        const entries=places.map(item=>{
+            const prefix='top'+item.dataset.rank;
+            if(!(prefix+'_name' in names)||!(prefix+'_qqid' in ids))throw new Error('missing');
+            return [item,String(names[prefix+'_name']??'').trim(),String(ids[prefix+'_qqid']??'').trim()];
+        });
+        const ready=entries.map(row=>render(...row)).some(Boolean);
+        $('celebrate').disabled=!ready;
+        if(!ready){
+            $('status').textContent='本周榜单还没公布，过几天再来看看吧！';
+            $('status').hidden=false;
+        }
+    }catch{
+        stage.querySelectorAll('h2').forEach(h=>h.textContent='暂未加载');
+        $('status').textContent='榜单加载失败，请稍后重试。';
+        $('status').hidden=false;$('retry').hidden=false;
+    }finally{stage.setAttribute('aria-busy','false')}
+}
+$('retry').onclick=load;
+api('me').then(d=>{
+    if(!d.logged_in||!/^\d+$/.test(d.id))return;
+    const me=$('me'),photo=el('img'),label=d.display_name||d.username||'账号';
+    me.href='/u/'+d.id;me.classList.add('profile');
+    photo.alt='';photo.onerror=()=>{photo.onerror=null;photo.src='/static/img/qun_avatar.jpg'};
+    photo.src='/avatar/'+d.id+'?v=2';me.setAttribute('aria-label',label+' · 个人主页');
+    me.replaceChildren(photo,el('span','',label));
+}).catch(()=>{});
+function burst(){
+    if(noMotion.matches||!Element.prototype.animate){say('祝贺本周上榜的群友！');return}
+    if(performance.now()-lastBurst<950)return;
+    lastBurst=performance.now();
+    const colors=['#ff7199','#ffbf35','#58a3fc','#ba91f1','#69d8cc'];
+    const y=Math.min(innerHeight*.85,stage.getBoundingClientRect().bottom);
+    const total=innerWidth<600?46:84;
+    for(let i=0;i<total;i++){
+        const bit=el('i','confetti'),left=i%2===0;
+        bit.setAttribute('aria-hidden','true');bit.style.background=colors[i%colors.length];
+        const x=innerWidth*(left ? .09 : .91),dx=(left?1:-1)*innerWidth*(Math.random()*.7-.08);
+        const at=(x,y,r)=>'translate('+x+'px,'+y+'px) rotate('+r+'deg)';
+        document.body.append(bit);
+        const anim=bit.animate([
+            {transform:at(x,y,0),opacity:0,easing:'ease-out'},
+            {transform:at(x+dx*.2,y*.65,110),opacity:1,offset:.1,easing:'ease-out'},
+            {transform:at(x+dx*.6,Math.random()*y*.5,560),offset:.4,easing:'ease-in'},
+            {transform:at(x+dx,innerHeight+20,970),opacity:0}
+        ],{duration:1400+Math.random()*850,delay:Math.random()*100,fill:'both'});
+        anim.onfinish=()=>bit.remove();
+    }
+}
+$('celebrate').onclick=burst;
+load();
 
-    fetch('/api/me', { cache: 'no-store' })
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-            if (!d || !d.logged_in) { return; }
-
-            var img = document.getElementById('tb-user-avatar');
-            var nameEl = document.getElementById('tb-user-name');
-            if (d.id) { img.src = '/avatar/' + d.id + '?v=2'; }
-            if (d.profile_url) { accEl.href = d.profile_url; }
-            if (nameEl) { nameEl.textContent = d.display_name || d.username || '账号'; }
-            accEl.hidden = false;
-        })
-        .catch(function () {});
-})();
 </script>
-
-<script>
-/* 开发者标签配色 */
-(function () {
-    fetch('/api/theme', { cache: 'no-store' })
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-            var cs = (d && d.colors) || [];
-            if (!cs.length) { return; }
-            cs.forEach(function (c, i) {
-                document.documentElement.style.setProperty('--dev-' + (i + 1), c);
-            });
-        })
-        .catch(function () {});
-})();
-</script>
-
 </body>
 </html>
