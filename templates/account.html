@@ -8,231 +8,65 @@
     <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/font.css') }}">
     <style>
-        body {
-            margin: 0;
-            min-height: 100vh;
-            padding: 20px 16px 60px;
-            box-sizing: border-box;
-            background: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, .3)),
-                        url("{{ url_for('static', filename='img/background.png') }}") center/cover no-repeat fixed;
-            font-family: "筑紫A圆体D", system-ui, sans-serif;
-            color: #1f1f1f;
-        }
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#183658;background:linear-gradient(135deg,#fff6fa,#f1f7ff 90%) fixed;font:16px/1.55 "筑紫A圆体D",system-ui,sans-serif}
+a,button{font:inherit;text-decoration:none;color:inherit;cursor:pointer;border:0;background:none;padding:0;transition:.18s}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none}
+header{background:white;border-bottom:1px solid #e0eaf6}
+nav,main{width:min(1050px,92%);margin:auto}
+nav,.brand,nav a,nav button,.line,.tabs,a.link,.title,.actions,.identity,.tags{display:flex;align-items:center;gap:9px}
+nav{height:72px;gap:23px;color:#41617e;font-size:15px}
+.brand{margin-right:auto;font-size:21px;font-weight:bold;color:#17365a}
+.brand img{border-radius:50%;width:42px}
+nav button{color:#ba4260}
+a:hover,nav button:hover{color:#0871db}
+main{padding:30px 0}
+.title{justify-content:space-between;margin-bottom:20px}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:28px}h2{font-size:21px}
+.link{font-size:15px;color:#1269ca}
+.layout{display:grid;grid-template-columns:32% minmax(0,1fr);gap:24px;align-items:start}
+aside,article,.notice{border:1px solid #e0e9f6;background:#fff;box-shadow:0 9px 34px #27457609;border-radius:23px;overflow:hidden}
+.cover{height:128px;background:url(/static/img/qiu-sakura.webp) center 24%/cover}
+.idcard{padding:0 24px 22px;overflow-wrap:anywhere}
+.identity{margin-top:-42px;justify-content:space-between;align-items:end}
+.avatar{width:86px;height:86px;border:4px solid white;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 4px 12px #2745761a}
+.tags{flex-wrap:wrap;gap:6px;justify-content:end;margin-bottom:4px}
+.tags span,.preview{font-size:13px;color:#13795f;background:#e1faf2;border-radius:8px;padding:3px 9px}
+.tags .dev{font-size:14px;padding:2px 9px;background:linear-gradient(105deg,#e2ecff,#ffeff8,#ffefdf);color:#3c548d;border-bottom:2px solid #789bfa;font-weight:600}
+#name{margin:14px 0 4px}
+#signature{color:#59728f;font-size:15px}
+dl{border-top:1px solid #edf1f7;padding-top:15px;margin-top:20px;font-size:14px}
+dl div{display:flex;justify-content:space-between;gap:10px;padding:6px 0}
+dt{color:#617995;flex:none}dd{text-align:right}
+article{padding:0 32px 30px}
+.tabs{gap:30px;border-bottom:1px solid #e5edf7;margin-bottom:26px}
+.tabs a{padding:21px 0 18px;display:flex;gap:8px;align-items:center;font-weight:bold;position:relative;color:#607894}
+.tabs a[aria-current],.tabs a:hover{color:#086bdb}
+.tabs a[aria-current]:after{content:"";background:#1679ed;height:3px;border-radius:3px;position:absolute;inset:auto 0 -1px}
+label,.line{font-size:15px;font-weight:bold}
+.line,.actions{justify-content:space-between}
+small,output{font-size:13px;color:#627993;font-weight:400}
+input:not([type=color]),textarea{display:block;border:1px solid #d6e2f0;border-radius:12px;font:inherit;color:inherit;padding:11px 14px;background:#fff;width:100%;margin-top:7px;transition:.2s}
+input[readonly]{background:#f4f7fb!important;color:#617590!important}
+textarea{resize:vertical;min-height:106px}
+input:focus,textarea:focus{outline:3px solid #ebf4ff;border-color:#4d9aff!important}
+:focus-visible{outline:3px solid #68afff}
+.field{margin-bottom:19px}
+.actions{justify-content:end;gap:12px;margin-top:24px}
+.actions button{border-radius:12px;padding:11px 22px;font-size:15px;background:#f0f5fc;color:#425f80}
+.actions .primary{background:#0b72e4;color:white;box-shadow:0 5px 13px #0b72e428}
+.actions button:hover{transform:translateY(-2px);filter:brightness(.96)}
+.pw{position:relative}.pw input{padding-right:56px!important}
+.pw button{position:absolute;right:5px;top:0;bottom:0;width:44px;display:grid;place-items:center;color:#6380a1}
+.pw button[aria-pressed=true]{color:#1275dd}
+.notice{padding:12px 18px;margin-bottom:16px;color:#13795f}.error{color:#c33152}
+@media(max-width:900px){.layout{grid-template-columns:285px minmax(0,1fr);gap:15px}article{padding:0 20px 22px}.tabs{gap:17px;font-size:15px}.idcard{padding:0 16px 15px}.tabs svg{display:none}}
+@media(max-width:740px){.layout{display:block}nav{height:59px;font-size:13px;gap:12px}.brand{font-size:16px;gap:6px}.brand img{width:32px}nav svg{display:none}main{padding:15px 0}.title{margin-bottom:12px}h1{font-size:22px}.cover{height:93px}.identity{margin-top:-34px}.avatar{width:68px;height:68px}#name{margin-top:7px;font-size:19px}dl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:11px;padding-top:10px;font-size:13px}dl div{display:block;padding:0}dd{text-align:left}aside{margin-bottom:14px}article{padding:0 16px 18px}.tabs{justify-content:space-between;gap:6px;margin-bottom:17px}.tabs a{padding:15px 0}.field{margin-bottom:13px}.actions{margin-top:18px}.actions button{flex:1;padding:11px 6px}.actions .primary{flex:2}.link{font-size:14px}}
+@media(max-width:480px){nav{gap:10px}.brand{font-size:0;gap:0}.tabs{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 
-        .wrap { width: min(640px, 100%); margin: 0 auto; }
-
-        .bar {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            flex-wrap: wrap;
-            padding: 14px 20px;
-            border-radius: 18px;
-            background: rgba(255, 255, 255, .78);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, .66);
-            box-shadow: rgb(0 0 0 / 0.12) 0px 8px 28px 0px;
-        }
-
-        .bar h1 { margin: 0; font-size: 1.05rem; letter-spacing: 3px; }
-        .bar-right { margin-left: auto; display: flex; gap: 10px; }
-
-        .btn {
-            display: inline-block;
-            padding: 8px 18px;
-            font-family: inherit;
-            font-size: .82rem;
-            color: #333;
-            text-decoration: none;
-            border: 1px solid rgba(0, 0, 0, .07);
-            border-radius: 12px;
-            background: rgba(255, 255, 255, .6);
-            box-shadow: rgb(0 0 0 / 0.08) 0px 3px 12px 0px;
-            cursor: pointer;
-            transition: all .3s ease;
-        }
-
-        .btn:hover { background: #789bfa71; box-shadow: 0 0 18px #e6b5e6; }
-
-        .btn.primary {
-            color: #fff;
-            border: none;
-            background: linear-gradient(135deg, #789bfa, #b48ce0);
-            box-shadow: 0 8px 22px rgb(120 155 250 / 0.4);
-        }
-
-        .btn.primary:hover { box-shadow: 0 10px 28px rgb(120 155 250 / 0.5); }
-
-        .btn.danger {
-            color: #b42318;
-            border-color: rgba(180, 35, 24, .18);
-        }
-
-        .btn.danger:hover {
-            color: #fff;
-            background: #e53e3e;
-            box-shadow: 0 0 18px rgba(229, 62, 62, .45);
-        }
-
-        .flash-wrap { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
-
-        .flash {
-            padding: 11px 16px;
-            font-size: .82rem;
-            line-height: 1.6;
-            border-radius: 12px;
-            border-left: 4px solid #999;
-            background: rgba(255, 255, 255, .8);
-            backdrop-filter: blur(16px);
-            box-shadow: rgb(0 0 0 / 0.1) 0px 6px 20px 0px;
-        }
-
-        .flash-success { border-left-color: #38a169; background: rgba(237, 250, 242, .92); }
-        .flash-warning { border-left-color: #d69e2e; background: rgba(255, 250, 235, .92); }
-        .flash-error   { border-left-color: #e53e3e; background: rgba(255, 241, 241, .94); }
-
-        .card {
-            margin-top: 14px;
-            padding: 22px 24px 24px;
-            border-radius: 20px;
-            background: rgba(255, 255, 255, .8);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, .66);
-            box-shadow: rgb(0 0 0 / 0.12) 0px 10px 32px 0px;
-        }
-
-        .card h2 {
-            margin: 0 0 16px;
-            font-size: .95rem;
-            letter-spacing: 2px;
-            color: #1f1f1f;
-        }
-
-        .card h2::before {
-            content: '';
-            display: inline-block;
-            width: 4px;
-            height: 14px;
-            margin-right: 8px;
-            vertical-align: -2px;
-            border-radius: 2px;
-            background: linear-gradient(#789bfa, #b48ce0);
-        }
-
-        .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-
-        .field label { font-size: .78rem; font-weight: 700; color: #4b5563; }
-
-        .field input {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 11px 13px;
-            font-family: inherit;
-            font-size: .84rem;
-            color: #1f1f1f;
-            background: rgba(255, 255, 255, .88);
-            border: 1px solid rgba(0, 0, 0, .09);
-            border-radius: 12px;
-            outline: none;
-            transition: border-color .25s ease, box-shadow .25s ease;
-        }
-
-        .field input:focus {
-            background: #fff;
-            border-color: rgba(120, 155, 250, .6);
-            box-shadow: 0 0 0 3px #789bfa52;
-        }
-
-        .field input:disabled { background: rgba(0, 0, 0, .04); color: #7d838c; }
-
-        .field .hint { font-size: .68rem; color: #8d9299; }
-
-        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-
-        .meta {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 18px;
-            font-size: .74rem;
-            color: #7d838c;
-        }
-
-        .tag {
-            padding: 3px 10px;
-            border-radius: 999px;
-            background: rgba(0, 0, 0, .06);
-        }
-
-        .tag.admin { background: rgba(56, 161, 105, .15); color: #276749; }
-        .tag.off { background: rgba(229, 62, 62, .14); color: #9b2c2c; }
-
-        .tag.dev {
-            margin-left: 6px;
-            background: linear-gradient(135deg, #789bfa, #b48ce0);
-            color: #fff;
-            font-weight: 700;
-            box-shadow: 0 2px 8px rgba(120, 155, 250, .45);
-        }
-
-        @media (max-width: 560px) {
-            .row { grid-template-columns: 1fr; }
-        }
-
-
-        @media (max-width: 520px) {
-            .player-vol { display: none; }
-        }
-
-
-        /* ---- 开发者配色 ---- */
-        .color-row {
-            display: flex;
-            gap: 14px;
-            flex-wrap: wrap;
-        }
-
-        .color-pick {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-            cursor: pointer;
-        }
-
-        .color-pick input[type="color"] {
-            width: 56px;
-            height: 56px;
-            padding: 0;
-            border: 2px solid rgba(255, 255, 255, .9);
-            border-radius: 14px;
-            box-shadow: 0 3px 14px rgb(0 0 0 / .12);
-            cursor: pointer;
-            background: none;
-        }
-
-        .color-pick input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-        .color-pick input[type="color"]::-webkit-color-swatch { border: none; border-radius: 12px; }
-
-        .color-pick span {
-            font-size: .66rem;
-            color: #9aa0a8;
-        }
-
-        .color-preview {
-            display: inline-block;
-            padding: 5px 18px;
-            font-size: .74rem;
-            font-weight: 700;
-            border-radius: 999px;
-            color: #fff;
-            background-size: 300% 100%;
-            animation: tag_flow 4s linear infinite;
-        }
-
-    </style>
     <!-- Microsoft Clarity -->
     <script>
         (function(c,l,a,r,i,t,y){
@@ -243,174 +77,81 @@
     </script>
 </head>
 <body>
-<div class="wrap">
-
-    <header class="bar">
-        <h1>个人设置</h1>
-        <div class="bar-right">
-            {% if user and user.is_admin %}
-            <a class="btn" href="{{ url_for('users_admin') }}">用户管理</a>
-            {% endif %}
-            <a class="btn" href="{{ url_for('manager') }}">返回后台</a>
-            <form method="post" action="{{ url_for('logout') }}" style="display:inline;margin:0;">
-                <button class="btn danger" type="submit">退出登录</button>
-            </form>
-        </div>
-    </header>
-
-    {% with msgs = get_flashed_messages(with_categories=true) %}
-    {% if msgs %}
-    <div class="flash-wrap">
-        {% for cat, msg in msgs %}
-        <div class="flash flash-{{ cat }}">{{ msg }}</div>
-        {% endfor %}
-    </div>
-    {% endif %}
-    {% endwith %}
-
-    <div class="card">
-        <h2>账号信息</h2>
-        <div class="meta">
-            <span class="tag">用户名：{{ user.username }}</span>
-            {% if user.qq_id %}<span class="tag">QQ：{{ user.qq_id }}</span>{% endif %}
-            <span class="tag {{ 'admin' if user.is_admin else '' }}">{{ '管理员' if user.is_admin else '普通用户' }}</span>
-            {% if user.is_developer %}<span class="tag dev">开发者</span>{% endif %}
-            {% if not user.is_active %}<span class="tag off">已停用</span>{% endif %}
-            {% if user.created_at %}<span class="tag">注册于 {{ user.created_at.strftime('%Y-%m-%d') }}</span>{% endif %}
-            {% if user.last_login %}<span class="tag">上次登录 {{ user.last_login.strftime('%Y-%m-%d %H:%M') }}</span>{% endif %}
-        </div>
-
-        <form method="post" action="{{ url_for('account') }}">
-            <input type="hidden" name="action" value="profile">
-            <div class="field">
-                <label for="username">用户名</label>
-                <input id="username" type="text" value="{{ user.username }}" disabled>
-                <span class="hint">用户名注册后不能修改</span>
-            </div>
-            <div class="field">
-                <label for="nickname">昵称</label>
-                <input id="nickname" name="nickname" type="text" maxlength="50"
-                       value="{{ user.nickname or '' }}" placeholder="留空则显示用户名">
-            <label for="bio" style="margin-top:14px;">个性签名</label>
-            <input id="bio" name="bio" type="text" maxlength="200"
-                   value="{{ user.bio or '' }}" placeholder="这个人很懒，什么都没留下">
-            <div style="text-align:right;">
-                <button class="btn primary" type="submit">保存昵称</button>
-            </div>
-        </form>
-    </div>
-
-    <div class="card">
-        <h2>修改密码</h2>
-        <form method="post" action="{{ url_for('account') }}">
-            <input type="hidden" name="action" value="password">
-            <div class="field">
-                <label for="old_password">当前密码</label>
-                <input id="old_password" name="old_password" type="password"
-                       autocomplete="current-password" required>
-            </div>
-            <div class="row">
-                <div class="field">
-                    <label for="new_password">新密码</label>
-                    <input id="new_password" name="new_password" type="password" minlength="6"
-                           autocomplete="new-password" required>
-                    <span class="hint">至少 6 位</span>
-                </div>
-                <div class="field">
-                    <label for="new_password2">再输一次</label>
-                    <input id="new_password2" name="new_password2" type="password" minlength="6"
-                           autocomplete="new-password" required>
-                </div>
-            </div>
-            <div style="text-align:right;">
-                <button class="btn primary" type="submit">修改密码</button>
-            </div>
-        </form>
+{% macro icon(name) %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ paths[name] }}"/></svg>{% endmacro %}
+{% set paths={'user':'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0','lock':'M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3','eye':'M2 12q10-15 20 0-10 15-20 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0','out':'M10 3H4v18h6m0-9h11m-5-5 5 5-5 5','arrow':'M5 19 19 5M7 5h12v12'} %}
+<header><nav>
+<a class="brand" href="/index.html" aria-label="返回首页"><img alt="" src="/static/img/qun_avatar.jpg">小秋の垃圾桶</a>
+{% if user.is_admin %}<a href="{{ url_for('users_admin') }}">用户管理</a><a href="{{ url_for('admin_home') }}">管理后台</a>{% else %}<a href="/index.html">返回首页</a>{% endif %}
+<form method="post" action="{{ url_for('logout') }}"><button>{{ icon('out') }}退出登录</button></form>
+</nav></header>
+<main>
+<div class="title"><h1>个人设置</h1><a class="link" href="{{ url_for('user_profile',uid=user.id) }}">查看我的主页 {{ icon('arrow') }}</a></div>
+{% for cat,msg in get_flashed_messages(with_categories=true) %}<div role="status" class="notice {{ 'error' if cat=='error' else '' }}">{{ msg }}</div>{% endfor %}
+<div class="layout">
+<aside>
+<div class="cover"></div>
+<div class="idcard">
+<div class="identity">
+<img class="avatar" src="{{ url_for('avatar_proxy',uid=user.id) }}" alt="我的头像" onerror="this.onerror=null;this.src='/static/img/qun_avatar.jpg'">
+<div class="tags"><span>{{ '管理员' if user.is_admin else '普通用户' }}</span>{% if user.is_developer %}<span class="dev">开发者</span>{% endif %}{% if not user.is_active %}<span>已停用</span>{% endif %}</div>
 </div>
-                    <span class="player-time" id="ac-time">0:00 / 0:00</span>
-                    <div class="player-vol" id="ac-vol" title="音量">
-                        <div class="player-vol-fill" id="ac-vol-fill"></div>
-                    </div>
-                </div>
-            </div>
+<h2 id="name">{{ user.nickname or user.username }}</h2>
+<p id="signature">{{ user.bio or '还没有写个性签名' }}</p>
+<dl>
+{% if user.qq_id %}<div><dt>QQ 号</dt><dd>{{ user.qq_id }}</dd></div>{% endif %}
+{% if user.created_at %}<div><dt>注册日期</dt><dd>{{ user.created_at.strftime('%Y-%m-%d') }}</dd></div>{% endif %}
+{% if user.last_login %}<div><dt>上次登录</dt><dd>{{ user.last_login.strftime('%Y-%m-%d %H:%M') }}</dd></div>{% endif %}
+</dl></div></aside>
+<article>
+<div class="tabs">
+<a href="#profile">{{ icon('user') }}个人资料</a>
+<a href="#password">{{ icon('lock') }}修改密码</a>
 </div>
-
-</div>
-
-
-            {% if user and user.is_developer %}
-            <div class="card">
-                <h2>开发者标签配色</h2>
-                <p style="margin:0 0 14px;font-size:.74rem;color:#8d9299;">
-                    这五个颜色会循环流动，全站生效（推荐列表、作品详情、个人主页、首页群友）
-                </p>
-                <form method="post" action="{{ url_for('account') }}">
-                    <input type="hidden" name="action" value="profile">
-                    <input type="hidden" name="nickname" value="{{ user.nickname or '' }}">
-                    <input type="hidden" name="bio" value="{{ user.bio or '' }}">
-
-                    <div class="color-row">
-                        {% set cols = (user.tag_colors or '#789bfa,#b48ce0,#ff9ec7,#edb753,#8fc7d9').split(',') %}
-                        {% for i in range(5) %}
-                        <label class="color-pick">
-                            <input type="color" class="dev-color" name="c{{ i }}"
-                                   value="{{ cols[i] if cols|length > i else ['#789bfa','#b48ce0','#ff9ec7','#edb753','#8fc7d9'][i] }}">
-                            <span>{{ i + 1 }}</span>
-                        </label>
-                        {% endfor %}
-                    </div>
-
-                    <input type="hidden" name="tag_colors" id="tag-colors" value="">
-
-                    <div style="display:flex;gap:10px;align-items:center;margin-top:16px;">
-                        <button class="btn primary" type="submit">保存配色</button>
-                        <button class="btn" type="button" id="reset-colors">恢复默认</button>
-                        <span class="color-preview" id="color-preview"></span>
-                    </div>
-                </form>
-            </div>
-            {% endif %}
-
+<form id="profile" method="post" action="{{ url_for('account') }}#profile">
+<input type="hidden" name="action" value="profile">
+<div class="field"><div class="line"><label for="username">用户名</label><small>注册后不可修改</small></div><input readonly id="username" value="{{ user.username }}"></div>
+<div class="field"><div class="line"><label for="nickname">昵称</label><output for="nickname"></output></div>
+<input id="nickname" name="nickname" maxlength="50" value="{{ user.nickname or '' }}" placeholder="留空则显示用户名"></div>
+<div class="field"><div class="line"><label for="bio">个性签名</label><output for="bio"></output></div>
+<textarea id="bio" name="bio" rows="3" maxlength="200" placeholder="写一句想让大家看到的话">{{ user.bio or '' }}</textarea></div>
+<div class="actions"><button type="reset">撤销修改</button><button class="primary">保存资料</button></div>
+</form>
+<form id="password" method="post" action="{{ url_for('account') }}#password">
+<input type="hidden" name="action" value="password">
+<input type="hidden" autocomplete="username" value="{{ user.username }}">
+{% for key,title in [('old_password','当前密码'),('new_password','新密码'),('new_password2','确认新密码')] %}
+<div class="field"><div class="line"><label for="{{ key }}">{{ title }}</label>{% if key=='new_password' %}<small>至少 6 位</small>{% endif %}</div>
+<div class="pw"><input type="password" name="{{ key }}" id="{{ key }}" {% if loop.first %}autocomplete="current-password"{% else %}minlength="6" autocomplete="new-password"{% endif %} required>
+<button type="button" aria-label="显示{{ title }}" aria-pressed="false">{{ icon('eye') }}</button></div></div>
+{% endfor %}
+<div class="actions"><button class="primary">修改密码</button></div>
+</form>
+</article></div></main>
 <script>
-(function () {
-    'use strict';
-    var picks = document.querySelectorAll('.dev-color');
-    var hidden = document.getElementById('tag-colors');
-    var preview = document.getElementById('color-preview');
-    var reset = document.getElementById('reset-colors');
-    if (!picks.length || !hidden) { return; }
-
-    var DEFAULTS = ['#789bfa', '#b48ce0', '#ff9ec7', '#edb753', '#8fc7d9'];
-
-    function colors() {
-        return Array.prototype.map.call(picks, function (p) { return p.value; });
-    }
-
-    function sync() {
-        var cs = colors();
-        hidden.value = cs.join(',');
-        if (preview) {
-            preview.style.backgroundImage = 'linear-gradient(90deg, ' +
-                cs.concat([cs[0]]).join(', ') + ')';
-            preview.textContent = '预览';
-        }
-        // 实时改页面上的变量
-        cs.forEach(function (c, i) {
-            document.documentElement.style.setProperty('--dev-' + (i + 1), c);
-        });
-    }
-
-    picks.forEach(function (p) { p.addEventListener('input', sync); });
-
-    if (reset) {
-        reset.addEventListener('click', function () {
-            picks.forEach(function (p, i) { p.value = DEFAULTS[i]; });
-            sync();
-        });
-    }
-
-    sync();
+(()=>{
+const $=s=>document.querySelector(s),links=[...document.querySelectorAll('.tabs a')];
+function openPane(){
+ const current=links.find(a=>a.hash===location.hash)||links[0];
+ for(const a of links){
+   $(a.hash).hidden=a!==current;
+   if(a===current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+ }
+}
+links.forEach(a=>a.onclick=e=>{e.preventDefault();history.replaceState(null,'',a.hash);openPane()});
+addEventListener('hashchange',openPane);openPane();
+function update(){
+ for(const key of ['nickname','bio']){
+  const field=$('#'+key);
+  $('output[for='+key+']').textContent=field.value.length+' / '+field.maxLength;
+ }
+ $('#name').textContent=$('#nickname').value.trim()||$('#username').value;
+ $('#signature').textContent=$('#bio').value.trim()||'还没有写个性签名';
+}
+$('#profile').oninput=update;$('#profile').onreset=()=>setTimeout(update);update();
+document.querySelectorAll('.pw button').forEach(btn=>btn.onclick=()=>{
+ const input=btn.previousElementSibling,show=input.type==='password';
+ input.type=show?'text':'password';btn.setAttribute('aria-pressed',String(show));
+});
+$('#password').oninput=()=>$('#new_password2').setCustomValidity($('#new_password2').value!==$('#new_password').value?'两次输入的新密码不一致':'');
 })();
-</script>
-</body>
-</html>
+</script></body></html>
