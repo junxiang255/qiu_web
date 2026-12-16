@@ -366,7 +366,7 @@ function attachFoxChat(root,portrait,react){
  .fox-window::backdrop{background:#18355212}
  .fox-window header,.fox-window footer,.fox-window form{display:flex;align-items:center;gap:10px}
  .fox-window header{background:linear-gradient(115deg,#ffeff4,#e4f2ff);padding:16px}
- .fox-window header img{border-radius:50%;width:48px;height:48px;border:2px solid white;background:#fff8fa}
+ .fox-window header img{flex:none;object-fit:cover;border-radius:50%;width:48px;height:48px;border:2px solid white;background:#fff8fa}
  .fox-window strong{font-size:18px;letter-spacing:1px}
  .fox-window small{display:block;color:#56708b;font-size:12px}
  .fox-window button{padding:7px;color:#415e7e;white-space:nowrap;font-size:13px}
@@ -695,7 +695,11 @@ async function mountFox(host,source,preview=false){
   document.addEventListener('keydown',e=>{if(e.key==='Escape')hush()});
   window.addEventListener('resize',reset);
   if(!preview){
-    attachFoxChat(root,icon.toDataURL('image/png'),()=>set('happy','hand',false));
+    const faceIcon=document.createElement('canvas');
+    faceIcon.width=faceIcon.height=192;
+    const side=asset.width*0.47;
+    faceIcon.getContext('2d').drawImage(asset,(asset.width-side)/2,0,side,side,0,0,192,192);
+    attachFoxChat(root,faceIcon.toDataURL('image/png'),()=>set('happy','hand',false));
     observe(document);
     const hero=document.querySelector('.hero');
     if(hero)new MutationObserver(motion).observe(hero,{attributes:true,attributeFilter:['class']});
