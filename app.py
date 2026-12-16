@@ -3990,6 +3990,9 @@ def logout():
     return redirect(url_for('login'))
 
 
+from fox_ai import register as register_fox_ai
+register_fox_ai(app)
+
 if __name__ == "__main__":
     # 仅本地调试用；线上由 uWSGI / Gunicorn 通过 app 对象启动
     app.run(host="127.0.0.1", port=int(os.environ.get("QIU_PORT", "5000")), debug=False)

@@ -355,6 +355,96 @@ function FoxRig(canvas,img,force2d=false){
 }
 
 /* Drop-in renderer and interaction controller. */
+function attachFoxChat(root,portrait,react){
+ const style=document.createElement('style');
+ style.textContent=`
+ .fox-talk{position:absolute;top:40px;right:0;width:36px;height:36px;border-radius:50%;background:#1076de;color:white;display:grid;place-items:center;box-shadow:0 4px 14px #095dc43b;border:2px solid white}
+ .fox-talk:hover{transform:scale(1.08)}
+ :host([folded]) .fox-talk,:host([stage]) .fox-talk{display:none}
+ .fox-window{box-sizing:border-box;pointer-events:auto;position:fixed;inset:auto min(22vw,300px) 22px auto;margin:0;padding:0;border:1px solid #dce6f5;border-radius:24px;box-shadow:0 16px 64px #17315833;width:min(370px,calc(100vw - 24px));height:min(490px,calc(100dvh - 36px));max-height:none;max-width:none;background:#fafbff;color:#19385c;font:500 15px/1.6 system-ui,"Microsoft YaHei",sans-serif;text-align:left;user-select:text}
+ .fox-window[open]{display:flex;flex-direction:column}
+ .fox-window::backdrop{background:#18355212}
+ .fox-window header,.fox-window footer,.fox-window form{display:flex;align-items:center;gap:10px}
+ .fox-window header{background:linear-gradient(115deg,#ffeff4,#e4f2ff);padding:16px}
+ .fox-window header img{border-radius:50%;width:48px;height:48px;border:2px solid white;background:#fff8fa}
+ .fox-window strong{font-size:18px;letter-spacing:1px}
+ .fox-window small{display:block;color:#56708b;font-size:12px}
+ .fox-window button{padding:7px;color:#415e7e;white-space:nowrap;font-size:13px}
+ .fox-window button:hover{color:#0873dc}
+ .fox-window .close-ai{font:24px/1 system-ui}
+ .fox-window .messages{flex:1;overflow:auto;min-height:0;overscroll-behavior:contain;padding:15px;background:linear-gradient(165deg,#fffbfd,#f2f7ff)}
+ .fox-window .messages p{width:fit-content;max-width:84%;margin:0 0 13px;padding:10px 13px;box-sizing:border-box;border-radius:4px 16px 16px;background:white;box-shadow:0 2px 10px #35577c0e;white-space:pre-wrap;overflow-wrap:anywhere}
+ .fox-window .messages .mine{margin-left:auto;background:#116fdb;color:white;border-radius:16px 4px 16px 16px}
+ .fox-window .messages .welcome{font-size:14px;color:#5a7190;text-align:center;margin:30px auto 0}
+ .fox-window .messages .welcome img{display:block;width:96px;height:144px;object-fit:contain;margin:0 auto 12px}
+ .fox-window .messages .error{color:#a53656}
+ .fox-window a{color:#116fdb}
+ .fox-window .compose{background:white;padding:12px 14px;border-top:1px solid #e1eaf7}
+ .fox-window textarea{resize:none;flex:1;min-width:0;color:inherit;font:inherit;font-size:16px;background:#f5f8fd;border-radius:13px;border:1px solid #dae6f8;padding:9px 12px;line-height:1.4}
+ .fox-window textarea:focus{outline:2px solid #abcffc}
+ .fox-window .send{background:#0d71dc;color:white;border-radius:13px;padding:10px 15px;font-size:15px}
+ .fox-window .send:hover{color:white;background:#035ec1}
+ .fox-window .send:disabled{opacity:.55;cursor:wait}
+ .fox-window footer{margin-top:7px;justify-content:space-between;color:#627897;font-size:11px}
+ @media(max-width:760px),(max-height:520px){.fox-talk{width:32px;height:32px;right:-2px;top:28px}.fox-window{inset:auto 12px 12px auto;height:min(465px,calc(100dvh - 24px))}.fox-window header{padding:10px}.fox-window .messages .welcome{margin-top:4px}.fox-window .messages .welcome img{height:100px}}
+ `;
+ root.append(style);
+ const box=document.createElement('div');
+ box.innerHTML=`<button class="fox-talk" type="button" aria-label="和秋月雾雪聊天" title="和秋月雾雪聊天" aria-haspopup="dialog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18 3 21l1-6a9 9 0 1 1 3 3Z"/><path d="M8 11h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.8"/></svg></button>
+ <dialog class="fox-window" aria-label="秋月雾雪 AI 对话">
+ <header><img alt=""><div style="flex:1"><strong>秋月雾雪</strong><small>AI 对话 · DeepSeek Flash</small></div><button type="button" class="clear-ai">清空</button><button type="button" aria-label="关闭聊天" class="close-ai">×</button></header>
+ <div class="messages" role="log" aria-live="polite"></div>
+ <div class="compose"><form><textarea autofocus aria-label="聊天内容" rows="1" maxlength="500" placeholder="想聊点什么？"></textarea><button type="submit" class="send">发送</button></form>
+ <footer><span>消息发往 DeepSeek，请勿输入隐私信息。</span><span class="meter">0/500</span></footer></div></dialog>`;
+ root.append(box);
+ const q=s=>box.querySelector(s),dialog=q('dialog'),log=q('.messages'),input=q('textarea'),send=q('.send');
+ q('header img').src=portrait;
+ let turns=[],pending=null;
+ function bubble(value,kind=''){
+   const node=document.createElement('p');node.className=kind;node.textContent=value;
+   log.append(node);log.scrollTop=log.scrollHeight;return node;
+ }
+ function count(){q('.meter').textContent=input.value.length+'/500'}
+ function reset(){
+   pending?.abort();pending=null;turns=[];input.value='';count();send.disabled=false;
+   log.innerHTML='<div class="welcome"><img alt="" src="/static/img/qiu-fox-v2.webp">和秋月雾雪聊聊吧<br><small>仅登录后可用，刷新页面会清空对话。</small></div>';
+ }
+ reset();
+ q('.fox-talk').onclick=()=>{dialog.showModal();input.focus()};
+ q('.clear-ai').onclick=()=>{reset();input.focus()};
+ q('.close-ai').onclick=()=>dialog.close();
+ dialog.onclick=e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()}};
+ window.addEventListener('pagehide',()=>{dialog.close();reset()});
+ input.oninput=count;
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();q('form').requestSubmit()}};
+ q('form').onsubmit=async e=>{
+   e.preventDefault();const text=input.value.trim();if(!text||pending)return;
+   const ctrl=pending=new AbortController(),timer=setTimeout(()=>ctrl.abort(),24000);
+   const messages=[...turns.slice(-6),text];
+   q('.welcome')?.remove();bubble(text,'mine');const out=bubble('正在回复…');
+   input.value='';count();send.disabled=true;input.focus();
+   try{
+     const res=await fetch('/api/fox/chat',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',signal:ctrl.signal,headers:{'Content-Type':'application/json','X-Fox-Chat':'1'},body:JSON.stringify({messages})});
+     const data=await res.json();
+     if(ctrl!==pending)return;
+     if(!res.ok||!data.reply){
+       out.className='error';out.textContent=data.error||'暂时无法回复，请稍后重试。';
+       if(res.status===401){const a=document.createElement('a');a.href='/login';a.textContent=' 去登录';out.append(a)}
+       if(!input.value)input.value=text;
+     }else{
+       turns=[...messages,data.reply].slice(-6);out.textContent=data.reply;react();
+     }
+   }catch{
+     if(ctrl!==pending)return;
+     out.className='error';out.textContent='连接超时或中断，请稍后再试。';if(!input.value)input.value=text;
+   }finally{
+     clearTimeout(timer);
+     if(ctrl===pending){pending=null;send.disabled=false;count();log.scrollTop=log.scrollHeight}
+   }
+ };
+}
+
+
 async function mountFox(host,source,preview=false){
   const root=host.attachShadow({mode:'open'});
   root.innerHTML=`<style>
@@ -605,6 +695,7 @@ async function mountFox(host,source,preview=false){
   document.addEventListener('keydown',e=>{if(e.key==='Escape')hush()});
   window.addEventListener('resize',reset);
   if(!preview){
+    attachFoxChat(root,icon.toDataURL('image/png'),()=>set('happy','hand',false));
     observe(document);
     const hero=document.querySelector('.hero');
     if(hero)new MutationObserver(motion).observe(hero,{attributes:true,attributeFilter:['class']});
