@@ -189,7 +189,7 @@ h2 .i{color:#1979e7;width:26px;height:26px}
 .reading{padding-bottom:36px}
 .story{font-size:17px;line-height:2;color:#354f6d;letter-spacing:.02em;white-space:pre-wrap}
 .story p{margin-top:17px}
-.intro,.story p{text-wrap:pretty}
+.intro strong{display:block;color:var(--blue);font-size:15px;margin-bottom:3px}.intro{padding-left:14px;border-left:3px solid #9acaff;overflow-wrap:anywhere}.intro,.story p{text-wrap:pretty}
 .story .quote{border-left:3px solid #ffadc3;background:linear-gradient(105deg,#fff4f7,#fffafb);padding:14px 22px;border-radius:3px 14px 14px 3px;color:#785069}
 .comments{padding:24px 25px 8px}
 .chat-head{justify-content:space-between;margin-bottom:15px}
@@ -378,16 +378,16 @@ body:has(#lightbox[open]){overflow:hidden}
 {% set author = item.rw_qq_name or '匿名' %}
 {% set text = (item.rw_recwork or '')|replace('\r\n','\n')|trim %}
 {% if text[:4] in ['推荐语:','推荐语：'] %}{% set text = text[4:]|trim %}{% endif %}
-{# 只在明确的分节处抽出简短推荐语；长文或非标准格式完整保留。 #}
+{# 按独立分节标记拆分，未分段时保留全文。 #}
 {% set note = namespace(intro='', heading='推荐语', body=text) %}
 {% for label in ['自身感受','个人感受','个人评价'] %}
     {% for sep in [':','：'] %}
         {% for indent in ['',' ','　'] %}
             {% set parts = text.split('\n' ~ indent ~ label ~ sep,1) %}
-            {% if not note.intro and parts|length == 2 and 0 < parts[0]|trim|length <= 160 and parts[1]|trim %}
+            {% if not note.intro and parts|length == 2 and 0 < parts[0]|trim|length and parts[1]|trim %}
                 {% set note.intro = parts[0]|trim %}
                 {% set note.body = parts[1]|trim %}
-                {% set note.heading = label %}
+                {% set note.heading = '个人感受' %}
             {% endif %}
         {% endfor %}
     {% endfor %}
@@ -417,7 +417,7 @@ body:has(#lightbox[open]){overflow:hidden}
                 {% if author_label and author_label != author %}<span class="role {{ author_state }}">{{ author_label }}</span>{% endif %}
                 <span>推荐</span>
             </div>
-            {% if note.intro %}<p class="intro">{{ note.intro }}</p>{% endif %}
+            {% if note.intro %}<div class="intro"><strong>推荐语</strong><p>{{ note.intro }}</p></div>{% endif %}
             <div class="line">
                 <div class="sources" id="sources"></div>
                 <a href="#comments" class="to-chat">{{ ic('ico-chat') }}评论 <span data-total>{{ comments|length }}</span></a>

@@ -46,6 +46,11 @@ aside{position:sticky;top:12px;min-width:0}
 #recommend #draft{text-align:center}
 @media(max-width:980px){ #recommend{grid-template-columns:minmax(0,1fr) 300px;gap:14px}#recommend .card{padding:18px}.linkline{grid-template-columns:110px 1fr 38px}.linkline input:last-of-type{grid-column:1/3}.linkline button{grid-column:3;grid-row:1/3}}
 @media(max-width:760px){ #recommend{grid-template-columns:100%}aside{position:static}#recommend .card{padding:16px}#recommend .pair{gap:8px}#recommend input{padding:11px 9px}.chips button,.quick button{padding:7px 11px}.live{margin:15px 0}.linkline{grid-template-columns:96px minmax(0,1fr) 35px}.linkline select{padding:10px 5px}}
+#rec{min-height:95px}
+#feeling{min-height:180px}
+#recommend .part{font-size:13px;display:block;color:#116dcc;margin-top:14px}
+#recommend .personal{color:#bc4974}
+#recommend .excerpt{white-space:pre-line;margin-top:4px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 {% macro value(k) %}{{ (item[k] or '') if editing else request.form.get(k,'') }}{% endmacro %}
 {% macro linkline(lk) %}
@@ -69,8 +74,12 @@ aside{position:sticky;top:12px;min-width:0}
 <label for="tag">作品标签 <output id="num" for="tag"></output></label>
 <input id="tag" name="rw_tag" maxlength="120" placeholder="选择下方标签，或用空格分隔自定义标签" value="{{ value('rw_tag') }}">
 <div class="chips">{% for t in ['Gal','动漫','RPG','轻小说','妹系','姐系','废萌','治愈','催泪','战斗','悬疑','科幻','奇幻','恋爱','校园','日常'] %}<button type="button">{{ t }}</button>{% endfor %}</div>
-<label for="rec">推荐内容 <b>*</b><output id="length" for="rec"></output></label>
-<textarea id="rec" name="rw_recwork" rows="6" {% if not editing %}maxlength="60000"{% endif %} required placeholder="最想推荐哪个瞬间？写写剧情、画风、音乐，或你的感受。">{{ value('rw_recwork') }}</textarea>
+<label for="rec">推荐语 <b>*</b><output id="length" for="rec"></output></label>
+<textarea id="rec" name="rw_recwork" rows="3" {% if not editing %}maxlength="60000"{% endif %} required placeholder="用几句话说说这部作品最吸引人的地方。">{{ value('rw_recwork') }}</textarea>
+<div id="personal-field" hidden>
+<label for="feeling">个人感受 <small>选填</small><output id="feeling-count" for="feeling"></output></label>
+<textarea id="feeling" rows="6" placeholder="哪个瞬间让你印象最深？写下你的感受和思考。"></textarea>
+</div>
 <section class="links">
 <h2>作品外链 <small>选填</small></h2>
 <div class="quick">{% for k,n in [('bilibili','哔哩哔哩'),('touchgal','TouchGal'),('steam','Steam'),('bangumi','Bangumi'),('other','自定义')] %}<button type="button" data-kind="{{ k }}">＋ {{ n }}</button>{% endfor %}</div>
@@ -87,7 +96,7 @@ aside{position:sticky;top:12px;min-width:0}
 </label>
 <p class="hint" id="info" role="status">JPG、PNG、GIF、WebP，最大 5 MB</p>
 <button type="button" class="btn" hidden id="remove">{{ '撤销更换' if editing else '移除封面' }}</button>
-<div class="live"><small>推荐预览</small><h3 id="headline"></h3><p id="by"></p><div id="badges"></div><p id="summary"></p></div>
+<div class="live"><small>推荐预览</small><h3 id="headline"></h3><p id="by"></p><div id="badges"></div><b class="part">推荐语</b><p class="excerpt" id="summary"></p><div id="personal-preview" hidden><b class="part personal">个人感受</b><p class="excerpt" id="personal-summary"></p></div></div>
 <div class="actions"><a class="btn" href="{{ url_for('recworks_admin') }}">取消</a><button class="btn primary" type="submit">{{ '保存修改' if editing else '提交推荐' }}</button></div>
 <p id="draft" class="hint" role="status"></p>
 </aside></form>
@@ -99,12 +108,35 @@ const tags=()=>[...new Set(tag.value.split(/[\s,，、\/|／｜]+/).filter(Boole
 const editing={{ editing|tojson }};
 const key='qiu_recworks_draft',links=$('#urls');
 let blob='',auto='';
+const feeling=$('#feeling');
+function combined(){
+ const detail=feeling.value.trim();
+ return detail?'推荐语：\n'+rec.value.trim()+'\n\n个人感受：\n'+detail:rec.value.trim();
+}
+function split(value){
+ const text=value.replace(/\r\n?/g,'\n').trim();
+ const match=/\n[ \t　]*(?:个人感受|自身感受|个人评价)[:：]/.exec(text);
+ if(match&&text.slice(match.index+match[0].length).trim()&&text.slice(0,match.index).trim()){
+  feeling.value=text.slice(match.index+match[0].length).trim();
+  rec.value=text.slice(0,match.index).replace(/^推荐语[:：]/,'').trim();
+ }else rec.value=text;
+}
+const payload=document.createElement('textarea');
+payload.hidden=true;payload.name='rw_recwork';
+rec.removeAttribute('name');form.append(payload);
+$('#personal-field').hidden=false;
+form.addEventListener('submit',()=>{payload.value=combined()});
 function render(){
  const list=tags();
  $('#headline').textContent=work.value.trim()||'作品标题';
  $('#by').textContent=author.value.trim()?'推荐人 · '+author.value.trim():'投稿人昵称';
- $('#summary').textContent=rec.value.trim()||'填写推荐内容后，这里会显示摘要。';
- $('#length').textContent=rec.value.length+(editing?' 字':' / 60000');
+ $('#summary').textContent=rec.value.trim()||'填写推荐语后，这里会显示摘要。';
+ $('#length').textContent=rec.value.length+' 字';
+ $('#feeling-count').textContent=feeling.value.length+' 字';
+ $('#personal-preview').hidden=!feeling.value.trim();
+ $('#personal-summary').textContent=feeling.value;
+ payload.value=combined();
+ feeling.setCustomValidity(!editing&&payload.value.length>60000?'两部分合计（含分节标题）不能超过 60000 字':'');
  $('#num').textContent=list.length+' / 6';
  tag.setCustomValidity(list.length>6?'最多选择 6 个标签':'');
  for(const el of [author,work,rec])el.setCustomValidity(el.value&&!el.value.trim()?'请填写有效内容':'');
@@ -115,7 +147,7 @@ function save(){
  render();if(editing)return;
  try{
  const rows=[...links.children].map(r=>[...r.querySelectorAll('select,input')].map(e=>e.value));
- localStorage.setItem(key,JSON.stringify({qq:qq.value,name:author.value,work:work.value,tag:tag.value,rec:rec.value,rows,t:Date.now()}));
+ localStorage.setItem(key,JSON.stringify({qq:qq.value,name:author.value,work:work.value,tag:tag.value,rec:rec.value,feeling:feeling.value,rows,t:Date.now()}));
  $('#draft').textContent='文字和外链已暂存到本机';
  }catch{$('#draft').textContent='本机暂存不可用'}
 }
@@ -124,11 +156,13 @@ function add(kind,label,url,focus){
  sel.value=kind;name.value=label??(kind==='other'?'':sel.selectedOptions[0]?.textContent||'');address.value=url||'';
  links.append(row);if(focus){address.focus();save()}
 }
+split(rec.value);
 if(!editing){
  try{
  const d=JSON.parse(localStorage.getItem(key));
  if(d&&fields.every(e=>!e.value)){
  fields.forEach((e,i)=>e.value=[d.qq,d.name,d.work,d.tag,d.rec][i]||'');
+ if(typeof d.feeling==='string')feeling.value=d.feeling;else split(rec.value);
  for(const row of d.rows||[])add(...row,false);
  $('#draft').textContent='已恢复草稿，请重新选择封面';
  }
