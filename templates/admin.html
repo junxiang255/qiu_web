@@ -9,166 +9,58 @@
     <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/font.css') }}">
     <style>
-        * { box-sizing: border-box; }
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#fff8fb,#f3f8ff 84%) fixed;color:#183559;font:16px/1.55 "筑紫A圆体D",system-ui,sans-serif}
+a{color:inherit;text-decoration:none;transition:background .2s,transform .2s,box-shadow .2s}
+a:focus-visible{outline:3px solid #1973df;outline-offset:3px}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+nav,main{width:min(1110px,92%);margin:auto}
+header{background:white;border-bottom:1px solid #e5ecf6}
+nav,.brand,.back,.queue,.queue a,.entry,h2,.flag{display:flex;align-items:center}
+nav{height:72px;justify-content:space-between}
+.brand{gap:12px;font-size:21px;font-weight:bold}
+.brand img{width:42px;height:42px;border-radius:50%}
+.brand span{font-size:16px;border-left:1px solid #d7e0ec;padding-left:15px;margin-left:4px;color:#57708c}
+.back{gap:7px;font-size:15px;color:#315f91}
+.back:hover{color:#0073ec;transform:translateX(-3px)}
+main{padding:28px 0 48px}
+.hero{background:linear-gradient(93deg,#fff5f8 1%,#fffbfcee 29%,#fffbfcbd 42%,#fffbfc00 66%),url("/static/img/qiu-sakura.webp") 50% 26%/cover;border-radius:25px;padding:31px 40px;box-shadow:0 8px 28px #3254820b;isolation:isolate;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#fff6fa99 32%,transparent 59%)}
+.flag{color:#1466be;font-weight:bold;font-size:14px;gap:7px}
+.flag svg{width:18px}
+h1{font-size:clamp(26px,3vw,36px);margin:7px 0 21px;letter-spacing:.02em;max-width:56%;overflow-wrap:anywhere;line-height:1.4}
+h1 span{color:#146cce}
+.queue{gap:14px}
+.queue a{background:white;border:1px solid #e2e8f3;box-shadow:0 5px 15px #40639b0e;padding:12px 16px;border-radius:15px;gap:10px;font-weight:bold}
+.queue svg{color:var(--tone)}
+.count{padding:2px 9px;border-radius:8px;font:600 13px/1.6 system-ui;color:#db4169;background:#ffedf2}
+.zero{background:#f1f5fa;color:#60748a}
+h2{font-size:21px;gap:10px;margin:28px 0 14px}
+h2:before{content:"";width:5px;height:19px;border-radius:5px;background:#4598fb}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.entry{padding:24px 21px;gap:16px;background:white;border-radius:19px;border:1px solid #e1eaf5;box-shadow:0 6px 20px #1e457007}
+.entry i{display:grid;place-items:center;width:50px;height:50px;flex:none;border-radius:16px;color:var(--tone);background:var(--soft)}
+i svg{width:27px;height:27px}
+.entry b{font-size:19px}
+.entry small{display:block;font-size:14px;color:#5b718b;margin-top:4px}
+.entry>svg{margin-left:auto;color:#839cb6;width:18px;transition:.2s}
+.entry:hover,.queue a:hover{transform:translateY(-3px);box-shadow:0 8px 22px #4469a218;border-color:var(--tone)}
+.entry:hover>svg{color:var(--tone);transform:translateX(3px)}
+.personal{grid-template-columns:repeat(2,minmax(0,1fr))}
+.personal a{padding-block:19px}
+.flash{padding:12px;background:white;border-left:4px solid #34ae89;margin-bottom:15px;overflow-wrap:anywhere}
+.error{border-color:#ed5474}
+@media(max-width:990px){.grid:not(.personal){grid-template-columns:1fr}.entry{padding:16px}.grid{gap:12px}.hero{padding:24px}.hero:before{background:linear-gradient(90deg,#fff7fb 20%,transparent 65%)}}
+@media(max-width:700px){
+nav{height:61px}.brand{gap:7px;font-size:16px}.brand img{width:33px;height:33px}.brand span{font-size:13px;padding-left:8px;margin-left:0}.back{font-size:14px;gap:4px}.back svg{width:17px}
+main{padding:16px 0 32px}.hero{border-radius:19px;padding:19px 14px 14px;background-position:68% 22%;background-image:linear-gradient(90deg,#fff5f9 0%,#fff9fdde 30%,transparent 75%),url("/static/img/qiu-sakura.webp")}
+h1{font-size:23px;margin:10px 0 17px;max-width:61%}h1 span{display:block}.flag{font-size:13px}
+.queue{gap:8px}.queue a{flex:1;justify-content:center;font-size:14px;padding:11px 1px;gap:5px}.queue svg{width:17px}.count{font-size:12px;padding:2px 5px}
+h2{font-size:19px;margin:21px 0 10px}.personal{grid-template-columns:1fr}.grid{gap:9px}.grid .entry{padding:14px;gap:12px;border-radius:16px}.entry i{width:43px;height:43px;border-radius:13px}.entry b{font-size:17px}.entry small{font-size:13px;margin-top:1px}}
+@media(max-width:380px){.queue svg,.brand span{display:none}.queue a{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            padding: 16px 16px 60px;
-            background: linear-gradient(rgba(255, 255, 255, .18), rgba(255, 255, 255, .28)),
-                        url("{{ url_for('static', filename='img/background.png') }}") center/cover no-repeat fixed;
-            font-family: "筑紫A圆体D", system-ui, sans-serif;
-            color: #1f1f1f;
-        }
-
-        html, body { max-width: 100%; overflow-x: hidden; }
-
-        .wrap { width: min(980px, 100%); margin: 0 auto; }
-
-        .bar {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 16px;
-            border-radius: 18px;
-            background: rgba(255, 255, 255, .8);
-            backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, .66);
-            box-shadow: rgb(0 0 0 / 0.12) 0px 8px 28px 0px;
-            margin-bottom: 24px;
-        }
-
-        .back {
-            font-size: .8rem;
-            color: #333;
-            text-decoration: none;
-            padding: 6px 14px;
-            border-radius: 11px;
-            background: rgba(255, 255, 255, .6);
-            border: 1px solid rgba(0, 0, 0, .07);
-            transition: all .3s ease;
-        }
-
-        .back:hover { background: #789bfa71; box-shadow: 0 0 18px #e6b5e6; }
-
-        .bar .t { font-size: .9rem; font-weight: 700; letter-spacing: 3px; }
-        .bar .who { margin-left: auto; font-size: .74rem; color: #8d9299; }
-
-        .hero {
-            text-align: center;
-            padding: 30px 24px 26px;
-            border-radius: 22px;
-            margin-bottom: 24px;
-            background: rgba(255, 255, 255, .86);
-            backdrop-filter: blur(22px);
-            border: 1px solid rgba(255, 255, 255, .75);
-            box-shadow: rgb(0 0 0 / .12) 0 10px 32px 0;
-        }
-
-        .hero h1 { margin: 0; font-size: 1.6rem; letter-spacing: 6px; }
-        .hero p { margin: 10px 0 0; font-size: .78rem; color: #6a7080; letter-spacing: 2px; }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 18px;
-        }
-
-        .card {
-            display: block;
-            position: relative;
-            padding: 24px 22px;
-            border-radius: 20px;
-            text-decoration: none;
-            color: inherit;
-            background: rgba(255, 255, 255, .88);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, .75);
-            box-shadow: rgb(0 0 0 / .1) 0 8px 26px 0;
-            transition: transform .3s ease, box-shadow .3s ease;
-            overflow: hidden;
-        }
-
-        .card:hover {
-            transform: translateY(-4px);
-            box-shadow: rgb(0 0 0 / .16) 0 14px 38px 0;
-        }
-
-        .card::before {
-            content: '';
-            position: absolute;
-            left: 0; top: 0; bottom: 0;
-            width: 4px;
-            background: var(--c, #789bfa);
-        }
-
-        .card .icon {
-            font-size: 1.5rem;
-            margin-bottom: 12px;
-            display: block;
-        }
-
-        .card .name {
-            font-size: .95rem;
-            font-weight: 700;
-            letter-spacing: 2px;
-            margin-bottom: 6px;
-        }
-
-        .card .desc {
-            font-size: .74rem;
-            color: #8d9299;
-            line-height: 1.7;
-        }
-
-        .card .badge {
-            position: absolute;
-            top: 18px;
-            right: 18px;
-            min-width: 24px;
-            height: 24px;
-            padding: 0 8px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: .7rem;
-            font-weight: 700;
-            color: #fff;
-            border-radius: 999px;
-            background: #ff8a5c;
-            box-shadow: 0 3px 12px rgb(255 138 92 / .45);
-        }
-
-        .card .badge.calm {
-            background: rgba(120, 155, 250, .2);
-            color: #4a5b8f;
-            box-shadow: none;
-        }
-
-        .section-title {
-            margin: 30px 0 16px;
-            font-size: .82rem;
-            letter-spacing: 3px;
-            color: #6a7080;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .section-title::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: linear-gradient(90deg, rgba(0,0,0,.08), transparent);
-        }
-
-        @media (max-width: 560px) {
-            body { padding: 10px 10px 40px; }
-            .hero h1 { font-size: 1.25rem; letter-spacing: 3px; }
-            .grid { grid-template-columns: 1fr; gap: 12px; }
-            .card { padding: 18px 18px; }
-        }
-    </style>
     <!-- Microsoft Clarity -->
     <script>
         (function(c,l,a,r,i,t,y){
@@ -179,85 +71,45 @@
     </script>
 </head>
 <body>
-<div class="wrap">
-    <header class="bar">
-        <a class="back" href="/index.html">← 首页</a>
-        <span class="t">管理后台</span>
-        <span class="who">{{ g.user.display_name if g.user else '' }}</span>
-    </header>
-
-    <div class="hero">
-        <h1>管理后台</h1>
-        <p>这里的按钮只有管理员能看到</p>
-    </div>
-
-    {% with msgs = get_flashed_messages(with_categories=true) %}
-    {% if msgs %}
-    <div style="margin-bottom:18px;">
-        {% for cat, m in msgs %}
-        <div style="padding:10px 16px;border-radius:12px;font-size:.78rem;margin-bottom:8px;background:rgba(255,255,255,.9);border-left:3px solid {% if cat=='error' %}#ff6b6b{% else %}#6bcb77{% endif %};">{{ m }}</div>
-        {% endfor %}
-    </div>
-    {% endif %}
-    {% endwith %}
-
-    <h2 class="section-title">内容管理</h2>
-    <div class="grid">
-        <a class="card" href="{{ url_for('manager') }}" style="--c:#ffb347;">
-            <span class="icon">🏆</span>
-            <div class="name">本周乐色王</div>
-            <div class="desc">填写本周榜单前三名，也可以手动修改已有数据</div>
-        </a>
-
-        <a class="card" href="{{ url_for('recworks_admin') }}" style="--c:#789bfa;">
-            <span class="icon">📚</span>
-            <div class="name">作品推荐</div>
-            <div class="desc">查看、编辑、置顶和删除群友推荐的作品</div>
-        </a>
-
-        <a class="card" href="{{ url_for('manager_art') }}" style="--c:#b48ce0;">
-            <span class="icon">🎨</span>
-            <div class="name">画作审核</div>
-            <div class="desc">审核群友上传的画作，通过后才会出现在画廊</div>
-            {% if art_pending %}
-            <span class="badge">{{ art_pending }}</span>
-            {% endif %}
-        </a>
-    </div>
-
-    <h2 class="section-title">用户管理</h2>
-    <div class="grid">
-        <a class="card" href="{{ url_for('users_admin') }}" style="--c:#6bcb77;">
-            <span class="icon">👥</span>
-            <div class="name">用户列表</div>
-            <div class="desc">审批注册、改身份、重置密码、删除账号，也能直接收录群成员</div>
-            {% if user_pending %}
-            <span class="badge">{{ user_pending }}</span>
-            {% endif %}
-        </a>
-
-        <a class="card" href="{{ url_for('art_gallery') }}" style="--c:#ff9ec7;">
-            <span class="icon">🖼️</span>
-            <div class="name">画廊前台</div>
-            <div class="desc">看看群友现在能看到什么样</div>
-        </a>
-    </div>
-
-    <h2 class="section-title">我的</h2>
-    <div class="grid">
-        <a class="card" href="{{ url_for('account') }}" style="--c:#8fc7d9;">
-            <span class="icon">⚙️</span>
-            <div class="name">个人设置</div>
-            <div class="desc">改昵称、签名、密码，开发者还能调标签配色</div>
-        </a>
-
-        <a class="card" href="{{ url_for('user_profile', uid=g.user.id) }}" style="--c:#edb753;">
-            <span class="icon">🙋</span>
-            <div class="name">我的主页</div>
-            <div class="desc">看看别人眼里的你是什么样</div>
-        </a>
-    </div>
+{% macro icon(k) -%}
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ paths[k] }}"/></svg>
+{%- endmacro %}
+{% set paths={
+'back':'M20 12H4m6-6-6 6 6 6',
+'shield':'M12 2 3.5 5v6c0 5 3.5 9 8.5 11 5-2 8.5-6 8.5-11V5z M8 12l3 3 5-6',
+'art':'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 17l5-5 4 4 4-5 5 6 M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
+'users':'M15 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21v-1a7 6 0 0 1 14 0v1M18 5q6 3 0 6m1 4q3 1 3 5',
+'cup':'M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 6 5 6m11-6h4q0 6-5 6m-5 4v5m-5 1h10',
+'book':'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+'paint':'M12 2a10 10 0 1 0 0 20c4 0-2-6 4-6 9 0 7-14-4-14ZM7 10h.4m3-4h.4m4 1h.4m2 4h.4M6 14h.4',
+'settings':'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0m6 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+'home':'M3 10 12 3l9 7v11h-6v-8H9v8H3z',
+'next':'m9 5 7 7-7 7'} %}
+<header><nav><div class="brand"><img src="/static/img/qun_avatar.jpg" alt="">小秋の垃圾桶<span>管理后台</span></div><a class="back" href="/index.html">{{ icon('back') }}返回首页</a></nav></header>
+<main>
+{% for cat,m in get_flashed_messages(with_categories=true) %}<div role="status" class="flash {{ 'error' if cat=='error' else '' }}">{{ m }}</div>{% endfor %}
+<section class="hero">
+<div class="flag">{{ icon('shield') }}管理员</div>
+<h1>欢迎回来，<span>{{ g.user.display_name if g.user else '' }}</span></h1>
+<div class="queue">
+{% for url,key,title,n,color in [(url_for('manager_art'),'art','画作审核',art_pending,'#9a66db'),(url_for('users_admin'),'users','用户列表',user_pending,'#2279dc')] %}
+<a href="{{ url }}" style="--tone:{{ color }}">{{ icon(key) }}{{ title }}<span class="count {{ 'zero' if not n else '' }}">{{ n }} 待审</span></a>
+{% endfor %}
+</div></section>
+{% macro entry(url,key,title,desc,color,bg) %}
+<a class="entry" style="--tone:{{ color }};--soft:{{ bg }}" href="{{ url }}"><i>{{ icon(key) }}</i><div><b>{{ title }}</b><small>{{ desc }}</small></div>{{ icon('next') }}</a>
+{% endmacro %}
+<h2>内容管理</h2>
+<div class="grid">
+{{ entry(url_for('manager'),'cup','本周乐色王','录入前三名，修改往期榜单','#e18b12','#fff3dc') }}
+{{ entry(url_for('recworks_admin'),'book','作品推荐','编辑、置顶或删除推荐','#277aeb','#eaf3ff') }}
+{{ entry(url_for('art_gallery'),'paint','画廊前台','查看已公开的画作','#db5e8b','#ffebf2') }}
 </div>
+<h2>我的</h2>
+<div class="grid personal">
+{{ entry(url_for('account'),'settings','个人设置','修改昵称、签名和密码','#7461dc','#f0edff') }}
+{{ entry(url_for('user_profile',uid=g.user.id),'home','我的主页','查看群友眼中的个人主页','#119685','#def8f3') }}
+</div>
+</main>
 <script src="/static/js/csrf.js"></script>
-</body>
-</html>
+</body></html>
