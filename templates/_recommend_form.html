@@ -1,0 +1,171 @@
+{% extends "_manage.html" %}
+{% set page='recworks_admin' %}
+{% set editing=item is defined and item is not none %}
+{% set title='编辑推荐' if editing else '新增作品推荐' %}
+{% block subtitle %}{% if editing %}推荐 #{{ item.id }} · 修改后点击保存{% else %}分享一部值得一看的作品{% endif %}{% endblock %}
+{% block link %}<a class="btn" href="{{ url_for('recworks_admin') }}">← 返回列表</a>{% endblock %}
+{% block content %}
+<style>
+#recommend{display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:22px;align-items:start}
+#recommend .card{padding:24px 26px;min-width:0}
+#recommend h2{font-size:19px;display:flex;gap:10px;align-items:center}
+#recommend h2:before{content:'';width:5px;height:18px;border-radius:4px;background:#4094fa}
+#recommend .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#recommend label,.label{display:block;font-weight:bold;font-size:15px;margin:17px 0 7px}
+#recommend label b,.label b{color:#e0587d}
+#recommend input,#recommend select,textarea{width:100%;background:#fbfdff;font-size:15px}
+textarea{display:block;font:inherit;line-height:1.75;resize:vertical;min-height:185px;color:inherit;border-radius:12px;border:1px solid #d6e2f1;padding:12px 14px}
+#recommend small,output,#recommend .hint{font-size:13px;font-weight:400;color:#607996}
+#recommend output{float:right}
+#recommend .hint{margin:7px 0 0;overflow-wrap:anywhere}
+.chips,.quick,#badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.chips button,.quick button,#badges span{font-size:13px;font-weight:500;border:1px solid #dae6f4;border-radius:9px;background:white;padding:5px 12px;color:#526987}
+.chips button[aria-pressed=true],.chips button:hover,#badges span{color:#0767cd;border-color:#a1caff;background:#eaf4ff}
+.chips button[aria-pressed=true]{font-weight:bold}
+.quick button:hover{border-color:currentColor}
+.quick button[data-kind=bilibili]{color:#c6356a;background:#fff1f6;border-color:#ffd6e6}
+.quick button[data-kind=steam]{color:#244777;background:#eef3fb}
+.quick button[data-kind=touchgal]{color:#0b6edb;background:#edf6ff}
+.quick button[data-kind=bangumi]{color:#9b52a6;background:#fcf4ff}
+.links{margin-top:23px;padding-top:20px;border-top:1px solid #e4edf8}
+.linkline{display:grid;grid-template-columns:118px 130px 1fr 38px;gap:7px;margin-top:10px;align-items:center}
+.linkline .btn{font-size:20px;padding:0}
+aside{position:sticky;top:12px;min-width:0}
+#recommend .drop{display:grid;place-content:center;text-align:center;position:relative;overflow:hidden;aspect-ratio:1.67;background:linear-gradient(135deg,#f4f9ff,#fff5fa);border:1.5px dashed #a7c9ef;color:#236ac0;border-radius:15px;cursor:pointer;margin:16px 0 0}
+.drop img,.drop input{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.drop input{opacity:0;cursor:pointer}
+.drop svg{width:36px;height:36px;margin:0 auto 8px;stroke-width:1.5}
+.drop:focus-within,.drop.over{outline:3px solid #92cbff}
+#remove{margin-top:10px;font-size:13px;width:100%}
+.live{border-block:1px solid #e5edf7;padding:18px 0;margin:18px 0;overflow-wrap:anywhere}
+.live h3{margin:6px 0}.live p{color:#57708c;font-size:14px}
+#summary{white-space:pre-line;margin-top:12px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#badges span{padding:3px 8px;max-width:100%}
+#recommend .actions{margin:0;flex-wrap:nowrap}
+#recommend .actions .primary{flex:1;min-height:44px}
+#recommend #draft{text-align:center}
+@media(max-width:980px){ #recommend{grid-template-columns:minmax(0,1fr) 300px;gap:14px}#recommend .card{padding:18px}.linkline{grid-template-columns:110px 1fr 38px}.linkline input:last-of-type{grid-column:1/3}.linkline button{grid-column:3;grid-row:1/3}}
+@media(max-width:760px){ #recommend{grid-template-columns:100%}aside{position:static}#recommend .card{padding:16px}#recommend .pair{gap:8px}#recommend input{padding:11px 9px}.chips button,.quick button{padding:7px 11px}.live{margin:15px 0}.linkline{grid-template-columns:96px minmax(0,1fr) 35px}.linkline select{padding:10px 5px}}
+</style>
+{% macro value(k) %}{{ (item[k] or '') if editing else request.form.get(k,'') }}{% endmacro %}
+{% macro linkline(lk) %}
+<div class="linkline">
+<select aria-label="链接平台" name="link_kind[]">{% for k,n in [('touchgal','TouchGal'),('bilibili','哔哩哔哩'),('steam','Steam'),('bangumi','Bangumi'),('other','自定义')] %}<option value="{{ k }}" {% if lk.kind==k or (k=='other' and lk.kind not in ['touchgal','bilibili','steam','bangumi']) %}selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+<input name="link_label[]" maxlength="40" placeholder="按钮文字" aria-label="按钮文字" value="{{ lk.label or '' }}">
+<input name="link_url[]" maxlength="500" placeholder="https://…" aria-label="作品链接" value="{{ lk.url or '' }}">
+<button type="button" aria-label="删除链接" class="btn danger">×</button>
+</div>{% endmacro %}
+<form method="post" id="recommend" action="{{ url_for('recworks_edit',rid=item.id) if editing else url_for('recWorks_get') }}" enctype="multipart/form-data">
+<section class="card">
+<h2>推荐信息</h2>
+<div class="pair">
+<div><label for="qq">投稿人 QQ <b>*</b></label><input id="qq" name="rw_qq_id" required maxlength="15" inputmode="numeric" pattern="{{ '[0-9]+' if editing else '[0-9]{5,15}' }}" placeholder="QQ 号" value="{{ value('rw_qq_id') }}" {% if not editing %}list="members"{% endif %}></div>
+<div><label for="author">投稿人昵称 <b>*</b></label><input id="author" name="rw_qq_name" required maxlength="255" placeholder="显示在推荐卡片上" value="{{ value('rw_qq_name') }}"></div>
+</div>
+{% if not editing %}<datalist id="members">{% for m in members if m.name %}<option value="{{ m.qq }}" data-name="{{ m.name }}">{{ m.name }}{% if m.tag %} · {{ m.tag }}{% endif %}</option>{% endfor %}</datalist>{% endif %}
+<p class="hint">{{ '同一 QQ 号不能重复推荐同名作品。' if editing else '输入群友的 QQ 号可自动填入昵称。' }}</p>
+<label for="work">作品标题 <b>*</b></label>
+<input id="work" name="rw_work_name" maxlength="255" required placeholder="输入作品名" value="{{ value('rw_work_name') }}">
+<label for="tag">作品标签 <output id="num" for="tag"></output></label>
+<input id="tag" name="rw_tag" maxlength="120" placeholder="选择下方标签，或用空格分隔自定义标签" value="{{ value('rw_tag') }}">
+<div class="chips">{% for t in ['Gal','动漫','RPG','轻小说','妹系','姐系','废萌','治愈','催泪','战斗','悬疑','科幻','奇幻','恋爱','校园','日常'] %}<button type="button">{{ t }}</button>{% endfor %}</div>
+<label for="rec">推荐内容 <b>*</b><output id="length" for="rec"></output></label>
+<textarea id="rec" name="rw_recwork" rows="6" {% if not editing %}maxlength="60000"{% endif %} required placeholder="最想推荐哪个瞬间？写写剧情、画风、音乐，或你的感受。">{{ value('rw_recwork') }}</textarea>
+<section class="links">
+<h2>作品外链 <small>选填</small></h2>
+<div class="quick">{% for k,n in [('bilibili','哔哩哔哩'),('touchgal','TouchGal'),('steam','Steam'),('bangumi','Bangumi'),('other','自定义')] %}<button type="button" data-kind="{{ k }}">＋ {{ n }}</button>{% endfor %}</div>
+<div id="urls">{% for link in links|default([],true) %}{{ linkline(link) }}{% endfor %}</div>
+<template id="row">{{ linkline({}) }}</template>
+</section></section>
+<aside class="card">
+<h2>作品封面 <small>{{ '不更换则保留原图' if editing else '必填' }}</small></h2>
+<label for="file" class="drop">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v4q0 2 2 2h12q2 0 2-2v-4M12 16V3m-5 5 5-5 5 5"/></svg>
+<span>点击或拖入封面</span>
+<img alt="作品封面" id="photo" {% if editing and item.rw_img_path %}src="/recworksimg/{{ item.rw_img_path }}"{% else %}hidden{% endif %}>
+<input id="file" name="rw_img_path" type="file" aria-label="选择封面" accept="image/jpeg,image/png,image/webp,image/gif" {% if not editing %}required{% endif %}>
+</label>
+<p class="hint" id="info" role="status">JPG、PNG、GIF、WebP，最大 5 MB</p>
+<button type="button" class="btn" hidden id="remove">{{ '撤销更换' if editing else '移除封面' }}</button>
+<div class="live"><small>推荐预览</small><h3 id="headline"></h3><p id="by"></p><div id="badges"></div><p id="summary"></p></div>
+<div class="actions"><a class="btn" href="{{ url_for('recworks_admin') }}">取消</a><button class="btn primary" type="submit">{{ '保存修改' if editing else '提交推荐' }}</button></div>
+<p id="draft" class="hint" role="status"></p>
+</aside></form>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),form=$('#recommend'),file=$('#file'),photo=$('#photo'),old=photo.getAttribute('src'),help=$('#info').textContent;
+const fields=['qq','author','work','tag','rec'].map(k=>$('#'+k)),[qq,author,work,tag,rec]=fields;
+const tags=()=>[...new Set(tag.value.split(/[\s,，、\/|／｜]+/).filter(Boolean))];
+const editing={{ editing|tojson }};
+const key='qiu_recworks_draft',links=$('#urls');
+let blob='',auto='';
+function render(){
+ const list=tags();
+ $('#headline').textContent=work.value.trim()||'作品标题';
+ $('#by').textContent=author.value.trim()?'推荐人 · '+author.value.trim():'投稿人昵称';
+ $('#summary').textContent=rec.value.trim()||'填写推荐内容后，这里会显示摘要。';
+ $('#length').textContent=rec.value.length+(editing?' 字':' / 60000');
+ $('#num').textContent=list.length+' / 6';
+ tag.setCustomValidity(list.length>6?'最多选择 6 个标签':'');
+ for(const el of [author,work,rec])el.setCustomValidity(el.value&&!el.value.trim()?'请填写有效内容':'');
+ $('#badges').replaceChildren(...list.slice(0,6).map(t=>{const el=document.createElement('span');el.textContent=t;return el}));
+ document.querySelectorAll('.chips button').forEach(btn=>btn.setAttribute('aria-pressed',String(list.includes(btn.textContent))));
+}
+function save(){
+ render();if(editing)return;
+ try{
+ const rows=[...links.children].map(r=>[...r.querySelectorAll('select,input')].map(e=>e.value));
+ localStorage.setItem(key,JSON.stringify({qq:qq.value,name:author.value,work:work.value,tag:tag.value,rec:rec.value,rows,t:Date.now()}));
+ $('#draft').textContent='文字和外链已暂存到本机';
+ }catch{$('#draft').textContent='本机暂存不可用'}
+}
+function add(kind,label,url,focus){
+ const row=$('#row').content.firstElementChild.cloneNode(true),[sel,name,address]=row.querySelectorAll('select,input');
+ sel.value=kind;name.value=label??(kind==='other'?'':sel.selectedOptions[0]?.textContent||'');address.value=url||'';
+ links.append(row);if(focus){address.focus();save()}
+}
+if(!editing){
+ try{
+ const d=JSON.parse(localStorage.getItem(key));
+ if(d&&fields.every(e=>!e.value)){
+ fields.forEach((e,i)=>e.value=[d.qq,d.name,d.work,d.tag,d.rec][i]||'');
+ for(const row of d.rows||[])add(...row,false);
+ $('#draft').textContent='已恢复草稿，请重新选择封面';
+ }
+ }catch{}
+ const names=new Map([...$('#members').options].map(o=>[o.value,o.dataset.name]));
+ qq.addEventListener('input',()=>{if(!author.value||author.value===auto)author.value=auto=names.get(qq.value)||''});
+}
+form.addEventListener('input',save);
+$('.chips').onclick=e=>{
+ if(!e.target.matches('button'))return;
+ let v=tags(),t=e.target.textContent;
+ if(v.includes(t))v=v.filter(s=>s!==t);
+ else if(v.length>=6||[...v,t].join(' ').length>120){$('#num').textContent='已达上限，请先移除标签';return}
+ else v.push(t);
+ tag.value=v.join(' ');save();
+};
+$('.quick').onclick=e=>{if(e.target.dataset.kind)add(e.target.dataset.kind,null,'',true)};
+links.onclick=e=>{if(e.target.matches('button')){e.target.parentNode.remove();save()}};
+links.onchange=e=>{if(e.target.matches('select')){e.target.nextElementSibling.value=e.target.value==='other'?'':e.target.selectedOptions[0].textContent;save()}};
+function preview(){
+ if(blob)URL.revokeObjectURL(blob);
+ let f=file.files[0],error='';
+ if(f&&(!f.size||f.size>5242880||!/^image\/(png|jpeg|webp|gif)$/.test(f.type))){error='请重新选择有效图片，最大 5 MB';file.value='';f=null}
+ blob=f?URL.createObjectURL(f):'';
+ photo.hidden=!(blob||old);if(!photo.hidden)photo.src=blob||old;else photo.removeAttribute('src');
+ photo.parentNode.querySelector('span').hidden=!photo.hidden;photo.parentNode.querySelector('svg').style.visibility=photo.hidden?'visible':'hidden';
+ $('#remove').hidden=!f;$('#info').textContent=error||(f?f.name+' · '+Math.ceil(f.size/1024)+' KB':help);
+}
+file.onchange=preview;
+$('#remove').onclick=()=>{file.value='';preview()};
+const drop=$('.drop');
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files.length===1){file.files=e.dataTransfer.files;preview()}};
+render();preview();
+})();
+</script>
+{% endblock %}
+
+
