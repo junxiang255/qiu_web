@@ -301,11 +301,15 @@ def recWorks_get():
         app.logger.exception("插入 recWorks 失败")
         flash("保存失败,请稍后重试", "error")
 
+    else:
+        if not sync_recworks_json():
+            flash("推荐已保存，前台列表将在定时刷新后更新，无需重复提交。", "warning")
+        return redirect(url_for("recworks_admin"))
     return redirect(url_for("manager"))
 
 
 def sync_recworks_json():
-    """删改之后立刻刷新一次前端 JSON。
+    """增删改之后立刻刷新一次前端 JSON。
 
     失败不影响主流程 —— cron 每 2 分钟还会兜一次。
     """
@@ -313,10 +317,14 @@ def sync_recworks_json():
         import subprocess
         import sys
         script = os.path.join(str(BASE_DIR), "scripts", "export_recworks.py")
-        subprocess.run([sys.executable, script], capture_output=True,
-                       timeout=20, check=False)
+        # uWSGI 下 sys.executable 可能指向服务程序，而非 Python。
+        python = Path(sys.prefix) / "bin" / "python3"
+        subprocess.run([str(python) if python.is_file() else sys.executable, script], capture_output=True,
+                       timeout=20, check=True)
+        return True
     except Exception:
         app.logger.warning("刷新 recworks.json 失败", exc_info=True)
+        return False
 
 
 @app.route("/manager/recWorks", methods=["GET"])
