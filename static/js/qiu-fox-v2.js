@@ -444,7 +444,98 @@ function attachFoxChat(root,portrait,react){
    Object.assign(dialog.style,{inset:'auto',width:width+'px',height:height+'px',
      left:bound(x,L,R-width)+'px',top:bound(y,T,B-height)+'px'});
  }
- function closeChat(){
+ let guiding=null;
+ async function guideProfile(text,out,ctrl){
+   const match=text.match(/^(?:秋月雾雪[，, ]*)?(?:请)?(?:帮我|给我)?(?:打开|进入|带我去看?|查看|去看看?)\s*[「“]?(.{1,48}?)[」”]?\s*的(?:个人)?主页[吧。！!]*$/u);
+   if(!match)return false;
+   const name=match[1].trim(),signal=ctrl.signal;
+   guiding=ctrl;
+   let layer,hide,highlight;
+   const cancel=()=>ctrl.abort();
+   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms)).then(()=>signal.throwIfAborted());
+   try{
+     out.textContent='正在群友名册里找 '+name+'…';
+     const ids=new Set();
+     for(let i=1;;i++){
+       const res=await fetch('/api/users/list?page='+i+'&per_page=60',{signal,redirect:'error',credentials:'same-origin'});
+       if(!res.ok)throw Error();
+       const data=await res.json();
+       for(const u of data.users){
+         if(u.nickname?.trim()===name&&/^[1-9]\d*$/.test(String(u.id)))ids.add(String(u.id));
+       }
+       if(i>=Number(data.pages||1))break;
+       if(i>=10)throw Error();
+     }
+     signal.throwIfAborted();
+     if(!ids.size){out.textContent='名册里没找到「'+name+'」，请确认完整昵称。';return true}
+     const url=id=>location.origin+'/u/'+id;
+     function choice(id){
+       const a=document.createElement('a');
+       a.href=url(id);a.textContent=name+' · #'+id+' ↗';
+       a.style.cssText='display:block;color:#0866cf;padding:9px 6px;overflow-wrap:anywhere;font-weight:bold';
+       out.append(a);return a;
+     }
+     if(ids.size>1){
+       out.textContent='有同名群友，请选一个主页：';
+       ids.forEach(choice);return true;
+     }
+     const id=[...ids][0],dest=url(id);
+     if(location.pathname==='/u/'+id){out.textContent='这里就是'+name+'的个人主页啦。';return true}
+     const card=[...document.querySelectorAll('#member-grid a.member')].find(a=>
+       a.href===dest&&a.getBoundingClientRect().width&&(!a.target||a.target==='_self')&&!a.hasAttribute('download'));
+     out.textContent='找到 '+name+' 啦！';
+     const target=card||choice(id);
+     log.scrollTop=log.scrollHeight;
+     input.blur();
+     const start=talk.getBoundingClientRect(),quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+     layer=document.createElement('div');
+     layer.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:2147483647';
+     const ui=layer.attachShadow({mode:'open'});
+     ui.innerHTML='<button style="position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#183960;color:white;border:2px solid white;border-radius:25px;padding:11px 17px;box-shadow:0 5px 22px #1234;pointer-events:auto;cursor:pointer;max-width:95%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 14px sans-serif"></button><svg width="34" height="40" style="position:absolute;left:0;top:0;filter:drop-shadow(1px 2px 3px #1245)" viewBox="0 0 34 40"><path d="M3 3L29 21L18 22L24 34L17 37L11 24L3 32Z" fill="#1678ed" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg>';
+     const stop=ui.querySelector('button'),cursor=ui.querySelector('svg');
+     stop.textContent='正在打开 '+name+' 的主页　× 取消';
+     stop.onclick=cancel;
+     document.body.append(layer);
+     signal.addEventListener('abort',()=>{layer.remove();hide?.remove();highlight?.cancel()},{once:true});
+     if(card){
+       hide=document.createElement('style');hide.textContent=':host{opacity:0!important;pointer-events:none!important} *{pointer-events:none!important}';root.append(hide);
+       card.scrollIntoView({block:'center',behavior:quiet?'instant':'smooth'});
+     }
+     const at=(x,y)=>'translate('+x+'px,'+y+'px)';
+     cursor.style.transform=at(start.x+14,start.y+14);
+     if(quiet)cursor.style.display='none';
+     await pause(card&&!quiet?700:180);
+     function point(){
+       const r=target.getBoundingClientRect();return [r.left+r.width*.57,r.top+r.height*.54];
+     }
+     const [x,y]=point();
+     if(y<85){stop.style.top='auto';stop.style.bottom='14px'}
+     highlight=target.animate([{outline:'3px solid #248aff',outlineOffset:'3px'},{outline:'3px solid #ff85a7',outlineOffset:'5px'}],{duration:1100,fill:'both'});
+     if(!quiet){
+       cursor.animate([{transform:cursor.style.transform},{transform:at(x,y)}],{duration:660,easing:'ease-in-out',fill:'forwards'});
+       await pause(670);
+       cursor.animate([{transform:at(x,y)},{transform:at(x,y)+' scale(.73)'},{transform:at(x,y)}],{duration:260});
+     }
+     await pause(quiet?800:280);
+     const [cx,cy]=point();
+     if(!target.isConnected||target.href!==dest||target.hasAttribute('download')||(target.target&&target.target!=='_self')||
+       document.hidden||Math.hypot(cx-x,cy-y)>6||!target.contains(target.getRootNode().elementFromPoint(cx,cy))){
+       out.textContent='页面位置变了，点这里打开：';choice(id);return true;
+     }
+     if(card)out.textContent='正在打开 '+name+' 的个人主页。';
+     target.click();
+   }catch{
+     out.textContent=signal.aborted?'已取消导航。':'暂时查不到群友名册，请稍后再试。';
+   }finally{
+     highlight?.cancel();hide?.remove();layer?.remove();
+     if(guiding===ctrl)guiding=null;
+   }
+   return true;
+ }
+
+
+
+ function closeChat(){guiding?.abort();
    dialog.close();side='';host.removeAttribute('talking');talk.setAttribute('aria-expanded','false');
  }
  talk.setAttribute('aria-expanded','false');
@@ -469,6 +560,7 @@ function attachFoxChat(root,portrait,react){
    q('.welcome')?.remove();bubble(text,'mine');const out=bubble('正在回复…');
    input.value='';count();send.disabled=true;input.focus();
    try{
+     if(await guideProfile(text,out,ctrl))return;
      const res=await fetch('/api/fox/chat',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',signal:ctrl.signal,headers:{'Content-Type':'application/json','X-Fox-Chat':'1'},body:JSON.stringify({messages})});
      const data=await res.json();
      if(ctrl!==pending)return;
