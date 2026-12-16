@@ -110,7 +110,7 @@ button:disabled{cursor:default}
 body{background:linear-gradient(165deg,#fff1f6,transparent 460px),linear-gradient(#e5f5ff,#f8faff 650px);min-height:100vh}
 main.wrap{width:min(90%,1120px);margin:32px auto 56px;overflow-wrap:anywhere}
 .paper{border:1px solid #e0e9f6;border-radius:23px;background:white;box-shadow:0 6px 24px #2b537b0a;overflow:hidden}
-.banner,.name,.meta,.meta span,.buttons,.buttons>*,.summary,.level>div,.numbers,.git-head,.git-head a,.git-inner,dl div,.tabs,.tabs a,.work,.tags,.post>div,.post a{display:flex;align-items:center}
+.banner,.name,.meta,.meta span,.buttons,.buttons>*,.summary,.level>div,.numbers,.git-head,.git-head a,.tabs,.tabs a,.work,.tags,.post>div,.post a{display:flex;align-items:center}
 .banner{position:relative;isolation:isolate;min-height:235px;padding:36px 40px;gap:25px;background:linear-gradient(95deg,#fff6fb 2%,#fff7fbea 35%,#fff8fb8a 50%,transparent 68%),url('/static/img/qiu-sakura.webp') 52% 26%/cover}
 .banner:before{content:"";position:absolute;inset:0;background:radial-gradient(white 1.6px,transparent 2px) 0 0/17px 17px;mask-image:linear-gradient(90deg,#000a,transparent 60%);z-index:-1}
 .portrait{width:135px;height:135px;padding:5px;background:white;border-radius:50%;position:relative;flex:none;box-shadow:0 6px 20px #622e631c;transform:rotate(-3deg);transition:transform .35s}
@@ -138,7 +138,7 @@ h1{font-size:clamp(28px,3vw,38px);line-height:1.35}
 #share{width:44px;justify-content:center;padding:0}
 .summary{padding:24px 40px;gap:5%}
 .level{width:29%}
-.level>div,.git-head,dl div{justify-content:space-between}
+.level>div,.git-head{justify-content:space-between}
 .level b{color:#136cd4;font-size:20px}
 .level span{font-size:14px;color:var(--muted)}
 progress{appearance:none;display:block;margin-top:8px;width:100%;height:9px;border:none;border-radius:12px;background:#e7f0fa;overflow:hidden}
@@ -156,14 +156,6 @@ progress::-moz-progress-bar{background:#439aff}
 .git-head a{color:#325f9d;background:#f0f6ff;padding:6px 13px;border-radius:20px;gap:7px;font-weight:600;font-size:14px}
 .git-head a:hover{background:#ddecff}
 .git-head .i,.post .i{width:15px;height:15px}
-.git-inner{gap:30px;margin-top:10px}
-dl{margin:0;flex:none;width:165px;padding-right:28px;border-right:1px solid #e4eaf7;font-size:14px;color:#546b89}
-dl div{line-height:1.9}
-dd{margin:0;color:var(--ink);font-weight:700}
-dl div:first-child{justify-content:flex-end;flex-direction:row-reverse;gap:9px;align-items:baseline;line-height:1.25;margin-bottom:5px}
-dl div:first-child dd{font-size:32px;color:#7355cb}
-.graph{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#d8dbf1 transparent;flex:1}
-.graph img{display:block;width:100%;min-width:700px;height:auto}
 .tabs{gap:30px;margin:16px 0;flex-wrap:wrap}
 .tabs a{gap:8px;color:#506989;font-size:18px;font-weight:600;min-height:50px;position:relative}
 .tabs a[aria-current],.tabs a:hover{color:var(--blue)}
@@ -193,7 +185,7 @@ dl div:first-child dd{font-size:32px;color:#7355cb}
 .emoji{width:52px;height:52px;object-fit:contain;vertical-align:middle}
 @keyframes rise{from{opacity:0;transform:translateY(5px)}}
 @media(max-width:980px){
-.works{grid-template-columns:100%}.cover{width:175px}.banner{padding:30px;gap:20px}.portrait{width:108px;height:108px}.about{max-width:46%}.git-inner{gap:17px}dl{width:145px;padding-right:16px}.summary{padding:20px 25px}
+.works{grid-template-columns:100%}.cover{width:175px}.banner{padding:30px;gap:20px}.portrait{width:108px;height:108px}.about{max-width:46%}.summary{padding:20px 25px}
 }
 @media(max-width:740px){
 main.wrap{width:93%;margin:16px auto 32px}.paper{border-radius:19px}
@@ -204,15 +196,48 @@ main.wrap{width:93%;margin:16px auto 32px}.paper{border-radius:19px}
 .about{max-width:100%;margin-top:11px}.name{gap:10px}.bio{margin:6px 0 10px;font-size:16px}.meta{font-size:13px;gap:9px}
 .summary{display:block;padding:0 19px 18px}.level{width:100%;margin-bottom:19px}.level b{font-size:17px}progress{margin-top:5px;height:7px}
 .numbers>*{font-size:13px}.numbers b{font-size:21px}.numbers>:first-child{border:0}
-.git{padding:15px;margin:15px 0}.git-inner{display:block}.git-head h2{font-size:18px;gap:6px}.git-head svg{width:21px;height:21px}.git-head a{font-size:13px;gap:2px;padding:5px 9px}
-dl{width:100%;display:flex;border:0;padding:0;margin:15px 0;justify-content:space-between}
-dl div,dl div:first-child{display:flex;flex-direction:column-reverse;justify-content:center;align-items:center;gap:4px;margin:0;font-size:12px;line-height:1.5}
-dd,dl div:first-child dd{font-size:17px}
+.git{padding:15px;margin:15px 0}.git-head h2{font-size:18px;gap:6px}.git-head svg{width:21px;height:21px}.git-head a{font-size:13px;gap:2px;padding:5px 9px}
 .tabs{margin:6px 0 12px;justify-content:space-between;gap:4px}.tabs a{font-size:15px;gap:5px}.tabs span{font-size:12px;padding:0 6px}
 .work{padding:12px;gap:12px}.cover{width:35%;aspect-ratio:1.2}.work>.i{display:none}.desc h3{font-size:16px}.desc p{font-size:13px}.panel{gap:12px}.post{padding:16px}
 }
 @media(max-width:375px){.tabs .i,.git-head a .i{display:none}.git-head h2{font-size:16px}.git-head a{font-size:12px}.git{padding:12px}}
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.git{container-type:inline-size}
+.gh-switch,.gh-main,.gh-metrics>div,.gh-line{display:flex;align-items:center}
+.gh-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.gh-switch{padding:4px;border-radius:13px;background:#f2f5fc;gap:2px}
+.gh-switch button{padding:6px 14px;border-radius:10px;color:#59708c;font-size:14px}
+.gh-switch button[aria-pressed=true]{background:white;box-shadow:0 2px 7px #203e6a18;color:#1969d9;font-weight:bold}
+.gh-main{margin-top:19px;gap:30px;align-items:stretch}
+.gh-metrics{flex:none;width:188px;border-right:1px solid #e4ebf7;padding-right:26px;display:flex;flex-direction:column;justify-content:center}
+.gh-metrics>div{justify-content:space-between;font-size:14px;color:#58708f;gap:7px;line-height:2}
+.gh-metrics b{color:#203c60;font:600 15px system-ui}
+.gh-metrics .gh-total{justify-content:flex-start;align-items:baseline;line-height:1;margin-bottom:14px}
+.gh-total b{font:750 42px/1.1 system-ui;letter-spacing:-1px;color:#6454dc}
+.gh-plot{flex:1;min-width:0;position:relative;cursor:crosshair;touch-action:pan-y;outline-offset:2px}
+.gh-plot svg{display:block;width:100%;height:182px;overflow:visible}
+.gh-plot text{font:12px system-ui;fill:#637b99}
+.gh-plot .gh-point{font:bold 12px system-ui;fill:white}
+.gh-line{gap:7px;color:#667e9a;font-size:12px;margin-top:10px;flex-wrap:wrap}
+.gh-line:before{content:'';width:14px;height:3px;background:linear-gradient(100deg,#3d95ff,#975ff4,#ff80ad);border-radius:5px}
+.gh-line time{margin-left:auto;font:12px system-ui}
+.gh-loading{font-size:14px;color:#526f94;margin-top:14px}
+.git [hidden]{display:none!important}
+@container(max-width:760px){
+.gh-main{gap:16px}.gh-metrics{width:148px;padding-right:16px}
+.gh-header .git-head h2{font-size:19px}.gh-header .git-head svg:not(.i){width:22px}.gh-switch button{font-size:13px;padding:6px 10px}
+}
+@container(max-width:600px){
+.gh-main{display:block;margin-top:14px}
+.gh-metrics{width:100%;border:0;display:grid;grid-template-columns:1.22fr repeat(3,1fr);padding:0;margin:0 0 10px}
+.gh-metrics>div,.gh-metrics .gh-total{flex-direction:column-reverse;gap:4px;line-height:1.4;align-items:center;justify-content:end;margin:0;font-size:12px}
+.gh-metrics b{font-size:16px}.gh-metrics .gh-total b{font-size:23px}
+.gh-header .git-head{width:100%;gap:3px}.gh-header .git-head h2{font-size:17px}.gh-header .git-head a{font-size:12px;padding:5px 8px}
+.gh-switch{width:100%}.gh-switch button{flex:1;padding:6px 2px}
+.gh-plot svg{height:158px}.gh-line{font-size:11px}.gh-line time{font-size:11px}
+}
+@container(max-width:310px){.gh-header .git-head h2{font-size:15px}.gh-header .git-head h2 svg{display:none}.gh-line time{width:100%;margin:0}}
+
 {% endraw %}</style>
 <!-- Microsoft Clarity -->
     <script>
@@ -322,20 +347,23 @@ dd,dl div:first-child dd{font-size:17px}
 </section>
 {% if u.id == 1 %}
 <section class="paper git" aria-label="GitHub 贡献">
+<div class="gh-header">
     <div class="git-head"><h2><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> GitHub 贡献</h2><a href="https://github.com/junxiang255" target="_blank" rel="noopener noreferrer">@junxiang255 {{ ic('ico-external') }}</a></div>
-    <div class="git-inner">
-        <dl>
-            <div><dt>次贡献</dt><dd>47</dd></div>
-            <div><dt>活跃天数</dt><dd>27 天</dd></div>
-            <div><dt>最长连续</dt><dd>5 天</dd></div>
-            <div><dt>当前连续</dt><dd>5 天</dd></div>
-        </dl>
-        <div class="graph" tabindex="0" aria-label="贡献记录，可横向滚动">
-            <a href="https://github.com/junxiang255" target="_blank" rel="noopener noreferrer">
-                <img width="828" height="128" src="{{ url_for('github_contributions_svg') }}" alt="junxiang255 的 GitHub 贡献图" style="display:block;width:100%;height:auto;">
-            </a>
-        </div>
-    </div>
+<div class="gh-switch" role="group" aria-label="贡献趋势范围" hidden>
+<button data-span="30" aria-pressed="true">近 30 天</button><button data-span="90" aria-pressed="false">近 90 天</button><button data-span="365" aria-pressed="false">近一年</button>
+</div></div>
+<div class="gh-main" hidden>
+<div class="gh-metrics">
+<div class="gh-total"><b>—</b><span>次贡献</span></div>
+<div>活跃天数<b>—</b></div><div>最长连续<b>—</b></div><div>当前连续<b>—</b></div>
+</div>
+<div style="flex:1;min-width:0">
+<div class="gh-plot" role="slider" tabindex="0" aria-label="贡献次数，方向键切换日期" aria-valuemin="0"></div>
+<div class="gh-line"><span></span><time></time></div>
+</div></div>
+<p class="gh-loading" role="status">正在加载贡献趋势…</p>
+<noscript><a href="https://github.com/junxiang255">在 GitHub 上查看贡献记录 ↗</a></noscript>
+
 </section>
 {% endif %}
 <section id="activity" aria-label="站内动态">
@@ -438,8 +466,98 @@ for(const link of document.querySelectorAll('[data-panel],[data-jump]')){
         if(link.dataset.jump)$('activity').scrollIntoView();
     };
 }
-const graph=document.querySelector('.graph');
-if(graph)graph.scrollLeft=graph.scrollWidth;
+;(async()=>{
+ const section=document.querySelector('.paper.git');
+ if(!section)return;
+ const q=s=>section.querySelector(s),plot=q('.gh-plot'),controls=q('.gh-switch'),buttons=[...controls.children];
+ const short=d=>(d.getUTCMonth()+1)+'/'+d.getUTCDate(),iso=d=>d.toISOString().slice(0,10);
+ let span=30,points=[],selected=0,startX,step,drawPointer;
+ try{
+  const res=await fetch('/static/data/profile-junxiang255.json',{cache:'no-cache'});
+  if(!res.ok)throw Error();
+  const data=await res.json(),start=Date.parse(data.start+'T00:00:00Z');
+  if(data.login!=='junxiang255'||!Number.isFinite(start)||!Array.isArray(data.days)||data.days.length<365||data.days.length>371)throw Error();
+  const days=data.days.map(([n],i)=>{
+   if(!Number.isSafeInteger(n)||n<0)throw Error();
+   return {date:new Date(start+i*86400000),n};
+  });
+  function update(){
+   const range=span===365?days:days.slice(-span);
+   const n=range.length;
+   let total=0,active=0,run=0,best=0;
+   points=[];
+   range.forEach(({date,n:count},i)=>{
+    total+=count;
+    if(count)active++;
+    run=count?run+1:0;best=Math.max(best,run);
+    const key=span===365?iso(date).slice(0,7):span===90?Math.floor(i/7):i;
+    let last=points[points.length-1];
+    if(!last||last.key!==key){last={key,date,n:0};points.push(last)}
+    last.n+=count;last.end=date;
+   });
+   const values=[total,active+' 天',best+' 天',run+' 天'];
+   section.querySelectorAll('.gh-metrics b').forEach((b,i)=>b.textContent=values[i]);
+   q('.gh-line span').textContent=span===365?'每月贡献':span===90?'每 7 天贡献':'每日贡献';
+   q('.gh-line time').textContent=iso(range[0].date)+' 至 '+iso(range[n-1].date);
+   selected=points.reduce((p,v,i)=>v.n>=points[p].n?i:p,0);
+   buttons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.span)===span)));
+   render();
+  }
+  function render(){
+   const w=plot.clientWidth,h=plot.clientHeight;
+   if(w<60||!points.length)return;
+   const top=43,bottom=h-24,right=w-14;
+   const peak=Math.max(3,...points.map(p=>p.n));
+   const unit=10**Math.floor(Math.log10(peak/3));
+   const tick=Math.ceil(peak/3/unit)*unit;
+   startX=String(tick*3).length*7+12;step=(right-startX)/(points.length-1);
+   const x=i=>startX+i*step,y=v=>bottom-v/(tick*3)*(bottom-top);
+   let svg='<defs><linearGradient id="gh-stroke"><stop stop-color="#328eff"/><stop offset=".58" stop-color="#8a69ef"/><stop offset="1" stop-color="#ef79ad"/></linearGradient><linearGradient id="gh-fade" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#886cf8" stop-opacity=".29"/><stop offset="1" stop-color="#a9caff" stop-opacity=".09"/></linearGradient></defs>';
+   for(let i=0;i<=3;i++){
+    const Y=y(tick*i);
+    svg+='<path d="M'+startX+' '+Y+'H'+right+'" stroke="#dce6f5" stroke-dasharray="4 4"/><text x="'+(startX-8)+'" y="'+(Y+4)+'" text-anchor="end">'+tick*i+'</text>';
+   }
+   let line='',dots='';
+   const intervals=Math.min(points.length-1,Math.max(2,Math.floor((right-startX)/66)));
+   const ticks=new Set(Array.from({length:intervals+1},(_,k)=>Math.round(k*(points.length-1)/intervals)));
+   points.forEach((p,i)=>{
+    const X=x(i),Y=y(p.n),mid=X-step*.5;
+    line+=i?' C'+mid+' '+y(points[i-1].n)+' '+mid+' '+Y+' '+X+' '+Y:'M'+X+' '+Y;
+    if(p.n>0&&step>13)dots+='<circle cx="'+X+'" cy="'+Y+'" r="3" fill="white" stroke="#8c7bee" stroke-width="1.6"/>';
+    if(ticks.has(i))svg+='<text text-anchor="middle" x="'+Math.min(w-17,X)+'" y="'+(h-4)+'">'+(span===365?(p.date.getUTCMonth()+1)+'月':short(p.date))+'</text>';
+   });
+   svg+='<path d="'+line+' V'+bottom+' H'+startX+'Z" fill="url(#gh-fade)"/><path d="'+line+'" fill="none" stroke="url(#gh-stroke)" stroke-width="2.8" stroke-linecap="round"/>'+dots+'<g class="gh-cursor"></g>';
+   plot.innerHTML='<svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'">'+svg+'</svg>';
+   plot.setAttribute('aria-valuemax',points.length-1);
+   drawPointer=i=>{
+    selected=Math.min(points.length-1,Math.max(0,i));
+    const p=points[selected],X=x(selected),Y=y(p.n);
+    const label=span===365?p.key:span===90?short(p.date)+'–'+short(p.end):short(p.date);
+    const text=label+' · '+p.n+' 次';
+    const width=span===90?154:126,L=Math.max(0,Math.min(w-width,X-width/2)),T=Y-40;
+    plot.setAttribute('aria-valuenow',selected);
+    plot.setAttribute('aria-valuetext',text);
+    q('.gh-cursor').innerHTML='<path d="M'+X+' '+Y+'V'+bottom+'" stroke="#9074ee" stroke-dasharray="3 3"/><circle cx="'+X+'" cy="'+Y+'" r="9" fill="#9775ff33"/><circle cx="'+X+'" cy="'+Y+'" r="5" stroke="white" stroke-width="2" fill="#7956df"/><rect x="'+L+'" y="'+T+'" width="'+width+'" height="26" rx="10" fill="#674cd0"/><text class="gh-point" x="'+(L+width/2)+'" y="'+(T+17)+'" text-anchor="middle">'+text+'</text>';
+   };
+   drawPointer(selected);
+  }
+  plot.onpointerdown=plot.onpointermove=e=>{
+   if(drawPointer)drawPointer(Math.round((e.clientX-plot.getBoundingClientRect().left-startX)/step));
+  };
+  plot.onkeydown=e=>{
+   const next={ArrowLeft:selected-1,ArrowRight:selected+1,Home:0,End:points.length-1}[e.key];
+   if(next!=null){e.preventDefault();drawPointer(next)}
+  };
+  buttons.forEach(b=>b.onclick=()=>{span=Number(b.dataset.span);update()});
+  q('.gh-loading').hidden=true;q('.gh-main').hidden=controls.hidden=false;
+  update();new ResizeObserver(render).observe(plot);
+ }catch{
+  q('.gh-main').hidden=controls.hidden=true;q('.gh-loading').hidden=false;
+  q('.gh-loading').textContent='暂时无法加载贡献趋势，可点击上方账号前往 GitHub 查看。';
+ }
+})();
+
+
 let timer;
 $('share').onclick=async()=>{
     const url=location.origin+location.pathname;
