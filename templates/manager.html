@@ -1,342 +1,10 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>本周乐色王 · 管理 · 小秋的垃圾站</title>
-    <meta name="description" content="本周乐色王榜单管理：填写前三名的群昵称和 QQ 号。">
-    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/font.css') }}">
-    <style>
-        * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            padding: 16px 16px 60px;
-            background: linear-gradient(rgba(255, 255, 255, .18), rgba(255, 255, 255, .28)),
-                        url("{{ url_for('static', filename='img/background.png') }}") center/cover no-repeat fixed;
-            font-family: "筑紫A圆体D", system-ui, sans-serif;
-            color: #1f1f1f;
-        }
-
-        html, body { max-width: 100%; overflow-x: hidden; }
-
-        .wrap { width: min(780px, 100%); margin: 0 auto; }
-
-        .bar {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 16px;
-            border-radius: 18px;
-            background: rgba(255, 255, 255, .8);
-            backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, .66);
-            box-shadow: rgb(0 0 0 / 0.12) 0px 8px 28px 0px;
-            margin-bottom: 20px;
-        }
-
-        .back {
-            font-size: .8rem;
-            color: #333;
-            text-decoration: none;
-            padding: 6px 14px;
-            border-radius: 11px;
-            background: rgba(255, 255, 255, .6);
-            border: 1px solid rgba(0, 0, 0, .07);
-            transition: all .3s ease;
-        }
-
-        .back:hover { background: #789bfa71; box-shadow: 0 0 18px #e6b5e6; }
-
-        .bar .t { font-size: .9rem; font-weight: 700; letter-spacing: 3px; }
-        .bar .jump { margin-left: auto; font-size: .74rem; color: #5a6ea8; text-decoration: none; }
-        .bar .jump:hover { color: #b48ce0; }
-
-        .hero {
-            text-align: center;
-            padding: 26px 24px 22px;
-            border-radius: 22px;
-            margin-bottom: 20px;
-            background: rgba(255, 255, 255, .86);
-            backdrop-filter: blur(22px);
-            border: 1px solid rgba(255, 255, 255, .75);
-            box-shadow: rgb(0 0 0 / .12) 0 10px 32px 0;
-        }
-
-        .hero h1 { margin: 0; font-size: 1.45rem; letter-spacing: 6px; }
-        .hero p { margin: 10px 0 0; font-size: .76rem; color: #6a7080; letter-spacing: 2px; }
-
-        .flash-box { margin-bottom: 16px; }
-
-        .flash {
-            padding: 10px 16px;
-            border-radius: 12px;
-            font-size: .78rem;
-            margin-bottom: 8px;
-            background: rgba(255, 255, 255, .9);
-            border: 1px solid rgba(0, 0, 0, .06);
-        }
-
-        .flash.success { border-left: 3px solid #6bcb77; }
-        .flash.error { border-left: 3px solid #ff6b6b; }
-
-        /* 当前榜单 */
-        .board {
-            padding: 24px 22px;
-            border-radius: 22px;
-            margin-bottom: 20px;
-            background: rgba(255, 255, 255, .86);
-            backdrop-filter: blur(22px);
-            border: 1px solid rgba(255, 255, 255, .75);
-            box-shadow: rgb(0 0 0 / .12) 0 10px 32px 0;
-        }
-
-        .board h2 {
-            margin: 0 0 18px;
-            font-size: .86rem;
-            letter-spacing: 3px;
-            color: #6a7080;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .board h2::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: linear-gradient(90deg, rgba(0,0,0,.08), transparent);
-        }
-
-        .rank-row {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            padding: 12px 14px;
-            border-radius: 14px;
-            margin-bottom: 10px;
-            background: rgba(255, 255, 255, .7);
-            border: 1px solid rgba(0, 0, 0, .05);
-        }
-
-        .rank-row:last-child { margin-bottom: 0; }
-
-        .rank-no {
-            flex: 0 0 auto;
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.1rem;
-            font-weight: 900;
-            border-radius: 12px;
-            color: #fff;
-        }
-
-        .rank-no.r1 { background: linear-gradient(135deg, #ffb347, #ff8a5c); box-shadow: 0 4px 14px rgb(255 179 71 / .45); }
-        .rank-no.r2 { background: linear-gradient(135deg, #8fc7d9, #789bfa); }
-        .rank-no.r3 { background: linear-gradient(135deg, #c9a8e0, #b48ce0); }
-
-        .rank-avatar {
-            flex: 0 0 auto;
-            width: 44px;
-            height: 44px;
-            border-radius: 999px;
-            object-fit: cover;
-            background: #f0edf3;
-            border: 2px solid rgba(255, 255, 255, .9);
-            box-shadow: 0 2px 10px rgb(0 0 0 / .1);
-        }
-
-        .rank-info { flex: 1 1 auto; min-width: 0; }
-
-        .rank-name {
-            font-size: .88rem;
-            font-weight: 700;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .rank-qq {
-            margin-top: 3px;
-            font-size: .7rem;
-            color: #9aa0a8;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .rank-empty {
-            padding: 30px 20px;
-            text-align: center;
-            font-size: .8rem;
-            color: #9aa0a8;
-            border-radius: 14px;
-            border: 1px dashed rgba(0, 0, 0, .1);
-        }
-
-        /* 编辑表单 */
-        .editor {
-            padding: 24px 22px;
-            border-radius: 22px;
-            background: rgba(255, 255, 255, .86);
-            backdrop-filter: blur(22px);
-            border: 1px solid rgba(255, 255, 255, .75);
-            box-shadow: rgb(0 0 0 / .12) 0 10px 32px 0;
-        }
-
-        .editor h2 {
-            margin: 0 0 20px;
-            font-size: .86rem;
-            letter-spacing: 3px;
-            color: #6a7080;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .editor h2::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: linear-gradient(90deg, rgba(0,0,0,.08), transparent);
-        }
-
-        .slot {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 14px 0;
-            border-bottom: 1px dashed rgba(0, 0, 0, .07);
-        }
-
-        .slot:last-of-type { border-bottom: none; }
-
-        .slot .tag {
-            flex: 0 0 auto;
-            width: 66px;
-            font-size: .78rem;
-            color: #5a6070;
-            letter-spacing: 1px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .slot .dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 999px;
-        }
-
-        .slot .dot.d1 { background: #ffb347; }
-        .slot .dot.d2 { background: #8fc7d9; }
-        .slot .dot.d3 { background: #b48ce0; }
-
-        .slot input {
-            padding: 10px 14px;
-            font-family: inherit;
-            font-size: .82rem;
-            color: #1f1f1f;
-            border-radius: 11px;
-            border: 1px solid rgba(0, 0, 0, .09);
-            background: rgba(255, 255, 255, .92);
-            transition: border-color .25s ease, box-shadow .25s ease;
-        }
-
-        .slot input:focus {
-            outline: none;
-            border-color: #789bfa;
-            box-shadow: 0 0 0 3px rgba(120, 155, 250, .15);
-        }
-
-        .slot .name-in { flex: 2 1 0; min-width: 0; }
-        .slot .qq-in { flex: 1 1 0; min-width: 0; }
-
-        .hint {
-            margin: 14px 0 0;
-            font-size: .7rem;
-            color: #a8adb4;
-            line-height: 1.8;
-        }
-
-        .actions {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-            margin-top: 22px;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            padding: 11px 30px;
-            font-family: inherit;
-            font-size: .82rem;
-            font-weight: 700;
-            border-radius: 12px;
-            border: none;
-            cursor: pointer;
-            transition: all .3s ease;
-        }
-
-        .btn.primary {
-            color: #fff;
-            background: linear-gradient(135deg, #789bfa, #b48ce0);
-            box-shadow: 0 5px 20px rgb(120 155 250 / .45);
-        }
-
-        .btn.primary:hover { box-shadow: 0 7px 26px rgb(120 155 250 / .6); transform: translateY(-1px); }
-
-        .btn.danger {
-            color: #c94141;
-            background: rgba(255, 107, 107, .1);
-            border: 1px solid rgba(255, 107, 107, .4);
-        }
-
-        .btn.danger:hover { background: rgba(255, 107, 107, .2); }
-
-        @media (max-width: 560px) {
-            body { padding: 10px 10px 40px; }
-            .hero h1 { font-size: 1.15rem; letter-spacing: 3px; }
-            .slot { flex-wrap: wrap; }
-            .slot .tag { width: 100%; }
-            .slot .name-in, .slot .qq-in { flex: 1 1 100%; }
-            .actions .btn { flex: 1 1 0; }
-        }
-    </style>
-    <!-- Microsoft Clarity -->
-    <script>
-        (function(c,l,a,r,i,t,y){
-            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i+"?ref=bwt";
-            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-        })(window, document, "clarity", "script", "zim1v5iu9g");
-    </script>
-</head>
-<body>
-<div class="wrap">
-    <header class="bar">
-        <a class="back" href="{{ url_for('admin_home') }}">← 后台</a>
-        <span class="t">本周乐色王</span>
-        <a class="jump" href="{{ url_for('recworks_admin') }}">管理作品推荐 →</a>
-    </header>
-
-    {% with msgs = get_flashed_messages(with_categories=true) %}
-    {% if msgs %}
-    <div class="flash-box">
-        {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
-    </div>
-    {% endif %}
-    {% endwith %}
-
-    <div class="hero">
-        <h1>本周乐色王</h1>
-        <p>填写前三名，首页和榜单页会立刻更新</p>
-    </div>
-
+{% extends "_manage.html" %}
+{% set page = 'manager' %}
+{% set title = '本周乐色王' %}
+{% block subtitle %}保存后同步更新首页和周榜。{% endblock %}
+{% block link %}{% endblock %}
+{% block content %}
+<div class="columns">
     <div class="board">
         <h2>当前榜单</h2>
         {% set ranks = [
@@ -376,9 +44,9 @@
             {% for no, label, name, qq in ranks %}
             <div class="slot">
                 <span class="tag"><span class="dot d{{ no }}"></span>{{ label }}</span>
-                <input class="name-in" type="text" name="top{{ no }}_name" maxlength="100"
+                <input aria-label="{{ label }}昵称" class="name-in" type="text" name="top{{ no }}_name" maxlength="100"
                        list="member-names-{{ no }}" placeholder="群昵称" value="{{ name or '' }}">
-                <input class="qq-in" type="text" name="top{{ no }}_qqid" maxlength="20"
+                <input aria-label="{{ label }} QQ 号" class="qq-in" type="text" name="top{{ no }}_qqid" maxlength="20"
                        inputmode="numeric" placeholder="QQ 号（可选）" value="{{ qq or '' }}">
             </div>
             {% endfor %}
@@ -396,7 +64,7 @@
         {% if has_any %}
         <form method="post" action="{{ url_for('manager_top_name_clear') }}"
               onsubmit="return confirm('清空后首页的榜单会变成空的，确定？');"
-              style="margin-top:14px;">
+              class="clear">
             <button class="btn danger" type="submit">清空榜单</button>
         </form>
         {% endif %}
@@ -418,7 +86,7 @@
     'use strict';
 
     // 昵称从成员列表里选时，自动填 QQ
-    var MAP = {};
+    var MAP = Object.create(null);
     {% for m in members if m.name %}
     MAP[{{ m.name | tojson }}] = {{ m.qq | tojson }};
     {% endfor %}
@@ -430,8 +98,8 @@
 
         nameIn.addEventListener('change', function () {
             var qq = MAP[nameIn.value.trim()];
-            if (qq && !qqIn.value.trim()) {
-                qqIn.value = qq;
+            if (qq && (!qqIn.value.trim() || qqIn.value === qqIn.defaultValue || qqIn.value === qqIn.dataset.auto)) {
+                qqIn.value = qq; qqIn.dataset.auto = String(qq);
                 qqIn.style.borderColor = '#6bcb77';
                 setTimeout(function () { qqIn.style.borderColor = ''; }, 1200);
             }
@@ -439,6 +107,5 @@
     });
 })();
 </script>
-<script src="/static/js/csrf.js"></script>
-</body>
-</html>
+
+{% endblock %}

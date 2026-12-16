@@ -1,398 +1,55 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>用户管理 · 小秋的垃圾站</title>
-    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/font.css') }}">
-    <style>
-        body {
-            margin: 0;
-            min-height: 100vh;
-            padding: 20px 16px 60px;
-            box-sizing: border-box;
-            background: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, .3)),
-                        url("{{ url_for('static', filename='img/background.png') }}") center/cover no-repeat fixed;
-            font-family: "筑紫A圆体D", system-ui, sans-serif;
-            color: #1f1f1f;
-        }
+{% extends "_manage.html" %}
+{% set page = 'users_admin' %}
+{% set title = '用户管理' %}
+{% block subtitle %}{{ items|length }} 个账号 · {{ pending|length }} 条待审{% endblock %}
+{% block link %}<a class="btn" href="{{ url_for('account') }}">个人设置 ↗</a>{% endblock %}
+{% block content %}
+{% if pending %}
+    <div class="table-wrap pending-wrap">
+        <div class="pending-head">
+            <h2>待审核的注册申请</h2>
+            <span class="tag">{{ pending|length }} 个</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:56px">ID</th>
+                    <th>用户名</th>
+                    <th>QQ</th>
+                    <th>昵称</th>
+                    <th>申请时间</th>
+                    <th style="width:300px">审核</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for it in pending %}
+                <tr>
+                    <td class="meta">#{{ it.id }}</td>
+                    <td><span class="uname">{{ it.username }}</span></td>
+                    <td class="meta">{{ it.qq_id or '—' }}</td>
+                    <td class="meta">{{ it.nickname or '—' }}</td>
+                    <td class="meta">{{ it.created_at.strftime('%m-%d %H:%M') if it.created_at else '—' }}</td>
+                    <td>
+                        <div class="act">
+                            <select aria-label="审批身份" class="role-sel" id="role-{{ it.id }}">
+                                <option value="member">成员</option>
+                                <option value="admin">管理员</option>
+                                <option value="owner">群主</option>
+                            </select>
+                            <button class="btn mini" type="button" onclick="approveUser({{ it.id }})">通过</button>
+                            <button class="btn mini danger" type="button"
+                                    data-name="{{ it.username }}" onclick="rejectUser({{ it.id }}, this.dataset.name)">拒绝</button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
 
-        .wrap { width: min(1000px, 100%); margin: 0 auto; }
-
-        .bar {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            flex-wrap: wrap;
-            padding: 14px 20px;
-            border-radius: 18px;
-            background: rgba(255, 255, 255, .78);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, .66);
-            box-shadow: rgb(0 0 0 / 0.12) 0px 8px 28px 0px;
-        }
-
-        .bar h1 { margin: 0; font-size: 1.05rem; letter-spacing: 3px; }
-        .bar .count { font-size: .78rem; color: #7d838c; }
-        .bar-right { margin-left: auto; display: flex; gap: 10px; }
-
-        .btn {
-            display: inline-block;
-            padding: 8px 18px;
-            font-family: inherit;
-            font-size: .82rem;
-            color: #333;
-            text-decoration: none;
-            border: 1px solid rgba(0, 0, 0, .07);
-            border-radius: 12px;
-            background: rgba(255, 255, 255, .6);
-            box-shadow: rgb(0 0 0 / 0.08) 0px 3px 12px 0px;
-            cursor: pointer;
-            transition: all .3s ease;
-        }
-
-        .btn:hover { background: #789bfa71; box-shadow: 0 0 18px #e6b5e6; }
-
-        .btn.danger { color: #b42318; border-color: rgba(180, 35, 24, .18); }
-        .btn.danger:hover { color: #fff; background: #e53e3e; box-shadow: 0 0 18px rgba(229, 62, 62, .45); }
-
-        .btn.mini { padding: 5px 12px; font-size: .74rem; }
-        .btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
-        .btn:disabled:hover { background: rgba(255, 255, 255, .6); color: #b42318; box-shadow: none; }
-
-        .flash-wrap { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
-
-        .flash {
-            padding: 11px 16px;
-            font-size: .82rem;
-            line-height: 1.6;
-            border-radius: 12px;
-            border-left: 4px solid #999;
-            background: rgba(255, 255, 255, .8);
-            backdrop-filter: blur(16px);
-            box-shadow: rgb(0 0 0 / 0.1) 0px 6px 20px 0px;
-        }
-
-        .flash-success { border-left-color: #38a169; background: rgba(237, 250, 242, .92); }
-        .flash-warning { border-left-color: #d69e2e; background: rgba(255, 250, 235, .92); }
-        .flash-error   { border-left-color: #e53e3e; background: rgba(255, 241, 241, .94); }
-
-        .table-wrap {
-            margin-top: 14px;
-            border-radius: 18px;
-            background: rgba(255, 255, 255, .82);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, .66);
-            box-shadow: rgb(0 0 0 / 0.12) 0px 10px 32px 0px;
-            overflow-x: auto;
-        }
-
-        table { width: 100%; border-collapse: collapse; font-size: .8rem; }
-
-        thead th {
-            padding: 12px 12px;
-            text-align: left;
-            font-size: .76rem;
-            color: #4b5563;
-            white-space: nowrap;
-            background: rgba(246, 247, 251, .97);
-            border-bottom: 1px solid rgba(0, 0, 0, .07);
-        }
-
-        tbody td {
-            padding: 12px;
-            border-bottom: 1px solid rgba(0, 0, 0, .05);
-            vertical-align: middle;
-        }
-
-        tbody tr:last-child td { border-bottom: none; }
-        tbody tr:hover { background: rgba(120, 155, 250, .07); }
-        tbody tr.is-off { opacity: .6; }
-
-        .uname { font-weight: 700; color: #111; }
-        .meta { font-size: .74rem; color: #7d838c; white-space: nowrap; }
-
-        .tag {
-            display: inline-block;
-            padding: 3px 10px;
-            font-size: .7rem;
-            border-radius: 999px;
-            background: rgba(0, 0, 0, .06);
-            color: #4b5563;
-        }
-
-        .tag.admin { background: rgba(56, 161, 105, .16); color: #276749; font-weight: 700; }
-        .tag.off { background: rgba(229, 62, 62, .14); color: #9b2c2c; }
-        .tag.me { background: rgba(120, 155, 250, .2); color: #33479c; }
-
-        .tag.dev {
-            margin-left: 6px;
-            background: linear-gradient(135deg, #789bfa, #b48ce0);
-            color: #fff;
-            font-weight: 700;
-            box-shadow: 0 2px 8px rgba(120, 155, 250, .45);
-        }
-
-        .act { display: flex; gap: 6px; flex-wrap: wrap; }
-
-        .empty { padding: 44px 20px; text-align: center; color: #7d838c; font-size: .86rem; }
-
-        /* 待审核区块 */
-        .pending-wrap {
-            margin-top: 14px;
-            border: 1px solid rgba(214, 158, 46, .45);
-            box-shadow: rgb(0 0 0 / 0.12) 0px 10px 32px 0px, 0 0 0 3px rgba(214, 158, 46, .12);
-        }
-
-        .pending-head {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 14px 18px;
-            background: rgba(255, 250, 235, .95);
-            border-bottom: 1px solid rgba(214, 158, 46, .25);
-        }
-
-        .pending-head h2 {
-            margin: 0;
-            font-size: .92rem;
-            letter-spacing: 1px;
-            color: #8a6100;
-        }
-
-        .pending-head h2::before {
-            content: '';
-            display: inline-block;
-            width: 4px;
-            height: 14px;
-            margin-right: 8px;
-            vertical-align: -2px;
-            border-radius: 2px;
-            background: linear-gradient(#f6c453, #d69e2e);
-        }
-
-        .role-sel {
-            padding: 5px 8px;
-            font-family: inherit;
-            font-size: .74rem;
-            color: #333;
-            border: 1px solid rgba(0, 0, 0, .1);
-            border-radius: 9px;
-            background: rgba(255, 255, 255, .9);
-            cursor: pointer;
-        }
-
-        /* ---- 入群收录 ---- */
-        .intake {
-            margin-top: 18px;
-            padding: 20px 22px;
-            border-radius: 16px;
-            background: rgba(255, 255, 255, .8);
-            border: 1px solid rgba(0, 0, 0, .07);
-            box-shadow: 0 6px 22px rgb(0 0 0 / .08);
-        }
-
-        .intake h2 {
-            margin: 0 0 4px;
-            font-size: 1rem;
-            letter-spacing: 2px;
-        }
-
-        .intake .sub {
-            margin: 0 0 16px;
-            font-size: .74rem;
-            color: #8d9299;
-        }
-
-        .intake-row {
-            display: grid;
-            grid-template-columns: repeat(3, 210px);
-            gap: 28px 46px;
-            align-items: end;
-            justify-content: start;
-        }
-
-        .intake-field { min-width: 0; }
-
-        .intake-field label {
-            display: block;
-            margin-bottom: 6px;
-            font-size: .72rem;
-            color: #6b7280;
-        }
-
-        .intake-field input,
-        .intake-field select {
-            width: 100%;
-            padding: 9px 12px;
-            font-family: inherit;
-            font-size: .84rem;
-            color: #1f1f1f;
-            background: rgba(255, 255, 255, .95);
-            border: 1px solid rgba(0, 0, 0, .1);
-            border-radius: 10px;
-            outline: none;
-            transition: border-color .25s ease, box-shadow .25s ease;
-        }
-
-        .intake-field input:focus,
-        .intake-field select:focus {
-            border-color: rgba(120, 155, 250, .6);
-            box-shadow: 0 0 0 3px #789bfa52;
-        }
-
-        .intake-btn {
-            justify-self: end;
-            align-self: end;
-            padding: 11px 30px;
-            white-space: nowrap;
-            font-family: inherit;
-            font-size: .84rem;
-            font-weight: 700;
-            letter-spacing: 2px;
-            color: #fff;
-            border: none;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #789bfa, #b48ce0);
-            box-shadow: 0 4px 16px rgb(120 155 250 / .45);
-            cursor: pointer;
-            transition: all .3s ease;
-        }
-
-        .intake-btn:hover { box-shadow: 0 6px 22px rgb(120 155 250 / .6); }
-
-        .intake-stat {
-            margin-top: 14px;
-            font-size: .74rem;
-            color: #8d9299;
-        }
-
-        .intake-stat b { color: #33479c; font-size: .86rem; }
-
-        .recent {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-top: 10px;
-        }
-
-        .recent span {
-            padding: 3px 10px;
-            font-size: .7rem;
-            border-radius: 999px;
-            background: rgba(120, 155, 250, .12);
-            color: #33479c;
-        }
-
-        .recent span.owner { background: rgba(255, 194, 51, .22); color: #6b4a00; }
-        .recent span.admin { background: rgba(56, 161, 105, .16); color: #276749; }
-
-
-        .pick-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 16px;
-            padding: 10px 14px;
-            border-radius: 12px;
-            background: rgba(120, 155, 250, .08);
-            border: 1px dashed rgba(120, 155, 250, .3);
-        }
-
-        .pick-row label {
-            flex: 0 0 auto;
-            font-size: .74rem;
-            color: #33479c;
-            white-space: nowrap;
-        }
-
-        .pick-row input {
-            flex: 1 1 auto;
-            min-width: 0;
-            padding: 7px 12px;
-            font-family: inherit;
-            font-size: .8rem;
-            background: rgba(255, 255, 255, .95);
-            border: 1px solid rgba(0, 0, 0, .09);
-            border-radius: 9px;
-            outline: none;
-        }
-
-        .pick-row input:focus {
-            border-color: rgba(120, 155, 250, .6);
-            box-shadow: 0 0 0 3px #789bfa52;
-        }
-
-
-        @media (max-width: 900px) {
-            .intake-row { grid-template-columns: repeat(2, 210px); gap: 24px 40px; }
-        }
-
-        @media (max-width: 560px) {
-            .intake-row { grid-template-columns: 1fr; gap: 16px; }
-            .intake-btn { justify-self: stretch; }
-        }
-
-
-        /* ---- 手机端防溢出 ---- */
-        html, body {
-            max-width: 100%;
-            overflow-x: hidden;
-        }
-
-        .wrap { max-width: 100%; }
-
-        .intake,
-        .intake-row,
-        .intake-field,
-        .pick-row,
-        .table-wrap {
-            max-width: 100%;
-            box-sizing: border-box;
-        }
-
-        .intake-field input,
-        .intake-field select,
-        .pick-row input {
-            max-width: 100%;
-            box-sizing: border-box;
-        }
-
-        /* 长文本 / 长 QQ 号不让撑宽 */
-        td, .intake-stat, .pick-row label {
-            word-break: break-word;
-        }
-
-        @media (max-width: 700px) {
-            /* 手机上选择栏改成上下两行 */
-            .pick-row {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 8px;
-            }
-
-            .pick-row label { white-space: normal; }
-
-            /* 表单卡片内边距收一点 */
-            .intake { padding: 16px 14px; }
-
-            .intake-stat { font-size: .7rem; }
-        }
-
-    </style>
-</head>
-<body>
-<div class="wrap">
-
-    <header class="bar">
-        <h1>用户管理</h1>
-
-    <section class="intake">
-        <h2>入群收录</h2>
+    <details><summary>入群收录 <small>白名单 {{ member_total or 0 }} 人 · 新增或修改</small></summary><section class="intake">
+        
         <p class="sub">手动把新群友加进白名单，加完对方就能用这个 QQ 号注册了</p>
 
 
@@ -426,7 +83,7 @@
                 <div class="intake-field">
                     <label for="m-gtag">群标签</label>
                     <input id="m-gtag" name="group_tag" type="text" maxlength="50"
-                           placeholder="如 女装大佬 / 婴儿车">
+                           placeholder="可选">
                 </div>
                 <div class="intake-field">
                     <label for="m-role">身份</label>
@@ -436,7 +93,7 @@
                         <option value="owner">群主</option>
                     </select>
                 </div>
-                <button class="intake-btn" type="submit">收录</button>
+                <button class="intake-btn" type="submit">保存收录</button>
             </div>
         </form>
 
@@ -454,69 +111,10 @@
             {% endfor %}
         </div>
         {% endif %}
-    </section>
-        <span class="count">共 {{ items|length }} 个账号</span>
-        <div class="bar-right">
-            <a class="btn" href="{{ url_for('account') }}">个人设置</a>
-            <a class="btn" href="{{ url_for('manager') }}">返回后台</a>
-        </div>
-    </header>
-
-    {% with msgs = get_flashed_messages(with_categories=true) %}
-    {% if msgs %}
-    <div class="flash-wrap">
-        {% for cat, msg in msgs %}
-        <div class="flash flash-{{ cat }}">{{ msg }}</div>
-        {% endfor %}
-    </div>
-    {% endif %}
-    {% endwith %}
-
-    {% if pending %}
-    <div class="table-wrap pending-wrap">
-        <div class="pending-head">
-            <h2>待审核的注册申请</h2>
-            <span class="tag">{{ pending|length }} 个</span>
-        </div>
-        <table>
-            <thead>
-                <tr>
-                    <th style="width:56px">ID</th>
-                    <th>用户名</th>
-                    <th>QQ</th>
-                    <th>昵称</th>
-                    <th>申请时间</th>
-                    <th style="width:300px">审核</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for it in pending %}
-                <tr>
-                    <td class="meta">#{{ it.id }}</td>
-                    <td><span class="uname">{{ it.username }}</span></td>
-                    <td class="meta">{{ it.qq_id or '—' }}</td>
-                    <td class="meta">{{ it.nickname or '—' }}</td>
-                    <td class="meta">{{ it.created_at.strftime('%m-%d %H:%M') if it.created_at else '—' }}</td>
-                    <td>
-                        <div class="act">
-                            <select class="role-sel" id="role-{{ it.id }}">
-                                <option value="member">成员</option>
-                                <option value="admin">管理员</option>
-                                <option value="owner">群主</option>
-                            </select>
-                            <button class="btn mini" type="button" onclick="approveUser({{ it.id }})">通过</button>
-                            <button class="btn mini danger" type="button"
-                                    onclick="rejectUser({{ it.id }}, '{{ it.username }}')">拒绝</button>
-                        </div>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    {% endif %}
-
-    <div class="table-wrap">
+    </section></details>
+    <div class="table-wrap users">
+        <div class="tools"><h2>账号列表 <span class="cnt">{{ active|length }}</span></h2>
+        <input type="search" class="search" id="lookup" aria-label="搜索账号" placeholder="搜索用户名、昵称或 QQ"></div>
         <table>
             <thead>
                 <tr>
@@ -570,12 +168,12 @@
                             </button>
 
                             <button class="btn mini" type="button"
-                                    onclick="resetPwd({{ it.id }}, '{{ it.username }}')">
+                                    data-name="{{ it.username }}" onclick="resetPwd({{ it.id }}, this.dataset.name)">
                                 重置密码
                             </button>
 
                             <button class="btn mini danger" type="button"
-                                    onclick="delUser({{ it.id }}, '{{ it.username }}')"
+                                    data-name="{{ it.username }}" onclick="delUser({{ it.id }}, this.dataset.name)"
                                     {{ 'disabled' if is_me else '' }}>
                                 删除
                             </button>
@@ -585,10 +183,21 @@
                 {% endfor %}
             </tbody>
         </table>
-    </div>
-
-</div>
-
+    <div class="empty" id="none" hidden>没有符合条件的账号</div></div>
+<script>
+const rows=[...document.querySelectorAll('.users tbody tr')];
+const search=document.querySelector('#lookup');
+function lookup(){
+ const q=search.value.trim().toLowerCase();
+ rows.forEach(row=>row.hidden=![1,2,3].some(i=>row.cells[i].textContent.toLowerCase().includes(q)));
+ document.querySelector('#none').hidden=rows.some(row=>!row.hidden);
+}
+document.querySelectorAll('table').forEach(table=>{
+ const labels=[...table.querySelectorAll('th')].map(th=>th.textContent);
+ table.querySelectorAll('tbody tr').forEach(row=>[...row.cells].slice(0,-1).forEach((cell,i)=>cell.dataset.col=labels[i]));
+});
+search.addEventListener('input',lookup);lookup();
+</script>
 <form id="act-form" method="post" style="display:none;">
     <input type="hidden" name="new_password" id="act-pwd" value="">
     <input type="hidden" name="role" id="act-role" value="">
@@ -693,6 +302,5 @@
     });
 })();
 </script>
-<script src="/static/js/csrf.js"></script>
-</body>
-</html>
+
+{% endblock %}

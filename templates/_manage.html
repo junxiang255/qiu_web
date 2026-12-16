@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{{ title }} · 小秋的垃圾站</title>
+<link rel="icon" href="/static/img/favicon.ico"><link rel="stylesheet" href="/static/css/font.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(130deg,#fff7fa,#f2f7ff 85%) fixed;color:#19385c;font:16px/1.55 "筑紫A圆体D",system-ui,sans-serif;min-height:100vh}
+header{background:white;border-bottom:1px solid #e0eaf5}
+nav,main{width:min(1150px,93%);margin:auto}
+nav,.brand,.tabs,.tabs a,.title,.row,.toolbar,.act,.act-row,.acts,.actions,.pending-head,.rank-row,.checkbox,.tags,.recent{display:flex;align-items:center;gap:10px}
+nav{height:75px;justify-content:space-between}
+a,button{color:inherit;text-decoration:none;font:inherit;cursor:pointer;transition:.18s}
+a:hover{color:#066adc}
+.brand{font-size:20px;font-weight:bold}
+.brand img{width:41px;border-radius:50%}
+.tabs{gap:8px}
+.tabs a,.back{padding:10px 14px;color:#476484;font-size:15px;border-radius:12px;gap:7px}
+.tabs a[aria-current],.tabs a:hover,.back:hover{background:#ebf4ff;color:#096cda}
+.tabs a[aria-current]{font-weight:bold}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+main{padding:26px 0 50px}
+h1,h2,h3,p{margin:0}h1{font-size:28px}h2{font-size:20px}h3{font-size:18px}
+.title{justify-content:space-between;padding:22px 29px;border-radius:21px;margin-bottom:21px;background:linear-gradient(95deg,#fff 2%,#fff8fbf5 30%,#fffafcd1 44%,transparent 70%),url('/static/img/qiu-sakura.webp') center 27%/cover;box-shadow:0 6px 28px #1b406408}
+.title p,.hint,.sub,.meta,.rank-qq,.desc,.intake-stat{color:#57708c;font-size:14px}
+.title p{margin-top:3px}
+.card,.board,.editor,.item,.table-wrap,#bulk-form,details,.flash{background:white;border-radius:20px;box-shadow:0 6px 24px #36598009;border:1px solid #dfe9f4;overflow:hidden}
+.board,.editor,.intake{padding:26px}
+.board h2,.editor h2,.sec,.pending-head h2{display:flex;align-items:center;gap:10px}
+.board h2:before,.editor h2:before,.sec:before,.pending-head h2:before{content:"";width:5px;height:18px;border-radius:4px;background:#4094fa}
+.flash,.empty,.rank-empty{padding:20px;text-align:center;color:#547190}
+.flash{margin-bottom:15px}.error,.flash-error{color:#b13352}
+input,select{font:inherit;font-size:14px;color:inherit;min-width:0;border:1px solid #d6e2f1;border-radius:11px;padding:11px 12px;background:#fbfdff}
+input[type=checkbox]{width:17px;height:17px;accent-color:#1276df;cursor:pointer;flex:none}
+input:focus,select:focus,:focus-visible{outline:3px solid #b6daff;outline-offset:1px}
+.btn,.intake-btn{font-size:14px;font-weight:600;display:inline-flex;justify-content:center;align-items:center;padding:9px 15px;min-height:39px;background:#edf5ff;color:#1d64b4;border:0;border-radius:10px;white-space:nowrap}
+.title .btn{background:white;box-shadow:0 4px 20px #23416c24}
+.primary,.ok,.intake-btn,.title .primary{background:#0b70de;color:white}
+.mini,.acts .btn,.act select{padding:7px 10px;min-height:34px;font-size:13px;border-radius:9px}
+.danger,.no,.off,.warn{color:#bd3555!important;background:#fff0f3!important}
+.btn:hover:not(:disabled),.intake-btn:hover{filter:brightness(.95);transform:translateY(-1px)}
+button:disabled{opacity:.45;cursor:not-allowed}
+[hidden],.is-hidden{display:none!important}
+.columns{display:grid;grid-template-columns:36% 1fr;gap:20px;align-items:start}
+.rank-row{gap:16px;padding:22px 0;border-bottom:1px solid #edf2f8}
+.rank-row:last-child{border:0;padding-bottom:5px}
+.rank-avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#f2f6ff}
+.rank-info{min-width:0;overflow-wrap:anywhere}.rank-name{font-size:18px;font-weight:bold}
+.rank-no{width:32px;line-height:32px;border-radius:11px;text-align:center;font:bold 19px/32px system-ui}
+.r1,.pinned,.pin.on{background:#fff2cd;color:#ad6200}.r2{background:#e6f2ff;color:#256aba}.r3{background:#ffe9df;color:#ba6036}
+.slot{display:grid;grid-template-columns:70px 1fr 1fr;gap:12px;align-items:center;margin-top:18px}
+.slot .tag{text-align:center;font-size:14px}
+.hint{margin-top:18px}.actions{justify-content:end;margin-top:21px}
+.editor{position:relative}.clear{position:absolute;bottom:26px;left:26px}
+.sec{margin:21px 0 14px}.cnt,.tag,.tags span,.recent span{font-size:13px;background:#eaf3ff;padding:3px 9px;color:#265f9d;display:inline-block;border-radius:8px;white-space:nowrap}
+.list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.item{display:flex;flex-direction:column;position:relative}
+.item .thumb{background:#f4f6fb}.thumb a{display:block}.item img{display:block;width:100%;height:210px;object-fit:contain}
+.body{padding:17px;display:flex;flex-direction:column;flex:1;overflow-wrap:anywhere;gap:6px}
+.tags,.recent,.acts,.toolbar,.actions{flex-wrap:wrap;gap:7px}.acts{margin-top:auto;padding-top:9px}
+.is-pinned:before{content:'已置顶';position:absolute;left:10px;top:10px;background:#ffedbd;color:#8c5200;padding:4px 10px;border-radius:9px;font-size:13px}
+.toolbar,.pending-head{padding:18px 20px;gap:13px;flex-wrap:wrap}
+.toolbar{color:#54708e;font-size:14px}.search{flex:1;min-width:160px;max-width:450px}.sel-info{margin-left:auto}
+#bulk-form .table-wrap{border:0;border-radius:0}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+th,td{text-align:left;padding:14px 10px;overflow-wrap:anywhere}
+th{color:#526f8c;font-weight:500;background:#f4f8fe}
+td{border-top:1px solid #ecf1f8}
+tbody tr:hover{background:#fbfdff}tr.is-checked{background:#ecf6ff}
+.c-check{width:50px;text-align:center}.c-img{width:90px}.c-img img,.noimg{display:block;width:70px;height:60px;object-fit:cover;border-radius:10px;background:#f2f6fa;text-align:center;line-height:60px}
+.c-act{width:223px}
+#bulk-form th:nth-child(4),#bulk-form th:nth-child(5){width:11%}
+.work,.uname{font-weight:bold;font-size:15px}
+.id-badge{font-size:12px;color:#6683a1}
+.content{color:#59718b;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.act,.act-row{gap:5px;flex-wrap:wrap}
+.pending-wrap,details{margin-bottom:19px}
+summary{padding:18px 22px;cursor:pointer;font-weight:bold;color:#1765bb}
+summary small{font-weight:400;margin-left:12px;color:#587491}
+.intake{padding-top:0}.pick-row{margin:15px 0}.pick-row input{display:block;width:min(100%,420px)}
+.intake-row{display:grid;align-items:end;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr)) auto}
+.intake-row input,.intake-row select{width:100%}.intake label{font-size:14px;display:block;margin-bottom:5px}.intake-stat{margin:15px 0 7px}
+.intake-btn{min-height:45px}.recent span,.tags span{white-space:normal;overflow-wrap:anywhere}
+.tag.dev{background:linear-gradient(105deg,#e2ecff,#ffeff8,#ffefdf);color:#3c548d;border-bottom:2px solid #789bfa}
+.tag.admin,.tag.me,.users td:nth-child(6) .tag{background:#e5f9f2;color:#117356}
+.users td .tag{margin:2px 0;padding:2px 6px}.users .act .btn{padding:7px}
+.users th:last-child{width:292px!important}.users th:nth-child(5){width:110px!important}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 20px;flex-wrap:wrap}
+@media(max-width:1050px){
+nav{height:auto;flex-wrap:wrap;gap:3px;padding:10px 0}.tabs{order:3;flex-basis:100%;justify-content:space-between}.tabs a{flex:1;justify-content:center}
+.columns{grid-template-columns:1fr}.list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.intake-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+table,tbody{display:block}thead{display:none}tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;border-top:1px solid #e5edf6;padding:17px}
+td{border:0;padding:0;min-width:0}td:last-child{grid-column:1/-1;width:auto}.act,.act-row{margin-top:6px}
+td[data-col]:before{content:attr(data-col);display:block;font-size:12px;color:#72859c}
+#bulk-form tr{grid-template-columns:24px 70px minmax(0,1fr);align-items:center;gap:8px}
+.c-check,.c-img{width:auto}#bulk-form td:nth-child(n+4){grid-column:2/-1}
+#bulk-form td:nth-child(5){font-size:13px}
+.mini,.act select,.acts .btn{min-height:40px}
+}
+@media(max-width:660px){
+.brand{font-size:17px}.brand img{width:34px}.back{font-size:14px;padding:7px}
+main{padding-top:13px}.tabs{gap:2px;margin-top:7px}.tabs a{padding:8px 0;flex-direction:column;font-size:13px;gap:3px}
+.title{padding:18px 14px;background-position:63% 24%;background-image:linear-gradient(90deg,#fff7fb 2%,#fff9fbe0 37%,transparent 87%),url('/static/img/qiu-sakura.webp');min-height:109px}
+h1{font-size:22px}h2{font-size:18px}.title p{max-width:190px;font-size:13px}.title .btn{padding:9px 10px;font-size:13px}
+.columns{gap:14px}.board,.editor,.intake{padding:16px}.clear{left:16px;bottom:16px}.rank-row{padding:12px 0}.rank-avatar{width:43px;height:43px}.slot{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.slot .tag{grid-column:1/-1;justify-self:start}
+.list{grid-template-columns:1fr}.intake-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+.toolbar,.tools,.pending-head{padding:14px;gap:8px}.toolbar .search,.tools .search{order:-1;flex-basis:100%}.tools .search{order:1}
+.checkbox{gap:3px}.toolbar .btn{font-size:13px;padding:8px}.sel-info{font-size:12px}
+summary{padding:15px}.intake input{padding:10px}.recent{max-height:130px;overflow:auto}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header><nav>
+<a class="brand" href="/index.html"><img src="/static/img/qun_avatar.jpg" alt="">小秋の垃圾桶</a>
+<div class="tabs">
+{% for key,label,d in [
+('manager','本周乐色王','M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 6 5 6m11-6h4q0 6-5 6m-5 4v5m-5 1h10'),
+('recworks_admin','作品推荐','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'),
+('manager_art','画作审核','M3 3h18v18H3zM3 17l5-6 4 5 4-6 5 7M9 7h1'),
+('users_admin','用户管理','M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21a7 6 0 0 1 14 0M18 5q6 3 0 6m1 4q3 1 3 5')] %}
+<a href="{{ url_for(key) }}" {% if page==key %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ d }}"/></svg>{{ label }}</a>
+{% endfor %}
+</div><a class="back" href="{{ url_for('admin_home') }}">← 管理后台</a></nav></header>
+<main>
+<div class="title"><div><h1>{{ title }}</h1><p>{% block subtitle %}{% endblock %}</p></div>{% block link %}{% endblock %}</div>
+{% for cat,msg in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}" role="status">{{ msg }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+<script src="/static/js/csrf.js"></script>
+</body></html>
