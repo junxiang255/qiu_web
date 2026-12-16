@@ -361,9 +361,19 @@ function attachFoxChat(root,portrait,react){
  .fox-talk{position:absolute;top:40px;right:0;width:36px;height:36px;border-radius:50%;background:#1076de;color:white;display:grid;place-items:center;box-shadow:0 4px 14px #095dc43b;border:2px solid white}
  .fox-talk:hover{transform:scale(1.08)}
  :host([folded]) .fox-talk,:host([stage]) .fox-talk{display:none}
- .fox-window{box-sizing:border-box;pointer-events:auto;position:fixed;inset:auto min(22vw,300px) 22px auto;margin:0;padding:0;border:1px solid #dce6f5;border-radius:24px;box-shadow:0 16px 64px #17315833;width:min(370px,calc(100vw - 24px));height:min(490px,calc(100dvh - 36px));max-height:none;max-width:none;background:#fafbff;color:#19385c;font:500 15px/1.6 system-ui,"Microsoft YaHei",sans-serif;text-align:left;user-select:text}
+ .fox-window{box-sizing:border-box;pointer-events:auto;position:fixed;inset:auto;margin:0;padding:0;border:1px solid #dce6f5;border-radius:24px;box-shadow:0 16px 64px #17315833;width:min(370px,calc(100vw - 24px));height:min(490px,calc(100dvh - 36px));max-height:none;max-width:none;background:#fafbff;color:#19385c;font:500 15px/1.6 system-ui,"Microsoft YaHei",sans-serif;text-align:left;user-select:text}
  .fox-window[open]{display:flex;flex-direction:column}
- .fox-window::backdrop{background:#18355212}
+ :host([talking]){z-index:1000}
+ .fox-window{z-index:5}
+ .fox-window.slim header{padding:6px 9px;gap:4px}
+ .fox-window.slim header img,.fox-window.slim header small,.fox-window.slim .welcome img,.fox-window.slim .meter{display:none}
+ .fox-window.slim header strong{font-size:15px}
+ .fox-window.slim .compose,.fox-window.slim .messages{padding:6px}
+ .fox-window.slim .send{padding:8px}
+ .fox-window.slim footer{font-size:10px;margin:2px 0 0}
+ .fox-window.slim .messages .welcome{margin:0 auto}
+ .fox-window.slim{overflow:auto}
+ .fox-window.slim .messages{min-height:48px}
  .fox-window header,.fox-window footer,.fox-window form{display:flex;align-items:center;gap:10px}
  .fox-window header{background:linear-gradient(115deg,#ffeff4,#e4f2ff);padding:16px}
  .fox-window header img{flex:none;object-fit:cover;border-radius:50%;width:48px;height:48px;border:2px solid white;background:#fff8fa}
@@ -386,7 +396,7 @@ function attachFoxChat(root,portrait,react){
  .fox-window .send:hover{color:white;background:#035ec1}
  .fox-window .send:disabled{opacity:.55;cursor:wait}
  .fox-window footer{margin-top:7px;justify-content:space-between;color:#627897;font-size:11px}
- @media(max-width:760px),(max-height:520px){.fox-talk{width:32px;height:32px;right:-2px;top:28px}.fox-window{inset:auto 12px 12px auto;height:min(465px,calc(100dvh - 24px))}.fox-window header{padding:10px}.fox-window .messages .welcome{margin-top:4px}.fox-window .messages .welcome img{height:100px}}
+ @media(max-width:760px),(max-height:520px){.fox-talk{width:32px;height:32px;right:-2px;top:28px}.fox-window header{padding:10px}.fox-window .messages .welcome{margin-top:4px}.fox-window .messages .welcome img{height:100px}}
  `;
  root.append(style);
  const box=document.createElement('div');
@@ -394,7 +404,7 @@ function attachFoxChat(root,portrait,react){
  <dialog class="fox-window" aria-label="秋月雾雪 AI 对话">
  <header><img alt=""><div style="flex:1"><strong>秋月雾雪</strong><small>AI 对话 · DeepSeek Flash</small></div><button type="button" class="clear-ai">清空</button><button type="button" aria-label="关闭聊天" class="close-ai">×</button></header>
  <div class="messages" role="log" aria-live="polite"></div>
- <div class="compose"><form><textarea autofocus aria-label="聊天内容" rows="1" maxlength="500" placeholder="想聊点什么？"></textarea><button type="submit" class="send">发送</button></form>
+ <div class="compose"><form><textarea aria-label="聊天内容" rows="1" maxlength="500" placeholder="想聊点什么？"></textarea><button type="submit" class="send">发送</button></form>
  <footer><span>消息发往 DeepSeek，请勿输入隐私信息。</span><span class="meter">0/500</span></footer></div></dialog>`;
  root.append(box);
  const q=s=>box.querySelector(s),dialog=q('dialog'),log=q('.messages'),input=q('textarea'),send=q('.send');
@@ -410,11 +420,46 @@ function attachFoxChat(root,portrait,react){
    log.innerHTML='<div class="welcome"><img alt="" src="/static/img/qiu-fox-v2.webp">和秋月雾雪聊聊吧<br><small>仅登录后可用，刷新页面会清空对话。</small></div>';
  }
  reset();
- q('.fox-talk').onclick=()=>{dialog.showModal();input.focus()};
- q('.clear-ai').onclick=()=>{reset();input.focus()};
- q('.close-ai').onclick=()=>dialog.close();
- dialog.onclick=e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()}};
- window.addEventListener('pagehide',()=>{dialog.close();reset()});
+ const host=root.host,talk=q('.fox-talk');
+ let side='';
+ const bound=(x,a,b)=>Math.max(a,Math.min(b,x));
+ function dock(){
+   if(!dialog.open||host.hidden)return;
+   const v=window.visualViewport,b=host.getBoundingClientRect();
+   const w=Math.min(v?.width||innerWidth,document.documentElement.clientWidth);
+   const h=v?.height||innerHeight,pad=8,gap=14;
+   const L=(v?.offsetLeft||0)+pad,T=(v?.offsetTop||0)+pad,R=L+w-2*pad,B=T+h-2*pad;
+   const room={left:b.left-gap-L,right:R-b.right-gap,above:b.top-gap-T,below:B-b.bottom-gap};
+   const best=(a,c,min)=>[a,c].includes(side)&&room[side]>=min?side:room[a]>=room[c]?a:c;
+   const horizontal=best('left','right',342),vertical=best('above','below',340);
+   const wide=room[horizontal]>=315;
+   const across=wide||room[vertical]<254&&room[horizontal]/300>room[vertical]/290;
+   side=across?horizontal:vertical;
+   const width=Math.max(1,Math.min(370,R-L,across?room[side]:Infinity));
+   const height=Math.max(1,Math.min(490,B-T,across?Infinity:room[side]));
+   const x=across?(side==='left'?b.left-gap-width:b.right+gap):b.left+(b.width-width)/2;
+   const y=across?b.bottom-height:(side==='above'?b.top-gap-height:b.bottom+gap);
+   dialog.dataset.side=side;
+   dialog.classList.toggle('slim',width<300||height<300);
+   Object.assign(dialog.style,{inset:'auto',width:width+'px',height:height+'px',
+     left:bound(x,L,R-width)+'px',top:bound(y,T,B-height)+'px'});
+ }
+ function closeChat(){
+   dialog.close();side='';host.removeAttribute('talking');talk.setAttribute('aria-expanded','false');
+ }
+ talk.setAttribute('aria-expanded','false');
+ talk.onclick=()=>{
+   if(dialog.open){closeChat();return}
+   host.setAttribute('talking','');talk.setAttribute('aria-expanded','true');
+   dialog.show();dock();log.scrollTop=log.scrollHeight;
+   if(!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true});
+ };
+ q('.close-ai').onclick=closeChat;
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dialog.open)closeChat()});
+ window.addEventListener('pagehide',()=>{closeChat();reset()});
+ window.visualViewport?.addEventListener('resize',dock);
+ window.visualViewport?.addEventListener('scroll',dock);
+ new ResizeObserver(dock).observe(host);
  input.oninput=count;
  input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();q('form').requestSubmit()}};
  q('form').onsubmit=async e=>{
@@ -442,6 +487,7 @@ function attachFoxChat(root,portrait,react){
      if(ctrl===pending){pending=null;send.disabled=false;count();log.scrollTop=log.scrollHeight}
    }
  };
+ return {dock,closeChat};
 }
 
 
@@ -625,7 +671,9 @@ async function mountFox(host,source,preview=false){
     if(!raf&&(!quiet||!note.hidden||(mode!=='normal'&&mode!=='sleep')))raf=requestAnimationFrame(run)
   }
   function schedule(){prev=-100;if(!raf)raf=requestAnimationFrame(run)}
+  let chatPanel;
   function toggle(value,fromUser){
+    if(value)chatPanel?.closeChat();
     folded=value;host.toggleAttribute('folded',folded);
     for(const el of [canvas,ctrl,figure,$('.base'),$('.adjust')])el.hidden=folded;
     mini.hidden=!folded;hush();reset();schedule();
@@ -638,7 +686,7 @@ async function mountFox(host,source,preview=false){
   function reset(){
     drag=null;host.style.left=host.style.top=host.style.bottom=host.style.right='';
     host.style.setProperty('--magnify',stage||folded?1:scale);later();
-    layoutNote()
+    layoutNote();chatPanel?.dock()
   }
   function follow(x,y,type='mouse'){
     if(drag||folded||quiet||suspend)return;
@@ -661,7 +709,7 @@ async function mountFox(host,source,preview=false){
   }
   figure.onpointerdown=e=>{
     if(e.button!==0||!e.isPrimary)return;
-    moved=false;const b=host.getBoundingClientRect();
+    e.preventDefault();moved=false;const b=host.getBoundingClientRect();
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,b};figure.setPointerCapture(e.pointerId)
   };
   figure.onpointermove=e=>{
@@ -672,7 +720,7 @@ async function mountFox(host,source,preview=false){
     const dx=clamp(b.x+x,0,innerWidth-b.width),dy=clamp(b.y+y,8,innerHeight-b.height-6);
     const cur=host.getBoundingClientRect();
     host.style.left=(host.offsetLeft+dx-cur.left)+'px';host.style.top=(host.offsetTop+dy-cur.top)+'px';
-    host.style.bottom=host.style.right='auto'
+    host.style.bottom=host.style.right='auto';chatPanel?.dock()
   };
   figure.onlostpointercapture=()=>{drag=null;later()};
   $('.adjust').onclick=()=>{
@@ -686,7 +734,7 @@ async function mountFox(host,source,preview=false){
   function motion(){quiet=reduced.matches||manualPause||(!preview&&(read('qiu.hero.still')||!!document.querySelector('.hero.still')));schedule()}
   function avoid(){
     host.hidden=!stage&&!!document.querySelector('dialog[open],:fullscreen,textarea:focus,input:focus:not([type=range]),select:focus,[contenteditable=true]:focus');
-    schedule()
+    chatPanel?.dock();schedule()
   }
   reduced.addEventListener('change',motion);document.addEventListener('visibilitychange',schedule);
   document.addEventListener('focusin',avoid);document.addEventListener('focusout',()=>setTimeout(avoid,0));
@@ -699,7 +747,7 @@ async function mountFox(host,source,preview=false){
     faceIcon.width=faceIcon.height=192;
     const side=asset.width*0.47;
     faceIcon.getContext('2d').drawImage(asset,(asset.width-side)/2,0,side,side,0,0,192,192);
-    attachFoxChat(root,faceIcon.toDataURL('image/png'),()=>set('happy','hand',false));
+    chatPanel=attachFoxChat(root,faceIcon.toDataURL('image/png'),()=>set('happy','hand',false));
     observe(document);
     const hero=document.querySelector('.hero');
     if(hero)new MutationObserver(motion).observe(hero,{attributes:true,attributeFilter:['class']});
