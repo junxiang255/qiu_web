@@ -44,7 +44,31 @@ def reserve(uid):
         db.execute('INSERT INTO calls VALUES (?,?)', (uid, now))
 
 
+NAV_PROMPT = """你是小秋の垃圾桶的看板娘秋月雾雪。正常聊天直接用中文回答。
+仅当用户希望你带路或打开本站页面时，单独输出 JSON 对象 {"kind":"work","name":"hanser"}。
+kind 可为 work（作品推荐中的作品标题）、profile（群友昵称）、page（页面名）。
+页面名仅限：首页、作品推荐、画家专区、二创专区、聊天室、留言板、签到、本周乐色王、开发人员、全部入口。
+例如“想瞅瞅群友安利的 hanser，带个路呗”是 work；“去留言的地方”是 page 留言板。
+只提及、询问、否定、指代不明时不导航。禁止输出操作命令或链接，不执行签到、删除、发帖等操作。"""
+
+
+def nav_hint(reply):
+    try:
+        nav = json.loads(reply)
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(nav, dict) or nav.get('kind') not in ('work', 'profile', 'page'):
+        return None
+    name = nav.get('name')
+    if not isinstance(name, str) or not 1 <= len(name.strip()) <= 100 or not name.isprintable():
+        return None
+    return {'kind': nav['kind'], 'name': name.strip()}
+
+
+
+
 def complete(messages):
+    messages = [dict(role="system", content=NAV_PROMPT)] + messages
     token = KEY.read_text(encoding='ascii').strip()
     if not token:
         raise ValueError()
@@ -66,8 +90,8 @@ def complete(messages):
 def register(app):
     @app.post('/api/fox/chat')
     def fox_chat():
-        def send(code, text):
-            response = jsonify(**({'reply':text} if code==200 else {'error':text}))
+        def send(code, text, **extra):
+            response = jsonify(**({'reply':text, **extra} if code==200 else {'error':text}))
             response.headers['Cache-Control']='private, no-store'
             return response, code
         if not g.user:
@@ -98,6 +122,9 @@ def register(app):
                     return send(429,limit)
                 status, reply = complete(messages)
             if reply:
+                nav = nav_hint(reply)
+                if nav:
+                    return send(200, '要我带你去这里吗？', navigation=nav)
                 return send(200,reply)
             app.logger.warning('fox chat: provider HTTP %s',status)
         except Exception as exc:

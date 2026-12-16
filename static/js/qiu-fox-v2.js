@@ -444,19 +444,48 @@ function attachFoxChat(root,portrait,react){
    Object.assign(dialog.style,{inset:'auto',width:width+'px',height:height+'px',
      left:bound(x,L,R-width)+'px',top:bound(y,T,B-height)+'px'});
  }
+ const pages=new Map(Object.entries({
+   '首页':'/','作品推荐':'/RecWorks.html','画家专区':'/art','二创专区':'/fanwork',
+   '聊天室':'/chat','留言板':'/guestbook','签到':'/checkin','本周乐色王':'/ew.html',
+   '开发人员':'/devs.html','全部入口':'/nav'
+ }));
+ function intent(text){
+   const m=text.match(/^(?:秋月雾雪[，, ]*)?(?:请)?(?:帮我|给我)?(?:打开|进入|带我去看?|查看|去看看?|回到)\s*(.+?)[吧。！!]*$/u);
+   if(!m)return;
+   const s=m[1].trim();
+   if(pages.has(s))return {kind:'page',name:s};
+   const work=s.match(/^(?:作品推荐(?:页)?(?:里面的|里的|中的|下的|里|中|的|[:：])?\s*|作品[:： ]\s*|《)(.+?)》?$/u);
+   if(work)return {kind:'work',name:work[1].replace(/^《|》$/g,'').trim()};
+   const user=s.match(/^[「“]?(.{1,48}?)[」”]?\s*的(?:个人)?主页$/u);
+   if(user)return {kind:'profile',name:user[1].trim()};
+   if(/^打开/.test(text))return {kind:'work',name:s,guess:true};
+ }
  let guiding=null;
- async function guideProfile(text,out,ctrl){
-   const match=text.match(/^(?:秋月雾雪[，, ]*)?(?:请)?(?:帮我|给我)?(?:打开|进入|带我去看?|查看|去看看?)\s*[「“]?(.{1,48}?)[」”]?\s*的(?:个人)?主页[吧。！!]*$/u);
-   if(!match)return false;
-   const name=match[1].trim(),signal=ctrl.signal;
+ async function guideProfile(text,out,ctrl,action=intent(text)){
+   if(!action)return false;
+   const {kind,name}=action,signal=ctrl.signal;
+   const profile=kind==='profile',work=kind==='work';
+   if(!name||(!profile&&!work&&!pages.has(name)))return false;
+   const label=profile?name+' 的个人主页':work?'《'+name+'》':name;
    guiding=ctrl;
    let layer,hide,highlight;
    const cancel=()=>ctrl.abort();
    const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms)).then(()=>signal.throwIfAborted());
    try{
-     out.textContent='正在群友名册里找 '+name+'…';
-     const ids=new Set();
-     for(let i=1;;i++){
+     out.textContent='正在查找 '+label+'…';
+     const ids=new Set(),authors=new Map();
+     if(work){
+       const res=await fetch('/static/data/recworks.json',{signal,redirect:'error',cache:'no-cache'});
+       if(!res.ok)throw Error();
+       const data=await res.json();
+       const norm=s=>String(s).normalize('NFKC').trim().toLowerCase();
+       for(const item of data.items||data){
+         if(norm(item.work_name)===norm(name)&&/^[1-9]\d*$/.test(String(item.id))){
+           ids.add(String(item.id));authors.set(String(item.id),item.qq_name||'');
+         }
+       }
+     }else if(!profile)ids.add('page');
+     else for(let i=1;;i++){
        const res=await fetch('/api/users/list?page='+i+'&per_page=60',{signal,redirect:'error',credentials:'same-origin'});
        if(!res.ok)throw Error();
        const data=await res.json();
@@ -467,22 +496,23 @@ function attachFoxChat(root,portrait,react){
        if(i>=10)throw Error();
      }
      signal.throwIfAborted();
-     if(!ids.size){out.textContent='名册里没找到「'+name+'」，请确认完整昵称。';return true}
-     const url=id=>location.origin+'/u/'+id;
+     if(!ids.size&&action.guess)return false;
+     if(!ids.size){out.textContent='没找到「'+name+'」，请确认完整名称。';return true}
+     const url=id=>location.origin+(profile?'/u/'+id:work?'/works/'+id:pages.get(name));
      function choice(id){
        const a=document.createElement('a');
-       a.href=url(id);a.textContent=name+' · #'+id+' ↗';
+       a.href=url(id);a.textContent=label+(id==='page'?'':' · '+(authors.get(id)||'')+' #'+id)+' ↗';
        a.style.cssText='display:block;color:#0866cf;padding:9px 6px;overflow-wrap:anywhere;font-weight:bold';
        out.append(a);return a;
      }
      if(ids.size>1){
-       out.textContent='有同名群友，请选一个主页：';
+       out.textContent='找到多个结果，请选一个：';
        ids.forEach(choice);return true;
      }
      const id=[...ids][0],dest=url(id);
-     if(location.pathname==='/u/'+id){out.textContent='这里就是'+name+'的个人主页啦。';return true}
-     const card=[...document.querySelectorAll('#member-grid a.member')].find(a=>
-       a.href===dest&&a.getBoundingClientRect().width&&(!a.target||a.target==='_self')&&!a.hasAttribute('download'));
+     if(location.origin+location.pathname===dest){out.textContent='这里就是'+label+'啦。';return true}
+     const card=[...document.querySelectorAll(profile?'#member-grid a.member':work?'#cards .work a.title':'a[href]')].find(a=>
+       a.href===dest&&getComputedStyle(a).visibility==='visible'&&!a.closest('[inert],dialog,form')&&a.getBoundingClientRect().width&&(!a.target||a.target==='_self')&&!a.hasAttribute('download'));
      out.textContent='找到 '+name+' 啦！';
      const target=card||choice(id);
      log.scrollTop=log.scrollHeight;
@@ -493,7 +523,7 @@ function attachFoxChat(root,portrait,react){
      const ui=layer.attachShadow({mode:'open'});
      ui.innerHTML='<button style="position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#183960;color:white;border:2px solid white;border-radius:25px;padding:11px 17px;box-shadow:0 5px 22px #1234;pointer-events:auto;cursor:pointer;max-width:95%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 14px sans-serif"></button><svg width="34" height="40" style="position:absolute;left:0;top:0;filter:drop-shadow(1px 2px 3px #1245)" viewBox="0 0 34 40"><path d="M3 3L29 21L18 22L24 34L17 37L11 24L3 32Z" fill="#1678ed" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg>';
      const stop=ui.querySelector('button'),cursor=ui.querySelector('svg');
-     stop.textContent='正在打开 '+name+' 的主页　× 取消';
+     stop.textContent='正在打开 '+label+'　× 取消';
      stop.onclick=cancel;
      document.body.append(layer);
      signal.addEventListener('abort',()=>{layer.remove();hide?.remove();highlight?.cancel()},{once:true});
@@ -522,10 +552,10 @@ function attachFoxChat(root,portrait,react){
        document.hidden||Math.hypot(cx-x,cy-y)>6||!target.contains(target.getRootNode().elementFromPoint(cx,cy))){
        out.textContent='页面位置变了，点这里打开：';choice(id);return true;
      }
-     if(card)out.textContent='正在打开 '+name+' 的个人主页。';
+     if(card)out.textContent='正在打开 '+label+'。';
      target.click();
    }catch{
-     out.textContent=signal.aborted?'已取消导航。':'暂时查不到群友名册，请稍后再试。';
+     out.textContent=signal.aborted?'已取消导航。':'暂时查不到站内内容，请稍后再试。';
    }finally{
      highlight?.cancel();hide?.remove();layer?.remove();
      if(guiding===ctrl)guiding=null;
@@ -570,6 +600,23 @@ function attachFoxChat(root,portrait,react){
        if(!input.value)input.value=text;
      }else{
        turns=[...messages,data.reply].slice(-6);out.textContent=data.reply;react();
+       const nav=data.navigation;
+       if(nav&&typeof nav.name==='string'&&['work','profile','page'].includes(nav.kind)&&
+          (nav.kind!=='page'||pages.has(nav.name))){
+         const go=document.createElement('button');go.type='button';go.className='send';
+         go.textContent='打开'+({page:'页面',work:'作品',profile:'个人主页'})[nav.kind]+' · '+nav.name+' ↗';
+         go.style.cssText='display:block;margin-top:8px;max-width:100%;overflow-wrap:anywhere';
+         go.onclick=async()=>{
+           if(pending)return;
+           const run=pending=new AbortController();
+           send.disabled=true;
+           const timeout=setTimeout(()=>run.abort(),15000);
+           try{await guideProfile('',out,run,nav)}
+           finally{clearTimeout(timeout);if(pending===run){pending=null;send.disabled=false;count()}}
+         };
+         out.append(go);
+       }
+
      }
    }catch{
      if(ctrl!==pending)return;
