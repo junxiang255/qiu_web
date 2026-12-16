@@ -1,4 +1,38 @@
 (()=>{'use strict';
+/* Attach the silver bin clasp in hair coordinates so it shares the head mesh.
+   The same texture is used for WebGL, Canvas2D and the folded portrait. */
+function wearBinPin(sprite){
+  const cel=document.createElement('canvas');cel.width=sprite.width;cel.height=sprite.height;
+  const p=cel.getContext('2d');p.drawImage(sprite,0,0);
+  p.save();p.scale(cel.width/1024,cel.height/1536);p.translate(404,206);p.rotate(.51);
+  p.lineJoin='round';p.lineCap='round';
+  function steel(x,y,x2,y2,...colors){
+    const g=p.createLinearGradient(x,y,x2,y2);colors.forEach((a,i)=>g.addColorStop(i/(colors.length-1),a));return g
+  }
+  function part(d,fill,stroke,width=2){
+    const path=new Path2D(d);if(fill){p.fillStyle=fill;p.fill(path)}
+    if(stroke){p.lineWidth=width;p.strokeStyle=stroke;p.stroke(path)}
+  }
+  const rim='#54485c',bright='#fffbf1';
+  const body='M-29 -17 L-24 24 Q-23 31 -16 31 H16 Q23 31 24 24 L29 -17Z';
+  p.shadowColor='#2e234daa';p.shadowBlur=5;p.shadowOffsetY=4;p.shadowOffsetX=2;
+  part(body,steel(-28,0,28,1,'#827786','#dbd6cf','#fff9e9','#c3becc','#8c8693','#d7d5e0'),rim,2.6);
+  p.shadowColor='transparent';
+  part('M-27 -14H27L26 -6Q-3 -3 -26 -8Z','#51465b61');
+  part('M-25 -10L-20 23 Q-20 27 -15 27 H13',null,bright,2.3);
+  for(const i of [-1,0,1]){
+    p.save();p.translate(i*14.5,6.5);p.rotate(i*.102);
+    const inset='M-3.7 -10 Q0 -15 3.7 -10V11Q0 16 -3.7 11Z';
+    p.translate(1.1,1.5);part(inset,bright,bright,1.2);
+    p.translate(-1.1,-1.5);part(inset,steel(0,-13,0,14,'#453a4b','#655b64','#8e8284'),'#675c63',1.4);p.restore()
+  }
+  part('M-12 -25 L-10 -34 Q-9 -37 -5 -37 H6 Q10 -37 11 -34 L12 -25 H5 L4 -31 H-4 L-5 -25Z','#dedce2',rim,2.5);
+  part('M-8 -35H7',null,bright,1.8);
+  part('M-34 -16 V-21 Q-34 -26 -26 -26 L25 -26 Q33 -26 34 -21 L34 -16 Q34 -13 31 -13 H-31 Q-34 -13 -34 -16Z',steel(-1,-26,0,-13,'#dedbea','#fffcf6','#c9c6d0','#8a8191'),rim,2.5);
+  part('M-27 -23 H-8 M-3 -23 H16',null,bright,2.5);
+  p.restore();return cel
+}
+
 /* Spring Fox / procedural 2D puppet, art coordinates 1024 x 1536. No SDK. */
 function FoxRig(canvas,img,force2d=false){
  const gl=!force2d&&canvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false});
@@ -359,8 +393,10 @@ async function mountFox(host,source,preview=false){
   <div class="note" role="status" aria-live="polite" hidden><span></span></div><div class="mark" aria-hidden="true"></div>`;
   const $=s=>root.querySelector(s),figure=$('.figure'),ctrl=$('.ctrl'),mini=$('.mini'),note=$('.note'),mark=$('.mark');
   let canvas=$('canvas');
-  let asset=new Image();asset.src=source;await asset.decode();
-  mini.style.backgroundImage='url("'+source+'")';
+  let asset=new Image();asset.src=source;await asset.decode();asset=wearBinPin(asset);
+  const icon=document.createElement('canvas');icon.width=154;icon.height=231;
+  icon.getContext('2d').drawImage(asset,0,0,154,231);
+  mini.style.backgroundImage='url("'+icon.toDataURL('image/png')+'")';
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const key='qiu.fox.folded.v1',read=k=>{try{return localStorage.getItem(k)==='1'}catch{return false}};
   let rig,raf=0,prev=0,tx=0,ty=0,gx=0,gy=0,lastTouch=performance.now(),blinkAt=lastTouch+2900;
