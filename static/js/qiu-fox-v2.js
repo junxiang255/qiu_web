@@ -355,7 +355,7 @@ function FoxRig(canvas,img,force2d=false){
 }
 
 /* Drop-in renderer and interaction controller. */
-function attachFoxChat(root,portrait,react){
+function attachFoxChat(root,portrait,react,stopTouch){
  const style=document.createElement('style');
  style.textContent=`
  .fox-talk{position:absolute;top:40px;right:0;width:36px;height:36px;border-radius:50%;background:#1076de;color:white;display:grid;place-items:center;box-shadow:0 4px 14px #095dc43b;border:2px solid white}
@@ -453,7 +453,7 @@ function attachFoxChat(root,portrait,react){
        audio.src=url=URL.createObjectURL(blob);
        audio.onended=finish;
        audio.onerror=()=>{if(activeVoice===job){finish();blob=null;btn.textContent='播放失败 · 重试'}};
-       await audio.play();
+       stopTouch();await audio.play();
        if(activeVoice===job){react(data.emotion);btn.textContent='Ⅱ '+moods[data.emotion]+' · 停止'}
      }catch(e){
        if(activeVoice!==job)return;
@@ -681,7 +681,7 @@ function attachFoxChat(root,portrait,react){
      if(ctrl===pending){pending=null;send.disabled=false;count();log.scrollTop=log.scrollHeight}
    }
  };
- return {dock,closeChat};
+ return {dock,closeChat,stopVoice};
 }
 
 
@@ -718,6 +718,7 @@ async function mountFox(host,source,preview=false){
   <div class="base"></div><canvas width="592" height="856" aria-hidden="true"></canvas>
   <button class="figure" type="button" aria-label="和秋月雾雪打招呼，可拖动位置"></button>
   <button class="ctrl" type="button" aria-label="收起秋月雾雪" title="收起秋月雾雪"><svg width="18" height="18" viewBox="0 0 20 20"><path d="M4 10H16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+<button type="button" class="ctrl touch-sound" style="top:auto;bottom:42px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M15.5 8.5q3 3.5 0 7M18.5 5q6 7 0 14"/><path class="off" d="M16 10l5 5m0-5-5 5"/></svg></button>
   <button class="ctrl adjust" type="button" title="切换立绘大小" aria-label="切换立绘大小"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v5h5M12 3h5v5M4 16 16 4"/></svg></button>
   <button class="mini" type="button" aria-label="展开秋月雾雪" hidden></button>
   <div class="note" role="status" aria-live="polite" hidden><span></span></div><div class="mark" aria-hidden="true"></div>`;
@@ -769,6 +770,39 @@ async function mountFox(host,source,preview=false){
     normal:['我在听呢。'],happy:['见到你真好！'],shy:['别一直看着我嘛…'],angry:['哼，才没有生气呢！'],sleep:['唔…让我再睡五分钟…'],wake:['早呀，我刚刚做了个好梦。']
   };
   const counts={};
+  const sound=$('.touch-sound'),silentKey='qiu.fox.silent.v1';
+  let silent=read(silentKey),clip=null;
+  function stopTouch(){
+    if(!clip)return;
+    clip.pause();clip=null;
+  }
+  function paintSound(){
+    sound.setAttribute('aria-pressed',String(!silent));
+    sound.title=silent?'开启触碰配音':'关闭触碰配音';
+    sound.setAttribute('aria-label',sound.title);
+    sound.querySelector('.waves').style.display=silent?'none':'';
+    sound.querySelector('.off').style.display=silent?'':'none';
+  }
+  paintSound();
+  sound.onclick=()=>{
+    silent=!silent;paintSound();if(silent)stopTouch();
+    try{localStorage.setItem(silentKey,silent?'1':'0')}catch{}
+  };
+  function playTouch(k,i){
+    stopTouch();
+    if(silent||document.hidden)return;
+    chatPanel?.stopVoice();
+    const audio=clip=new Audio('/static/audio/touch-v1/'+k+i+'.mp3');
+    audio.onloadedmetadata=()=>{
+      if(audio===clip&&Number.isFinite(audio.duration))
+        speechUntil=Math.max(speechUntil,performance.now()+audio.duration*1000+200);
+    };
+    audio.onended=()=>{if(clip===audio)clip=null};
+    audio.play().catch(()=>{if(clip===audio)clip=null});
+  }
+  window.addEventListener('pagehide',stopTouch);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTouch()});
+
   function setup(force){
     try{rig=FoxRig(canvas,asset,force)}catch(e){
       if(force)throw e;
@@ -786,7 +820,7 @@ async function mountFox(host,source,preview=false){
     const y=Math.max(0,9-b.top)-Math.max(0,b.bottom-innerHeight+8);
     note.style.transform='translate('+x+'px,'+y+'px)'
   }
-  function hush(){note.hidden=true;mark.textContent='';speechUntil=0}
+  function hush(){stopTouch();note.hidden=true;mark.textContent='';speechUntil=0}
   function speak(k){
     const lines=sayList[k],n=counts[k]||0;counts[k]=n+1;
     $('.note span').textContent=lines[n%lines.length];note.hidden=false;layoutNote();
@@ -801,7 +835,7 @@ async function mountFox(host,source,preview=false){
     if(name==='angry'){
       mark.innerHTML='<svg aria-hidden="true" viewBox="0 0 40 40" width="1.18em" height="1.18em" style="display:block;filter:drop-shadow(0 2px 1px #fff)"><g stroke="#ee5268" fill="none" stroke-linecap="round" stroke-width="4.2"><path d="M4 15 Q15 16 15 4 M25 4 Q25 16 36 15 M36 25 Q25 24 25 36 M15 36 Q15 24 4 25"/></g></svg>';
     }
-    if(talk)speak(zone||name);else note.hidden=true;
+    if(talk){const k=zone||name;speak(k);playTouch(k,(counts[k]-1)%sayList[k].length)}else note.hidden=true;
     host.dispatchEvent(new CustomEvent('foxmood',{detail:name}));
     schedule()
   }
@@ -869,7 +903,7 @@ async function mountFox(host,source,preview=false){
   function toggle(value,fromUser){
     if(value)chatPanel?.closeChat();
     folded=value;host.toggleAttribute('folded',folded);
-    for(const el of [canvas,ctrl,figure,$('.base'),$('.adjust')])el.hidden=folded;
+    for(const el of [canvas,ctrl,sound,figure,$('.base'),$('.adjust')])el.hidden=folded;
     mini.hidden=!folded;hush();reset();schedule();
     if(fromUser){
       if(!preview)try{localStorage.setItem(key,folded?'1':'0')}catch{}
@@ -884,7 +918,7 @@ async function mountFox(host,source,preview=false){
   }
   function follow(x,y,type='mouse'){
     if(drag||folded||quiet||suspend)return;
-    if(idle)set('normal','wake');lastTouch=performance.now();
+    if(idle)set('normal','wake',false);lastTouch=performance.now();
     if(mode==='sleep'||type==='touch')return;
     const r=host.getBoundingClientRect();
     tx=clamp((x-r.left-.5*r.width)/Math.max(155,r.width*.87),-1,1);
@@ -920,7 +954,7 @@ async function mountFox(host,source,preview=false){
   $('.adjust').onclick=()=>{
     scale=scale===1?1.15:scale===1.15 ? .75 : 1;
     if(!preview)try{localStorage.setItem(zoomKey,String(scale))}catch{}
-    reset();speak('normal');$('.note span').textContent='立绘大小 · '+Math.round(scale*100)+'%';layoutNote();schedule()
+    stopTouch();reset();speak('normal');$('.note span').textContent='立绘大小 · '+Math.round(scale*100)+'%';layoutNote();schedule()
   };
   figure.onclick=click;ctrl.onclick=()=>toggle(true,true);mini.onclick=()=>toggle(false,true);
   window.addEventListener('pointermove',e=>follow(e.clientX,e.clientY,e.pointerType),{passive:true});
@@ -941,7 +975,7 @@ async function mountFox(host,source,preview=false){
     faceIcon.width=faceIcon.height=192;
     const side=asset.width*0.47;
     faceIcon.getContext('2d').drawImage(asset,(asset.width-side)/2,0,side,side,0,0,192,192);
-    chatPanel=attachFoxChat(root,faceIcon.toDataURL('image/png'),m=>{const face=({angry:'angry',sad:'shy',shy:'shy',calm:'normal'})[m]||'happy';set(face,face==='happy'?'hand':face==='angry'?'tail':'',false)});
+    chatPanel=attachFoxChat(root,faceIcon.toDataURL('image/png'),m=>{const face=({angry:'angry',sad:'shy',shy:'shy',calm:'normal'})[m]||'happy';set(face,face==='happy'?'hand':face==='angry'?'tail':'',false)},stopTouch);
     observe(document);
     const hero=document.querySelector('.hero');
     if(hero)new MutationObserver(motion).observe(hero,{attributes:true,attributeFilter:['class']});
