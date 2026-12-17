@@ -58,7 +58,7 @@ def add_security_headers(resp):
     # 站点有内联 <script>/<style> 和 q.qlogo.cn 头像，这里用宽松但能挡外域脚本的策略
     resp.headers.setdefault(
         "Content-Security-Policy",
-        "default-src 'self'; "
+        "default-src 'self'; media-src 'self' blob:; "
         "img-src 'self' data: https://q.qlogo.cn https://www.clarity.ms; "
         "script-src 'self' 'unsafe-inline' https://www.clarity.ms https://scripts.clarity.ms; "
         "style-src 'self' 'unsafe-inline'; "
@@ -2394,7 +2394,7 @@ def checkin_do():
 
 
 @app.route("/u/<int:uid>")
-def user_profile(uid):
+def user_profile(uid, guide=False):
     """公开的个人主页。"""
     u = db.session.get(User, uid)
     if u is None or not u.is_active:
@@ -2449,6 +2449,12 @@ def user_profile(uid):
         role_label, role_tier = gm.group_tag, "gtag"
     else:
         role_label, role_tier = "成员", "member"
+
+    if guide:
+        from fox_profile import clean
+        titles = [clean(it.rw_work_name) for it in my_recs[:2]] if u.qq_id else []
+        return (clean(u.display_name) or '这位群友',role_label if role_tier!='gtag' else '成员',
+                n_rec if u.qq_id else 0,[t for t in titles if t],n_comment,n_guest,n_checkin)
 
     # 评论所属的作品标题
     work_titles = {}
@@ -3992,6 +3998,8 @@ def logout():
 
 from fox_ai import register as register_fox_ai
 register_fox_ai(app)
+from fox_profile import register as register_fox_profile
+register_fox_profile(app, user_profile)
 
 if __name__ == "__main__":
     # 仅本地调试用；线上由 uWSGI / Gunicorn 通过 app 对象启动

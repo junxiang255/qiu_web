@@ -854,12 +854,40 @@ async function mountFox(host,source,preview=false){
   const page=detail?({works:'work',u:'profile',art:'painting',fanwork:'fan',commissions:'commission'})[detail[1]]:routes[path];
   const guideKey='fox.guide.1.'+(detail?path:page);
   const guideTitle=$('.guide-title'),listen=$('.listen-guide');
-  let reading=null;
+  let reading=null,rev='',guideJob=null,audioJob=null;
+  async function personal(data,job,ms){
+    const timeout=setTimeout(()=>job.abort(),ms);
+    try{
+      const result=await fetch('/api/fox/profile/'+path.split('/').pop(),{method:'POST',cache:'no-store',redirect:'error',
+        signal:job.signal,headers:{'Content-Type':'application/json','X-Fox-Chat':'1'},body:JSON.stringify(data)});
+      if(!result.ok)throw Error(String(result.status));
+      return await (data.voice?result.blob():result.json());
+    }finally{clearTimeout(timeout)}
+  }
+  async function explain(){
+    const job=guideJob=new AbortController();
+    rev='';listen.hidden=true;
+    speechUntil=performance.now()+23500;
+    $('.note span').textContent='让我看看这位群友在小站分享了什么…';
+    try{
+      const intro=await personal({},job,21000);
+      if(guideJob!==job)return;
+      rev=intro.rev;listen.hidden=silent;
+      $('.note span').textContent=intro.text;
+    }catch{
+      if(guideJob!==job)return;
+      const role=document.querySelector('.name .role')?.textContent||'群友';
+      const work=document.querySelector('#p-rec .work h3')?.textContent;
+      $('.note span').textContent='这是'+guideTitle.textContent+'的主页，站内身份是'+role+'。'+(work?'推荐过《'+work.slice(0,30)+'》。':'');
+    }
+    speechUntil=performance.now()+12000;layoutNote();schedule();
+  }
   function stopGuide(){
-    if(reading){reading.pause();reading=null}
+    audioJob?.abort();audioJob=null;
+    if(reading){reading.pause();if(reading.src.startsWith('blob:'))URL.revokeObjectURL(reading.src);reading=null}
     listen.textContent='▷ 听讲解';
   }
-  function clearGuide(){
+  function clearGuide(){guideJob?.abort();guideJob=null;
     stopGuide();note.classList.remove('intro');
   }
   function showGuide(manual=false){
@@ -874,7 +902,7 @@ async function mountFox(host,source,preview=false){
     $('.note span').textContent=summaries[page];
     listen.hidden=silent;
     note.classList.add('intro');note.hidden=false;
-    speechUntil=performance.now()+9200;
+    speechUntil=performance.now()+9200;if(page==='profile')explain();
     layoutNote();schedule();
     try{sessionStorage.setItem(guideKey,'1')}catch{}
   }
@@ -885,16 +913,23 @@ async function mountFox(host,source,preview=false){
   };
   listen.onclick=async()=>{
     if(reading){stopGuide();speechUntil=performance.now()+4000;return}
-    if(silent||!page)return;
+    if(silent||!page||(page==='profile'&&!rev))return;
     chatPanel?.stopVoice();
-    const a=reading=new Audio('/static/audio/guide-v1/'+page+'-'+voice.id+'.mp3');
+    const a=reading=new Audio();
     listen.textContent='Ⅱ 停止';speechUntil=performance.now()+25000;
     const done=()=>{if(reading===a){stopGuide();speechUntil=performance.now()+3000}};
     a.onended=done;
     try{
-      await a.play();
+        if(page==='profile'){
+          listen.textContent='合成中 · 取消';
+          speechUntil=performance.now()+45000;
+          const clip=await personal({voice:voice.id,rev},audioJob=new AbortController(),32000);
+          if(a!==reading)return;
+          a.src=URL.createObjectURL(clip);listen.textContent='Ⅱ 停止';
+        }else a.src='/static/audio/guide-v1/'+page+'-'+voice.id+'.mp3';
+        await a.play();
       if(reading===a){began=performance.now();schedule()}
-    }catch{if(reading===a){done();listen.textContent='重新播放'}}
+    }catch(e){if(reading===a){done();if(e.message==='409')explain();else listen.textContent='重新播放'}}
   };
   root.addEventListener('click',e=>{
     if(e.target.closest('.guide-again')){
