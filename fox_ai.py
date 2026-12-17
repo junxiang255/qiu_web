@@ -114,12 +114,23 @@ def fish_connection():
 
 
 
-def speak(text, mood):
+VOICES={'original':VOICE_ID,'new':'1230b12fd65b412aba398b1d4ea19e7b'}
+
+def speak(text, mood, voice='new'):
     key = Path('/etc/qiu-web/fish.key').read_text('ascii').strip()
-    payload = json.dumps(dict(text='['+mood+'] '+text,reference_id=VOICE_ID,
+    payload = json.dumps(dict(text='['+mood+'] '+text,reference_id=VOICES[voice],
                               format='mp3',mp3_bitrate=128),ensure_ascii=False).encode()
-    with closing(fish_connection()) as client:
-        client.connect()
+    # Retry only TLS setup, never replay a submitted synthesis request.
+    for attempt in range(3):
+        client=fish_connection()
+        try:
+            client.connect()
+            break
+        except OSError:
+            client.close()
+            if attempt==2: raise
+            time.sleep(.2)
+    with closing(client):
         client.sock.settimeout(16)
         client.request('POST','/v1/tts',payload,{'Authorization':'Bearer '+key,
                        'Host':'api.fish.audio','model':'drama-3','Content-Type':'application/json'})
@@ -175,6 +186,9 @@ def voice_endpoint():
     if not isinstance(data,dict) or not isinstance(data.get('ticket'),str):
         return '',400
     try:
+        voice=data.get('voice','original')
+        if not isinstance(voice,str) or voice not in VOICES:
+            return '',400
         uid,mood,text=signer().loads(data['ticket'],max_age=600)
     except BadData:
         return '',403
@@ -184,7 +198,7 @@ def voice_endpoint():
         with capacity() as free:
             if not free or not voice_quota(uid):
                 return '',429
-            status,audio=speak(text,mood)
+            status,audio=speak(text,mood,voice)
         if audio:
             return Response(audio,mimetype='audio/mpeg',headers={'Cache-Control':'private, no-store'})
         current_app.logger.warning('fox voice: provider HTTP %s',status)

@@ -355,7 +355,9 @@ function FoxRig(canvas,img,force2d=false){
 }
 
 /* Drop-in renderer and interaction controller. */
-function attachFoxChat(root,portrait,react,stopTouch){
+const foxVoiceKey='qiu.fox.voice.v1';
+function attachFoxChat(root,portrait,react,stopTouch,voice){
+
  const style=document.createElement('style');
  style.textContent=`
  .fox-talk{position:absolute;top:40px;right:0;width:36px;height:36px;border-radius:50%;background:#1076de;color:white;display:grid;place-items:center;box-shadow:0 4px 14px #095dc43b;border:2px solid white}
@@ -377,6 +379,8 @@ function attachFoxChat(root,portrait,react,stopTouch){
  .fox-window header,.fox-window footer,.fox-window form{display:flex;align-items:center;gap:10px}
  .fox-window header{background:linear-gradient(115deg,#ffeff4,#e4f2ff);padding:16px}
  .fox-window header img{flex:none;object-fit:cover;border-radius:50%;width:48px;height:48px;border:2px solid white;background:#fff8fa}
+ .fox-window .timbre{display:block;background:#ffffffb8;color:#255591;border:1px solid #d5e3fa;border-radius:12px;padding:2px 4px;font:inherit;font-size:12px;cursor:pointer;margin-top:3px}
+ .fox-window.slim .timbre{margin-top:0}
  .fox-window strong{font-size:18px;letter-spacing:1px}
  .fox-window small{display:block;color:#56708b;font-size:12px}
  .fox-window button{padding:7px;color:#415e7e;white-space:nowrap;font-size:13px}
@@ -405,13 +409,20 @@ function attachFoxChat(root,portrait,react,stopTouch){
  const box=document.createElement('div');
  box.innerHTML=`<button class="fox-talk" type="button" aria-label="和秋月雾雪聊天" title="和秋月雾雪聊天" aria-haspopup="dialog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18 3 21l1-6a9 9 0 1 1 3 3Z"/><path d="M8 11h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.8"/></svg></button>
  <dialog class="fox-window" aria-label="秋月雾雪 AI 对话">
- <header><img alt=""><div style="flex:1"><strong>秋月雾雪</strong><small>AI 对话 · DeepSeek Flash</small></div><button type="button" class="clear-ai">清空</button><button type="button" aria-label="关闭聊天" class="close-ai">×</button></header>
+ <header><img alt=""><div style="flex:1"><strong>秋月雾雪</strong><select class="timbre" aria-label="切换聊天和触碰音色" title="同时切换聊天朗读和触碰配音"><option value="new">音色 · 新声</option><option value="original">音色 · 原声</option></select></div><button type="button" class="clear-ai">清空</button><button type="button" aria-label="关闭聊天" class="close-ai">×</button></header>
  <div class="messages" role="log" aria-live="polite"></div>
  <div class="compose"><form><textarea aria-label="聊天内容" rows="1" maxlength="500" placeholder="想聊点什么？"></textarea><button type="submit" class="send">发送</button></form>
  <footer><button type="button" class="voice-toggle" aria-pressed="false">自动朗读 · 关</button><span>朗读由 Fish Audio 提供</span><span class="meter">0/500</span></footer></div></dialog>`;
  root.append(box);
  const q=s=>box.querySelector(s),dialog=q('dialog'),log=q('.messages'),input=q('textarea'),send=q('.send');
  q('header img').src=portrait;
+ const timbre=q('.timbre');
+ timbre.value=voice.id;
+ timbre.onchange=()=>{
+   stopVoice();stopTouch();
+   voice.id=timbre.value==='original'?'original':'new';
+   try{localStorage.setItem(foxVoiceKey,voice.id)}catch{}
+ };
  const voiceToggle=q('.voice-toggle');
  const moods={happy:'开心',excited:'兴奋',shy:'害羞',angry:'生气',sad:'难过',calm:'平静',surprised:'惊喜'};
  let activeVoice=null,autoVoice=false;
@@ -432,10 +443,11 @@ function attachFoxChat(root,portrait,react,stopTouch){
    btn.type='button';btn.className='fox-read';btn.textContent=title;
    btn.title='由 Fish Audio 合成，最多朗读前 160 字';
    out.append(btn);
-   let blob;
+   const cache=new Map();
    btn.onclick=async()=>{
      if(activeVoice?.btn===btn){stopVoice();return}
      stopVoice();
+     const id=voice.id;let blob=cache.get(id);
      const audio=new Audio(),ctrl=new AbortController(),job={audio,ctrl,btn,title};
      activeVoice=job;btn.textContent='合成中 · 取消';
      const timer=setTimeout(()=>ctrl.abort(),23500);
@@ -445,14 +457,14 @@ function attachFoxChat(root,portrait,react,stopTouch){
      try{
        if(!blob){
          const res=await fetch('/api/fox/voice',{method:'POST',redirect:'error',cache:'no-store',credentials:'same-origin',
-           headers:{'Content-Type':'application/json','X-Fox-Chat':'1'},body:JSON.stringify({ticket:data.voice}),signal:ctrl.signal});
+           headers:{'Content-Type':'application/json','X-Fox-Chat':'1'},body:JSON.stringify({ticket:data.voice,voice:id}),signal:ctrl.signal});
          if(!res.ok)throw new Error(String(res.status));
-         blob=await res.blob();
+         blob=await res.blob();if(activeVoice===job)cache.set(id,blob);
        }
        if(activeVoice!==job)return;
        audio.src=url=URL.createObjectURL(blob);
        audio.onended=finish;
-       audio.onerror=()=>{if(activeVoice===job){finish();blob=null;btn.textContent='播放失败 · 重试'}};
+       audio.onerror=()=>{if(activeVoice===job){finish();cache.delete(id);btn.textContent='播放失败 · 重试'}};
        stopTouch();await audio.play();
        if(activeVoice===job){react(data.emotion);btn.textContent='Ⅱ '+moods[data.emotion]+' · 停止'}
      }catch(e){
@@ -770,6 +782,8 @@ async function mountFox(host,source,preview=false){
     normal:['我在听呢。'],happy:['见到你真好！'],shy:['别一直看着我嘛…'],angry:['哼，才没有生气呢！'],sleep:['唔…让我再睡五分钟…'],wake:['早呀，我刚刚做了个好梦。']
   };
   const counts={};
+  const voice={id:'new'};
+  try{if(localStorage.getItem(foxVoiceKey)==='original')voice.id='original'}catch{}
   const sound=$('.touch-sound'),silentKey='qiu.fox.silent.v1';
   let silent=read(silentKey),clip=null;
   function stopTouch(){
@@ -792,7 +806,7 @@ async function mountFox(host,source,preview=false){
     stopTouch();
     if(silent||document.hidden)return;
     chatPanel?.stopVoice();
-    const audio=clip=new Audio('/static/audio/touch-v1/'+k+i+'.mp3');
+    const audio=clip=new Audio('/static/audio/'+(voice.id==='original'?'touch-v1':'touch-v2')+'/'+k+i+'.mp3');
     audio.onloadedmetadata=()=>{
       if(audio===clip&&Number.isFinite(audio.duration))
         speechUntil=Math.max(speechUntil,performance.now()+audio.duration*1000+200);
@@ -975,7 +989,7 @@ async function mountFox(host,source,preview=false){
     faceIcon.width=faceIcon.height=192;
     const side=asset.width*0.47;
     faceIcon.getContext('2d').drawImage(asset,(asset.width-side)/2,0,side,side,0,0,192,192);
-    chatPanel=attachFoxChat(root,faceIcon.toDataURL('image/png'),m=>{const face=({angry:'angry',sad:'shy',shy:'shy',calm:'normal'})[m]||'happy';set(face,face==='happy'?'hand':face==='angry'?'tail':'',false)},stopTouch);
+    chatPanel=attachFoxChat(root,faceIcon.toDataURL('image/png'),m=>{const face=({angry:'angry',sad:'shy',shy:'shy',calm:'normal'})[m]||'happy';set(face,face==='happy'?'hand':face==='angry'?'tail':'',false)},stopTouch,voice);
     observe(document);
     const hero=document.querySelector('.hero');
     if(hero)new MutationObserver(motion).observe(hero,{attributes:true,attributeFilter:['class']});
