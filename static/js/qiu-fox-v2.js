@@ -852,7 +852,7 @@ async function mountFox(host,source,preview=false){
   const routes={'/':'home','/index.html':'home','/RecWorks.html':'works','/art':'art','/fanwork':'fanwork','/guestbook':'guestbook','/chat':'chat','/devs.html':'devs','/checkin':'checkin','/ew.html':'weekly','/nav':'nav','/nav.html':'nav','/sponsor.html':'sponsor','/commissions':'commissions'};
   const detail=path.match(/^\/(works|u|art|fanwork|commissions)\/\d+$/);
   const page=detail?({works:'work',u:'profile',art:'painting',fanwork:'fan',commissions:'commission'})[detail[1]]:routes[path];
-  const guideKey='fox.guide.1.'+(detail?path:page);
+  const guideKey=(page==='profile'?'fox.profile.2.':'fox.guide.1.')+(detail?path:page);
   const guideTitle=$('.guide-title'),listen=$('.listen-guide');
   let reading=null,rev='',guideJob=null,audioJob=null;
   async function personal(data,job,ms){
@@ -872,7 +872,7 @@ async function mountFox(host,source,preview=false){
     try{
       const intro=await personal({},job,21000);
       if(guideJob!==job)return;
-      rev=intro.rev;listen.hidden=silent;
+      rev=intro.rev;listen.hidden=silent;try{sessionStorage.setItem(guideKey,'1')}catch{}
       $('.note span').textContent=intro.text;
     }catch{
       if(guideJob!==job)return;
@@ -880,7 +880,7 @@ async function mountFox(host,source,preview=false){
       const work=document.querySelector('#p-rec .work h3')?.textContent;
       $('.note span').textContent='这是'+guideTitle.textContent+'的主页，站内身份是'+role+'。'+(work?'推荐过《'+work.slice(0,30)+'》。':'');
     }
-    speechUntil=performance.now()+12000;layoutNote();schedule();
+    speechUntil=performance.now()+22000;layoutNote();schedule();
   }
   function stopGuide(){
     audioJob?.abort();audioJob=null;
@@ -904,7 +904,7 @@ async function mountFox(host,source,preview=false){
     note.classList.add('intro');note.hidden=false;
     speechUntil=performance.now()+9200;if(page==='profile')explain();
     layoutNote();schedule();
-    try{sessionStorage.setItem(guideKey,'1')}catch{}
+    if(page!=='profile')try{sessionStorage.setItem(guideKey,'1')}catch{}
   }
   $('.skip-guide').onclick=hush;
   $('.disable-guide').onclick=()=>{
@@ -1110,7 +1110,31 @@ async function mountFox(host,source,preview=false){
     addEventListener('storage',e=>{if(e.key===key)toggle(read(key),false);if(e.key==='qiu.hero.still')motion()})
   }
   toggle(!preview&&read(key),false);motion();avoid();set('normal','',false);
-  if(!preview&&page)setTimeout(()=>showGuide(),850);
+    if(!preview&&page==='profile'){
+    const heading=document.querySelector('.name h1');
+    if(heading&&!document.getElementById('fox-profile-guide')){
+      const replay=document.createElement('button');
+      replay.type='button';replay.id='fox-profile-guide';
+      replay.style.cssText='display:inline-flex;gap:5px;align-items:center;background:#f3f7ff;border:1px solid #cddfff;color:#165fb7;padding:5px 10px;border-radius:16px;font-family:inherit;line-height:1.4;cursor:pointer;white-space:nowrap';
+      replay.style.fontSize='13px';replay.style.fontWeight='600';
+      replay.innerHTML='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 9v2m4-6v10m4-13v16m4-12v8m4-6v4"/></svg>雾雪讲解';
+      heading.parentElement.style.flexWrap='wrap';
+      heading.parentElement.append(replay);
+      replay.onclick=()=>{
+        chatPanel?.closeChat();
+        if(folded)toggle(false,false);
+        avoid();showGuide(true);
+      };
+    }
+  }
+  if(!preview&&page){
+    const welcome=()=>setTimeout(()=>showGuide(),850);
+    if(document.hidden){
+      const activate=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',activate);welcome()}};
+      document.addEventListener('visibilitychange',activate);
+    }else welcome();
+  }
+
   return {
     express:name=>{if(names.includes(name))set(name)},follow,reset,observe,
     setStage(value){stage=value;host.toggleAttribute('stage',stage);scale=1;toggle(false,false);set('normal','',false);avoid()},
