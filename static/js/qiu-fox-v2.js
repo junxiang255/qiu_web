@@ -381,6 +381,7 @@ function attachFoxChat(root,portrait,react,stopTouch,voice){
  .fox-window header img{flex:none;object-fit:cover;border-radius:50%;width:48px;height:48px;border:2px solid white;background:#fff8fa}
  .fox-window .timbre{display:block;background:#ffffffb8;color:#255591;border:1px solid #d5e3fa;border-radius:12px;padding:2px 4px;font:inherit;font-size:12px;cursor:pointer;margin-top:3px}
  .fox-window.slim .timbre{margin-top:0}
+ .fox-window .guide-again,.fox-window .guide-enable{background:#eef5ff;color:#1268bf;border-radius:16px;padding:4px 10px;margin-top:6px;font-size:12px}
  .fox-window strong{font-size:18px;letter-spacing:1px}
  .fox-window small{display:block;color:#56708b;font-size:12px}
  .fox-window button{padding:7px;color:#415e7e;white-space:nowrap;font-size:13px}
@@ -484,7 +485,7 @@ function attachFoxChat(root,portrait,react,stopTouch,voice){
  function count(){q('.meter').textContent=input.value.length+'/500'}
  function reset(){stopVoice();
    pending?.abort();pending=null;turns=[];input.value='';count();send.disabled=false;
-   log.innerHTML='<div class="welcome"><img alt="" src="/static/img/qiu-fox-v2.webp">和秋月雾雪聊聊吧<br><small>登录后可用。消息发给 DeepSeek，朗读时回复发给 Fish Audio，请勿输入隐私信息。</small></div>';
+   log.innerHTML='<div class="welcome"><img alt="" src="/static/img/qiu-fox-v2.webp">和秋月雾雪聊聊吧<br><small>登录后可用。消息发给 DeepSeek，朗读时回复发给 Fish Audio，请勿输入隐私信息。</small><button class="guide-again">这页是做什么的？</button><button class="guide-enable" hidden>恢复自动介绍</button></div>';
  }
  reset();
  const host=root.host,talk=q('.fox-talk');
@@ -725,6 +726,18 @@ async function mountFox(host,source,preview=false){
     :host([chat]:not([stage])){bottom:max(155px,23vh)}
     @media(max-width:1100px){:host{width:calc(156px * var(--magnify,1))}}
     @media(max-width:760px),(max-height:520px){:host{width:calc(96px * var(--magnify,1));right:max(4px,env(safe-area-inset-right));bottom:max(9px,env(safe-area-inset-bottom))}.ctrl{right:-1px;width:28px;height:28px}.ctrl:not(.adjust){top:-6px}.note{font-size:13px;padding:7px 11px}:host([stage]) .note{bottom:8%;right:78%;left:auto;border-radius:16px 16px 4px 16px;padding:7px 10px;font-size:12px;gap:5px}:host([stage]) .note span{max-width:22vw}}
+
+    .note:not(.intro) .guide-only,.note.intro::before{display:none}
+    .note.intro{display:block;width:min(286px,calc(100vw - 36px));box-sizing:border-box;padding:14px 16px;pointer-events:auto;box-shadow:0 8px 30px #244d8720;background:linear-gradient(140deg,#fff6fa,#fff 45%,#f6fbff)}
+    .note.intro .guide-head{display:flex;align-items:center;justify-content:space-between;color:#1767ba;margin-bottom:6px;gap:6px}
+    .guide-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .guide-title:before{content:'✦';color:#ff7596;margin-right:7px}
+    .note.intro span{display:block;max-width:none;font-weight:500;line-height:1.75;color:#254868}
+    .guide-buttons{display:flex;align-items:center;gap:6px;margin-top:10px}
+    .guide-buttons button,.skip-guide{font-size:12px;color:#5b718d;padding:4px}
+    .guide-buttons .listen-guide{background:#e7f2ff;color:#1067c6;border-radius:20px;padding:5px 12px}
+    .guide-buttons .disable-guide{margin-left:auto}
+    .skip-guide{font-size:20px;line-height:1}
     @media print{:host{display:none!important}}
   </style>
   <div class="base"></div><canvas width="592" height="856" aria-hidden="true"></canvas>
@@ -733,7 +746,7 @@ async function mountFox(host,source,preview=false){
 <button type="button" class="ctrl touch-sound" style="top:auto;bottom:42px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M15.5 8.5q3 3.5 0 7M18.5 5q6 7 0 14"/><path class="off" d="M16 10l5 5m0-5-5 5"/></svg></button>
   <button class="ctrl adjust" type="button" title="切换立绘大小" aria-label="切换立绘大小"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v5h5M12 3h5v5M4 16 16 4"/></svg></button>
   <button class="mini" type="button" aria-label="展开秋月雾雪" hidden></button>
-  <div class="note" role="status" aria-live="polite" hidden><span></span></div><div class="mark" aria-hidden="true"></div>`;
+  <div class="note" role="status" aria-live="polite" hidden><div class="guide-head guide-only"><b class="guide-title"></b><button class="skip-guide" aria-label="关闭讲解">×</button></div><span></span><div class="guide-buttons guide-only"><button class="listen-guide">▷ 听讲解</button><button class="disable-guide">不再自动介绍</button></div></div><div class="mark" aria-hidden="true"></div>`;
   const $=s=>root.querySelector(s),figure=$('.figure'),ctrl=$('.ctrl'),mini=$('.mini'),note=$('.note'),mark=$('.mark');
   let canvas=$('canvas');
   let asset=new Image();asset.src=source;await asset.decode();asset=wearBinPin(asset);
@@ -799,7 +812,7 @@ async function mountFox(host,source,preview=false){
   }
   paintSound();
   sound.onclick=()=>{
-    silent=!silent;paintSound();if(silent)stopTouch();
+    silent=!silent;paintSound();stopGuide();listen.hidden=silent;if(silent)stopTouch();
     try{localStorage.setItem(silentKey,silent?'1':'0')}catch{}
   };
   function playTouch(k,i){
@@ -834,8 +847,73 @@ async function mountFox(host,source,preview=false){
     const y=Math.max(0,9-b.top)-Math.max(0,b.bottom-innerHeight+8);
     note.style.transform='translate('+x+'px,'+y+'px)'
   }
-  function hush(){stopTouch();note.hidden=true;mark.textContent='';speechUntil=0}
-  function speak(k){
+  const summaries={"home":"欢迎回到小秋的垃圾桶！想找群友，往下翻翻群友名册吧。","works":"这里是群友的作品推荐。搜作品名或推荐人，点开卡片就能看大家的感受啦。","work":"这里是作品详情。先看看推荐语，再往下读推荐人的个人感受吧。","profile":"这里是群友的个人主页。点一下作品推荐、评论或留言，就能看看对方分享过什么。","art":"这里是画家专区。挑一幅喜欢的画点进去，给画师留句话吧！","painting":"这里是画作详情。看完画，去评论区告诉画师你最喜欢哪个细节吧。","fanwork":"这里是二创专区。点开感兴趣的作品，就能和大家聊聊创作啦。","fan":"这里是二创作品详情。看完作品，别忘了去评论区和作者打个招呼哦。","chat":"这里是聊天室。想和群友聊两句？从一句问好开始吧！","guestbook":"这里是留言板。写下想对大家说的话，过几天再回来看看有没有新回复吧。","checkin":"这里是每日签到。签到能领经验，日历上还能查看哪天漏签了。","weekly":"本周乐色王揭榜啦！来看看哪三位群友上榜了，给他们撒个花吧！","devs":"这里是开发人员页。来认识一下把小站搭起来的伙伴们吧！","nav":"这里收齐了小站的入口。想看画、找作品还是去聊天？选一个就出发吧！","sponsor":"这里记录了大家对小站的支持。谢谢每一位帮小站走到今天的朋友！","commissions":"这里是约稿专区。想找画师画画，先点开看看各位画师的约稿说明吧。","commission":"这里是画师的约稿详情。联系画师之前，先看看约稿要求是否合适吧。"};
+  const path=location.pathname.replace(/\/+$/,'')||'/';
+  const routes={'/':'home','/index.html':'home','/RecWorks.html':'works','/art':'art','/fanwork':'fanwork','/guestbook':'guestbook','/chat':'chat','/devs.html':'devs','/checkin':'checkin','/ew.html':'weekly','/nav':'nav','/nav.html':'nav','/sponsor.html':'sponsor','/commissions':'commissions'};
+  const detail=path.match(/^\/(works|u|art|fanwork|commissions)\/\d+$/);
+  const page=detail?({works:'work',u:'profile',art:'painting',fanwork:'fan',commissions:'commission'})[detail[1]]:routes[path];
+  const guideKey='fox.guide.1.'+(detail?path:page);
+  const guideTitle=$('.guide-title'),listen=$('.listen-guide');
+  let reading=null;
+  function stopGuide(){
+    if(reading){reading.pause();reading=null}
+    listen.textContent='▷ 听讲解';
+  }
+  function clearGuide(){
+    stopGuide();note.classList.remove('intro');
+  }
+  function showGuide(manual=false){
+    if(!page||preview||stage||folded||drag||host.hidden||document.hidden||host.hasAttribute('talking'))return;
+    if(!manual){
+      if(!note.hidden||mode!=='normal'||read('fox.guide.off'))return;
+      try{if(sessionStorage.getItem(guideKey))return}catch{}
+    }
+    hush();
+    const title=detail?document.querySelector('#work-title span,.name h1,main h1,h1')?.textContent.trim():'';
+    guideTitle.textContent=title?(title.length>22?title.slice(0,22)+'…':title):'雾雪带你逛';
+    $('.note span').textContent=summaries[page];
+    listen.hidden=silent;
+    note.classList.add('intro');note.hidden=false;
+    speechUntil=performance.now()+9200;
+    layoutNote();schedule();
+    try{sessionStorage.setItem(guideKey,'1')}catch{}
+  }
+  $('.skip-guide').onclick=hush;
+  $('.disable-guide').onclick=()=>{
+    try{localStorage.setItem('fox.guide.off','1')}catch{}
+    hush();
+  };
+  listen.onclick=async()=>{
+    if(reading){stopGuide();speechUntil=performance.now()+4000;return}
+    if(silent||!page)return;
+    chatPanel?.stopVoice();
+    const a=reading=new Audio('/static/audio/guide-v1/'+page+'-'+voice.id+'.mp3');
+    listen.textContent='Ⅱ 停止';speechUntil=performance.now()+25000;
+    const done=()=>{if(reading===a){stopGuide();speechUntil=performance.now()+3000}};
+    a.onended=done;
+    try{
+      await a.play();
+      if(reading===a){began=performance.now();schedule()}
+    }catch{if(reading===a){done();listen.textContent='重新播放'}}
+  };
+  root.addEventListener('click',e=>{
+    if(e.target.closest('.guide-again')){
+      chatPanel?.closeChat();showGuide(true);
+    }else if(e.target.closest('.guide-enable')){
+      try{localStorage.removeItem('fox.guide.off')}catch{}
+      e.target.hidden=true;
+    }else if(e.target.closest('.fox-talk')){
+      if(note.classList.contains('intro'))hush();
+      $('.guide-enable').hidden=!page||!read('fox.guide.off');
+      $('.guide-again').hidden=!page;
+    }
+  });
+  window.addEventListener('pagehide',stopGuide);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopGuide()});
+
+
+  function hush(){clearGuide();stopTouch();note.hidden=true;mark.textContent='';speechUntil=0}
+  function speak(k){clearGuide();
     const lines=sayList[k],n=counts[k]||0;counts[k]=n+1;
     $('.note span').textContent=lines[n%lines.length];note.hidden=false;layoutNote();
     speechUntil=performance.now()+2850
@@ -864,7 +942,7 @@ async function mountFox(host,source,preview=false){
   }
   function frame(t){
     const dt=Math.max(1,Math.min(70,t-prev));prev=t;
-    if(!note.hidden&&t>=speechUntil)note.hidden=true;
+    if(!note.hidden&&t>=speechUntil){clearGuide();note.hidden=true}
     if(!quiet&&mode==='normal'&&t-lastTouch>duration)set('sleep','',false,true);
     if(mode!=='normal'&&t>deadline)set('normal','',false);
     const s=t*.001,a=Math.max(0,(t-began)*.001),r=quiet?1:clamp(a*4);
@@ -997,6 +1075,7 @@ async function mountFox(host,source,preview=false){
     addEventListener('storage',e=>{if(e.key===key)toggle(read(key),false);if(e.key==='qiu.hero.still')motion()})
   }
   toggle(!preview&&read(key),false);motion();avoid();set('normal','',false);
+  if(!preview&&page)setTimeout(()=>showGuide(),850);
   return {
     express:name=>{if(names.includes(name))set(name)},follow,reset,observe,
     setStage(value){stage=value;host.toggleAttribute('stage',stage);scale=1;toggle(false,false);set('normal','',false);avoid()},
