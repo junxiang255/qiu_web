@@ -395,6 +395,9 @@ function attachFoxChat(root,portrait,react){
  .fox-window .send{background:#0d71dc;color:white;border-radius:13px;padding:10px 15px;font-size:15px}
  .fox-window .send:hover{color:white;background:#035ec1}
  .fox-window .send:disabled{opacity:.55;cursor:wait}
+ .fox-window .fox-read,.fox-window .voice-toggle{background:#edf5ff;color:#1761ac;border-radius:14px;padding:5px 9px;font-size:12px;line-height:1.3}
+ .fox-window .fox-read{display:block;margin-top:6px}
+ .fox-window .voice-toggle[aria-pressed=true]{background:#126ad6;color:white}
  .fox-window footer{margin-top:7px;justify-content:space-between;color:#627897;font-size:11px}
  @media(max-width:760px),(max-height:520px){.fox-talk{width:32px;height:32px;right:-2px;top:28px}.fox-window header{padding:10px}.fox-window .messages .welcome{margin-top:4px}.fox-window .messages .welcome img{height:100px}}
  `;
@@ -405,19 +408,71 @@ function attachFoxChat(root,portrait,react){
  <header><img alt=""><div style="flex:1"><strong>秋月雾雪</strong><small>AI 对话 · DeepSeek Flash</small></div><button type="button" class="clear-ai">清空</button><button type="button" aria-label="关闭聊天" class="close-ai">×</button></header>
  <div class="messages" role="log" aria-live="polite"></div>
  <div class="compose"><form><textarea aria-label="聊天内容" rows="1" maxlength="500" placeholder="想聊点什么？"></textarea><button type="submit" class="send">发送</button></form>
- <footer><span>消息发往 DeepSeek，请勿输入隐私信息。</span><span class="meter">0/500</span></footer></div></dialog>`;
+ <footer><button type="button" class="voice-toggle" aria-pressed="false">自动朗读 · 关</button><span>朗读由 Fish Audio 提供</span><span class="meter">0/500</span></footer></div></dialog>`;
  root.append(box);
  const q=s=>box.querySelector(s),dialog=q('dialog'),log=q('.messages'),input=q('textarea'),send=q('.send');
  q('header img').src=portrait;
+ const voiceToggle=q('.voice-toggle');
+ const moods={happy:'开心',excited:'兴奋',shy:'害羞',angry:'生气',sad:'难过',calm:'平静',surprised:'惊喜'};
+ let activeVoice=null,autoVoice=false;
+ function stopVoice(){
+   const old=activeVoice;if(!old)return;
+   activeVoice=null;old.ctrl.abort();old.audio.pause();
+   old.btn.textContent=old.title;
+ }
+ voiceToggle.onclick=()=>{
+   autoVoice=!autoVoice;
+   voiceToggle.setAttribute('aria-pressed',String(autoVoice));
+   voiceToggle.textContent=autoVoice?'自动朗读 · 开':'自动朗读 · 关';
+   if(!autoVoice)stopVoice();
+ };
+ function voiceButton(out,data){
+   if(!data.voice||!Object.hasOwn(moods,data.emotion))return;
+   const btn=document.createElement('button'),title='▷ '+moods[data.emotion]+' · 朗读';
+   btn.type='button';btn.className='fox-read';btn.textContent=title;
+   btn.title='由 Fish Audio 合成，最多朗读前 160 字';
+   out.append(btn);
+   let blob;
+   btn.onclick=async()=>{
+     if(activeVoice?.btn===btn){stopVoice();return}
+     stopVoice();
+     const audio=new Audio(),ctrl=new AbortController(),job={audio,ctrl,btn,title};
+     activeVoice=job;btn.textContent='合成中 · 取消';
+     const timer=setTimeout(()=>ctrl.abort(),23500);
+     let url;
+     const finish=()=>{if(url)URL.revokeObjectURL(url);if(activeVoice===job)stopVoice()};
+     ctrl.signal.addEventListener('abort',()=>{if(url)URL.revokeObjectURL(url)},{once:true});
+     try{
+       if(!blob){
+         const res=await fetch('/api/fox/voice',{method:'POST',redirect:'error',cache:'no-store',credentials:'same-origin',
+           headers:{'Content-Type':'application/json','X-Fox-Chat':'1'},body:JSON.stringify({ticket:data.voice}),signal:ctrl.signal});
+         if(!res.ok)throw new Error(String(res.status));
+         blob=await res.blob();
+       }
+       if(activeVoice!==job)return;
+       audio.src=url=URL.createObjectURL(blob);
+       audio.onended=finish;
+       audio.onerror=()=>{if(activeVoice===job){finish();blob=null;btn.textContent='播放失败 · 重试'}};
+       await audio.play();
+       if(activeVoice===job){react(data.emotion);btn.textContent='Ⅱ '+moods[data.emotion]+' · 停止'}
+     }catch(e){
+       if(activeVoice!==job)return;
+       finish();
+       btn.textContent=e.name==='NotAllowedError'?'▷ 点击播放':e.message==='429'?'已达朗读限额':e.message==='403'?'朗读已过期':'语音暂不可用 · 重试';
+     }finally{clearTimeout(timer)}
+   };
+   if(autoVoice&&dialog.open)btn.click();
+ }
+
  let turns=[],pending=null;
  function bubble(value,kind=''){
    const node=document.createElement('p');node.className=kind;node.textContent=value;
    log.append(node);log.scrollTop=log.scrollHeight;return node;
  }
  function count(){q('.meter').textContent=input.value.length+'/500'}
- function reset(){
+ function reset(){stopVoice();
    pending?.abort();pending=null;turns=[];input.value='';count();send.disabled=false;
-   log.innerHTML='<div class="welcome"><img alt="" src="/static/img/qiu-fox-v2.webp">和秋月雾雪聊聊吧<br><small>仅登录后可用，刷新页面会清空对话。</small></div>';
+   log.innerHTML='<div class="welcome"><img alt="" src="/static/img/qiu-fox-v2.webp">和秋月雾雪聊聊吧<br><small>登录后可用。消息发给 DeepSeek，朗读时回复发给 Fish Audio，请勿输入隐私信息。</small></div>';
  }
  reset();
  const host=root.host,talk=q('.fox-talk');
@@ -565,7 +620,7 @@ function attachFoxChat(root,portrait,react){
 
 
 
- function closeChat(){guiding?.abort();
+ function closeChat(){stopVoice();guiding?.abort();
    dialog.close();side='';host.removeAttribute('talking');talk.setAttribute('aria-expanded','false');
  }
  talk.setAttribute('aria-expanded','false');
@@ -585,7 +640,7 @@ function attachFoxChat(root,portrait,react){
  input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();q('form').requestSubmit()}};
  q('form').onsubmit=async e=>{
    e.preventDefault();const text=input.value.trim();if(!text||pending)return;
-   const ctrl=pending=new AbortController(),timer=setTimeout(()=>ctrl.abort(),24000);
+   stopVoice();const ctrl=pending=new AbortController(),timer=setTimeout(()=>ctrl.abort(),24000);
    const messages=[...turns.slice(-6),text];
    q('.welcome')?.remove();bubble(text,'mine');const out=bubble('正在回复…');
    input.value='';count();send.disabled=true;input.focus();
@@ -599,7 +654,7 @@ function attachFoxChat(root,portrait,react){
        if(res.status===401){const a=document.createElement('a');a.href='/login';a.textContent=' 去登录';out.append(a)}
        if(!input.value)input.value=text;
      }else{
-       turns=[...messages,data.reply].slice(-6);out.textContent=data.reply;react();
+       turns=[...messages,data.reply].slice(-6);out.textContent=data.reply;react(data.emotion);voiceButton(out,data);
        const nav=data.navigation;
        if(nav&&typeof nav.name==='string'&&['work','profile','page'].includes(nav.kind)&&
           (nav.kind!=='page'||pages.has(nav.name))){
@@ -886,7 +941,7 @@ async function mountFox(host,source,preview=false){
     faceIcon.width=faceIcon.height=192;
     const side=asset.width*0.47;
     faceIcon.getContext('2d').drawImage(asset,(asset.width-side)/2,0,side,side,0,0,192,192);
-    chatPanel=attachFoxChat(root,faceIcon.toDataURL('image/png'),()=>set('happy','hand',false));
+    chatPanel=attachFoxChat(root,faceIcon.toDataURL('image/png'),m=>{const face=({angry:'angry',sad:'shy',shy:'shy',calm:'normal'})[m]||'happy';set(face,face==='happy'?'hand':face==='angry'?'tail':'',false)});
     observe(document);
     const hero=document.querySelector('.hero');
     if(hero)new MutationObserver(motion).observe(hero,{attributes:true,attributeFilter:['class']});
