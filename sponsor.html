@@ -1,278 +1,152 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta HTTP-EQUIV="pragma" CONTENT="no-cache">
-    <title>赞助记录 · 小秋的垃圾站</title>
-    <link rel="shortcut icon" href="static/img/favicon.ico">
-    <link rel="stylesheet" href="static/css/font.css">
-    <style>
-        body {
-            margin: 0;
-            min-height: 100vh;
-            padding: 20px 16px 60px;
-            box-sizing: border-box;
-            background: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, .3)),
-                        url("static/img/background.png") center/cover no-repeat fixed;
-            font-family: "筑紫A圆体D", system-ui, sans-serif;
-            color: #1f1f1f;
-        }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>赞助记录 · 小秋の垃圾桶</title>
+<meta name="description" content="小秋の垃圾桶的赞助名单、活动经费和退款记录。">
+<link rel="icon" href="/static/img/favicon.ico">
+<style>
+@font-face{font-family:圆体;src:url('/static/fonts/font.ttf') format('truetype');font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;color:#19385d;background:linear-gradient(120deg,#fff7fa,transparent 52%),#f5f9ff;font:16px/1.6 圆体,"Microsoft YaHei",sans-serif;min-height:100vh}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}li{list-style:none}
+a,button{font:inherit;color:inherit;text-decoration:none;cursor:pointer}
+a,button,.item{transition:.2s ease}
+a:hover{color:#086bde}
+:focus-visible{outline:3px solid #2284ed;outline-offset:4px}
+svg{width:1.2em;height:1.2em;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+header{background:white;border-bottom:1px solid #e2ebfb}
+nav,main,footer{width:min(1056px,92%);margin:auto}
+nav,.brand,nav a,.filters,.row,.stat,.total,.line,.ledger h2,.sticker,footer{display:flex;align-items:center}
+nav{height:74px;gap:30px}
+nav a{gap:7px;font-size:15px;color:#466388}
+.brand{font-size:21px;font-weight:700;gap:11px;color:#173963;margin-right:auto}
+.brand img{border-radius:50%}
+.hero{margin:30px 0 28px;position:relative;overflow:hidden;isolation:isolate;border-radius:26px;padding:32px 4.6%;background:#ffeff5;box-shadow:0 7px 30px #284a7609}
+.hero>img,.hero:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;object-position:50% 10%}
+.hero:after{content:"";z-index:-1;background:linear-gradient(97deg,#fff 0%,#fff7fbf7 29%,#fff3f7b8 46%,#fffbfc12 68%)}
+h1{font-size:clamp(34px,4vw,48px);line-height:1.25;letter-spacing:.045em;display:inline-block;position:relative}
+h1:after{content:"";position:absolute;width:56%;height:9px;border-top:4px solid #ff8faa;border-radius:60%;right:0;bottom:-10px;transform:rotate(-3deg)}
+.sticker{position:absolute;left:106%;top:-1px;transform:rotate(13deg);color:white;animation:float 4s ease-in-out infinite}
+.sticker svg{width:45px;height:45px;fill:#ff829e;stroke-width:1.7;filter:drop-shadow(0 3px 3px #ed568838)}
+@keyframes float{50%{transform:translateY(-5px) rotate(6deg)}}
+.hero p{margin:14px 0 20px;color:#526888;font-size:16px}
+.stat{gap:25px}
+.stat section+section{border-left:1px solid #dedfe9;padding-left:24px}
+.stat span{color:#5b6f8a;font-size:14px;display:block}
+.stat strong{display:block;font-size:29px;line-height:1.3}
+.stat section:first-child strong{color:#d44470}
+small{font-size:15px;font-weight:400}
+.row,.line,footer{justify-content:space-between;gap:12px}
+.row{margin:0 0 20px}
+.ledger h2{gap:10px;font-size:23px}
+h2 svg{color:#1479df}
+.filters{background:white;border:1px solid #dce9fc;border-radius:30px;padding:4px;gap:2px}
+button{background:none;border:0;font-size:14px;padding:6px 18px;color:#496587;border-radius:30px}
+button:hover{background:#edf6ff}
+button[aria-pressed=true]{color:white;background:#1174df;box-shadow:0 3px 9px #1075e72a}
+.item{--accent:#ed5e86;--wash:#fff0f4;display:grid;grid-template-columns:135px 46px 1fr;position:relative;padding-bottom:18px}
+.item:nth-child(2){--accent:#0878de;--wash:#ebf5ff}
+.item:nth-child(3){--accent:#865bd8;--wash:#f4efff}
+.item[hidden],[hidden]{display:none}
+time{padding-top:20px;color:#496589;font-size:17px;letter-spacing:.02em}
+.point{position:relative}
+.point:after{content:"";position:absolute;top:31px;width:1px;left:13px;height:calc(100% + 18px);background:#d0dff6;z-index:-1}
+.item:last-child .point:after,.item:has(+[hidden]) .point:after{display:none}
+.point svg{background:var(--accent);border:3px solid white;box-shadow:0 0 0 1px var(--wash);border-radius:50%;padding:5px;width:32px;height:32px;margin:17px 0 0 -2px;color:white}
+article{background:white;border:1px solid #dfebfc;border-radius:21px;box-shadow:0 6px 20px #21457106;padding:20px 25px}
+article:hover{border-color:#c1d9fc}
+h3{font-size:18px;line-height:1.5}
+.total{font-size:22px;color:#1267c7;white-space:nowrap;font-weight:bold}
+ul{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+ul li{display:flex;gap:12px;align-items:center;background:#f5f8fd;border-radius:10px;padding:5px 12px;font-size:14px}
+ul b{color:#406086;font-weight:400}
+ul:not(:has(li+li)) li{background:var(--wash);color:var(--accent);font-weight:bold}
+.note{margin-top:16px;background:#fff8ee;color:#805330;border-radius:12px;font-size:14px;padding:11px 15px}
+.note b{color:#a45217}
+footer{padding:5px 0 72px;color:#637b99;font-size:14px}
+footer a{white-space:nowrap;color:#1169c6}
+@media(min-width:761px) and (max-width:1370px){.ledger,footer{padding-right:clamp(34px,calc(635px - 44vw),172px)}}
+@media(max-width:760px){
+qiu-fox:not([folded]):not([talking]):not([style*="left:"]){position:absolute;top:78px;right:4%;bottom:auto}
 
-        .wrap { width: min(720px, 100%); margin: 0 auto; }
-
-        .bar {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 18px;
-            border-radius: 18px;
-            background: rgba(255, 255, 255, .78);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, .66);
-            box-shadow: rgb(0 0 0 / 0.12) 0px 8px 28px 0px;
-        }
-
-        .back {
-            font-size: .84rem;
-            color: #333;
-            text-decoration: none;
-            padding: 7px 15px;
-            border-radius: 11px;
-            background: rgba(255, 255, 255, .6);
-            border: 1px solid rgba(0, 0, 0, .07);
-            transition: all .3s ease;
-        }
-
-        .back:hover { background: #789bfa71; box-shadow: 0 0 18px #e6b5e6; }
-
-        .bar .title { margin-left: auto; font-size: .82rem; letter-spacing: 2px; color: #7d838c; }
-
-        .card {
-            margin-top: 16px;
-            padding: 30px 26px 30px;
-            border-radius: 22px;
-            background: rgba(255, 255, 255, .78);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, .66);
-            box-shadow: rgb(0 0 0 / 0.13) 0px 12px 36px 0px;
-            animation: fade_in .5s ease-out both;
-        }
-
-        h1 {
-            margin: 0 0 8px;
-            font-size: 1.4rem;
-            letter-spacing: 4px;
-            text-align: center;
-        }
-
-
-
-        .intro b { color: #33479c; }
-
-        /* 二维码 */
-
-
-
-
-
-
-
-        /* 说明 */
-
-
-
-        /* 赞助记录 */
-        .records {
-            margin-top: 24px;
-        }
-
-        .records h2 {
-            margin: 0 0 14px;
-            font-size: .95rem;
-            letter-spacing: 3px;
-            text-align: center;
-        }
-
-        .rec-list {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .rec {
-            padding: 16px 18px;
-            border-radius: 16px;
-            background: rgba(255, 255, 255, .68);
-            border: 1px solid rgba(255, 255, 255, .55);
-            box-shadow: rgb(0 0 0 / 0.06) 0px 4px 16px 0px;
-        }
-
-        .rec-head {
-            display: flex;
-            align-items: baseline;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 10px;
-        }
-
-        .rec-no {
-            font-size: .72rem;
-            color: #9aa0a8;
-            letter-spacing: 1px;
-        }
-
-        .rec-date {
-            font-size: .82rem;
-            font-weight: 700;
-            color: #33479c;
-            letter-spacing: 1px;
-        }
-
-        .rec-total {
-            margin-left: auto;
-            font-size: .8rem;
-            font-weight: 700;
-            color: #b4235f;
-        }
-
-        .rec-purpose {
-            margin: 0 0 10px;
-            font-size: .78rem;
-            color: #6b7280;
-        }
-
-        .rec-names {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 7px;
-            list-style: none;
-            margin: 0;
-            padding: 0;
-        }
-
-        .rec-names li {
-            padding: 4px 12px;
-            font-size: .74rem;
-            border-radius: 999px;
-            background: linear-gradient(135deg, #ffd9e8, #e6ddff);
-            color: #6b4b73;
-            box-shadow: 0 2px 8px rgb(0 0 0 / 0.07);
-        }
-
-        .rec-names li b {
-            margin-left: 5px;
-            color: #b4235f;
-        }
-
-        .rec-note {
-            margin: 10px 0 0;
-            font-size: .72rem;
-            line-height: 1.8;
-            color: #8d9299;
-        }
-
-        .grand-total {
-            margin-top: 14px;
-            padding: 12px 18px;
-            border-radius: 14px;
-            text-align: center;
-            font-size: .84rem;
-            color: #6b4b73;
-            background: rgba(255, 233, 240, .7);
-            border: 1px solid rgba(255, 45, 120, .16);
-        }
-
-        .grand-total b { color: #b4235f; font-size: 1rem; }
-
-        @keyframes fade_in {
-            0% { opacity: 0; transform: translateY(12px); }
-            100% { opacity: 1; transform: none; }
-        }
-
-        @media (max-width: 560px) {
-            .card { padding: 24px 18px; }
-        }
-    </style>
+nav{height:62px;gap:14px}.brand{font-size:17px;gap:7px}.brand img{width:34px;height:34px}nav a{font-size:14px}nav a:last-child{display:none}
+.hero{margin:16px 0 22px;padding:22px 18px 17px;border-radius:20px}
+.hero>img{width:148%;left:-42%;height:89%;object-position:50% 5%}
+.hero:after{background:linear-gradient(0deg,#fff7fa 0%,#fff7fa 20%,transparent 68%),linear-gradient(95deg,#fff 0%,#fff7faf2 28%,#fff5f89c 48%,transparent 73%)}
+.hero p{font-size:14px;width:47%;margin:14px 0 24px}.sticker svg{width:29px;height:29px}
+.stat{justify-content:space-around;gap:8px}.stat section+section{padding-left:16px}.stat span{font-size:12px}.stat strong{font-size:22px}
+.ledger h2{font-size:18px;gap:5px}.row{gap:3px;margin-bottom:12px}.filters{padding:3px}button{padding:6px 11px;font-size:13px}
+.item{grid-template-columns:33px 1fr;padding-bottom:16px;row-gap:8px}
+time{grid-column:2;padding:0;font-size:15px}
+.point{grid-column:1;grid-row:1/3}.point svg{margin:0;width:26px;height:26px;padding:3px}.point:after{top:23px}
+article{grid-column:2;padding:14px;border-radius:17px}.line{align-items:flex-start;gap:10px}
+h3{font-size:15px}.total{font-size:17px}ul{gap:6px}ul li{padding:4px 8px;font-size:13px;gap:6px}.note{padding:10px;font-size:13px}footer{font-size:12px;padding-bottom:52px}
+}
+@media(max-width:360px){.ledger h2 svg{display:none}button{padding:5px 8px}.stat section+section{padding-left:10px}.stat strong{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
-<div class="wrap">
-
-    <header class="bar">
-        <a class="back" href="index.html">← 返回首页</a>
-        <span class="title">小秋的垃圾站</span>
-    </header>
-
-    <section class="card">
-        <h1>赞助记录</h1>
-
-        <div class="records">
-            <ol class="rec-list">
-
-                <li class="rec">
-                    <div class="rec-head">
-                        <span class="rec-no">③</span>
-                        <span class="rec-date">2026.11.22</span>
-                        <span class="rec-total">¥50</span>
-                    </div>
-                    <ul class="rec-names">
-                        <li>小琦<b>¥50</b></li>
-                    </ul>
-                </li>
-
-                <li class="rec">
-                    <div class="rec-head">
-                        <span class="rec-no">②</span>
-                        <span class="rec-date">2026.8.23</span>
-                        <span class="rec-total">¥100</span>
-                    </div>
-                    <p class="rec-purpose">将用到每周「垃圾桶の夜」的活动金发放</p>
-                    <ul class="rec-names">
-                        <li>小琦<b>¥100</b></li>
-                    </ul>
-                </li>
-
-                <li class="rec">
-                    <div class="rec-head">
-                        <span class="rec-no">①</span>
-                        <span class="rec-date">2025.8.31</span>
-                        <span class="rec-total">¥181.88</span>
-                    </div>
-                    <p class="rec-purpose">小秋の垃圾桶 2025 第一届七夕 Gal 二创比赛 · 奖金赞助</p>
-                    <ul class="rec-names">
-                        <li>果子<b>¥50</b></li>
-                        <li>小秋<b>¥50</b></li>
-                        <li>小黑<b>¥20</b></li>
-                        <li>俊翔<b>¥15</b></li>
-                        <li>小幽<b>¥10</b></li>
-                        <li>小羡<b>¥9.37</b></li>
-                        <li>翡媛<b>¥7.21</b></li>
-                        <li>白子亲<b>¥5</b></li>
-                        <li>云子<b>¥5</b></li>
-                        <li>.。<b>¥5.3</b></li>
-                        <li>大好きです<b>¥3</b></li>
-                        <li>柚子<b>¥2</b></li>
-                    </ul>
-                    <p class="rec-note">
-                        合计 ¥181.88，比赛奖金实际用掉 ¥120，超出的部分已经退还给
-                        <b>果子、小秋、俊翔、小羡</b>。
-                    </p>
-                </li>
-
-            </ol>
-
-            <p class="grand-total">
-                累计收到赞助 <b>¥331.88</b>
-            </p>
-        </div>
-    </section>
-
+<svg hidden aria-hidden="true"><defs>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M20.7 5.8c-2.6-2.7-6.7-2.1-8.7.8-2-2.9-6.1-3.5-8.7-.8C-.6 10.2 4 15 12 21c8-6 12.6-10.8 8.7-15.2Z"/></symbol>
+<symbol id="gift" viewBox="0 0 24 24"><path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C2 10 5 0 9 4q2 2 3 5c10 1 7-9 3-5q-2 2-3 5"/></symbol>
+</defs></svg>
+<header><nav><a class="brand" href="/"><img src="/static/img/qun_avatar.jpg" width="43" height="43" alt="">小秋の垃圾桶</a>
+<a href="/"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>返回首页</a>
+<a href="/nav">全部入口</a></nav></header>
+<main>
+<div class="hero">
+<img src="/static/img/qiu-sakura.webp" alt="" fetchpriority="high">
+<h1>赞助记录<i class="sticker"><svg><use href="#heart"/></svg></i></h1>
+<p>谢谢你，陪小秋和群友们一起办活动。</p>
+<div class="stat">
+<section><span>累计收到</span><strong>¥331.88</strong></section>
+<section><span>赞助群友</span><strong>13 <small>人</small></strong></section>
+<section><span>赞助记录</span><strong>3 <small>条</small></strong></section>
 </div>
+</div>
+<section class="ledger">
+<div class="row"><h2><svg><use href="#gift"/></svg>赞助明细</h2>
+<div class="filters" role="group" aria-label="按年份筛选" hidden><button aria-pressed="true" data-year="">全部</button><button aria-pressed="false" data-year="2026">2026</button><button aria-pressed="false" data-year="2025">2025</button></div></div>
+<ol aria-live="polite">
+<li class="item"><time datetime="2026-11-22">2026.11.22</time><div class="point"><svg><use href="#heart"/></svg></div>
+<article><div class="line"><h3>群友赞助</h3><span class="total">¥50</span></div>
+<ul><li>小琦<b>¥50</b></li></ul>
+</article></li>
+<li class="item"><time datetime="2026-08-23">2026.08.23</time><div class="point"><svg><use href="#gift"/></svg></div>
+<article><div class="line"><h3>每周「垃圾桶の夜」活动金</h3><span class="total">¥100</span></div>
+<ul><li>小琦<b>¥100</b></li></ul>
+</article></li>
+<li class="item"><time datetime="2025-08-31">2025.08.31</time><div class="point"><svg><use href="#gift"/></svg></div>
+<article><div class="line"><h3>第一届七夕 Gal 二创比赛 · 奖金赞助</h3><span class="total">¥181.88</span></div>
+<ul><li>果子<b>¥50</b></li>
+<li>小秋<b>¥50</b></li>
+<li>小黑<b>¥20</b></li>
+<li>俊翔<b>¥15</b></li>
+<li>小幽<b>¥10</b></li>
+<li>小羡<b>¥9.37</b></li>
+<li>翡媛<b>¥7.21</b></li>
+<li>白子亲<b>¥5</b></li>
+<li>云子<b>¥5</b></li>
+<li>.。<b>¥5.3</b></li>
+<li>大好きです<b>¥3</b></li>
+<li>柚子<b>¥2</b></li></ul>
+<p class="note"><b>奖金实际支出 ¥120</b>　剩余 ¥61.88 已退还给果子、小秋、俊翔、小羡。</p></article></li>
+</ol>
+</section>
+</main>
+<footer><span>累计金额按收到的赞助统计，包含已退还的部分。</span><a href="/">返回首页 →</a></footer>
+<script>
+const filters=document.querySelector('.filters');
+filters.hidden=false;
+filters.onclick=e=>{
+ const btn=e.target.closest('button');if(!btn)return;
+ for(const b of filters.children)b.setAttribute('aria-pressed',String(btn===b));
+ for(const item of document.querySelectorAll('.item'))item.hidden=!item.querySelector('time').dateTime.startsWith(btn.dataset.year);
+};
+</script>
 <script defer src="/static/js/qiu-fox-v2.js?v=ebca306a"></script>
 </body>
 </html>
