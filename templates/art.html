@@ -222,7 +222,10 @@ h2{font-size:16px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:460px){.lead .long-label{display:none}.lead p{font-size:15px}}
 @media(max-width:355px){.actions .fan{padding:0 2px}.actions{gap:5px}}
-{% endraw %}</style>
+{% endraw %}.pin.selected{background:linear-gradient(120deg,#fff7d9,#ffe4a7);color:#904a05;border:1px solid #fffc}
+.pin.selected+.pin{top:48px}
+@media(max-width:540px){.pin.selected+.pin{top:36px}.sort{gap:12px;justify-content:space-between;padding:0}.sort a{font-size:14px}}
+</style>
 <!-- Microsoft Clarity -->
     <script>
         (function(c,l,a,r,i,t,y){
@@ -329,7 +332,7 @@ h2{font-size:16px}
     {% for cat,m in get_flashed_messages(with_categories=true) %}<p class="notice" role="status">{{ m }}</p>{% endfor %}
     <div class="toolbar">
         <nav class="sort" aria-label="画作排序">
-            {% for mode,label in [('all','全部画作'),('new','最新发布'),('pinned','置顶')] %}
+            {% for mode,label in [('all','全部画作'),('featured','精选'),('new','最新发布'),('pinned','置顶')] %}
             <a data-order="{{ mode }}" {% if order == mode %}aria-current="true"{% endif %} href="{{ url_for('art_gallery',q=q,order=mode) }}#gallery">{{ label }}</a>
             {% endfor %}
         </nav>
@@ -346,6 +349,7 @@ h2{font-size:16px}
         <article class="card" data-id="{{ it.id }}" data-pin="{{ 1 if it.pinned else 0 }}">
             <div class="picture">
                 <a href="{{ url_for('art_detail',aid=it.id) }}"><img src="{{ it.thumb_url }}" loading="{{ 'eager' if loop.index<=4 else 'lazy' }}" alt="{{ it.title }}"></a>
+                {% if it.featured %}<span class="pin selected">★ 精选</span>{% endif %}
                 {% if it.pinned %}<span class="pin">{{ ic('ico-pin') }}置顶</span>{% endif %}
                 <button class="view" aria-label="预览：{{ it.title }}" title="放大预览" data-src="{{ it.image_url or it.thumb_url }}">{{ ic('expand') }}</button>
             </div>

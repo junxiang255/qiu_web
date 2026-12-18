@@ -920,6 +920,8 @@ class Artwork(db.Model):
     # art = 画家专区（原创画作）；fanwork = 二创专区（同人/改编/梗图）
     kind: Mapped[str] = mapped_column(String(20), nullable=False, default="art", server_default="art", index=True)
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="visible")
+    featured: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="0")
+    feature_rewarded: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="0")
     pinned: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="0")
     created_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, default=datetime.now)
 
@@ -3004,7 +3006,7 @@ def art_gallery():
 
     q = (request.args.get("q") or "").strip()[:80]
     order = request.args.get("order", "all")
-    if order not in {"new", "pinned"}:
+    if order not in {"new", "pinned", "featured"}:
         order = "all"
     visible = (Artwork.status == "visible", Artwork.kind == "art")
     base = db.select(Artwork).where(*visible)
@@ -3013,6 +3015,8 @@ def art_gallery():
     ) or 0
     if order == "pinned":
         base = base.where(Artwork.pinned.is_(True))
+    elif order == "featured":
+        base = base.where(Artwork.featured.is_(True))
     if q:
         # 只搜索公开显示名，设置昵称后不匹配登录账号。
         display = func.coalesce(func.nullif(User.nickname, ""), User.username)
@@ -3023,7 +3027,7 @@ def art_gallery():
             | Artwork.user_id.in_(author_ids)
         )
     total = gallery_total
-    if q or order == "pinned":
+    if q or order in {"pinned","featured"}:
         total = db.session.scalar(db.select(func.count()).select_from(base.subquery())) or 0
     ordering = (Artwork.id.desc(),) if order == "new" else (Artwork.pinned.desc(), Artwork.id.desc())
     pages = max(1, (total + ART_PER_PAGE - 1) // ART_PER_PAGE)
@@ -3057,7 +3061,8 @@ def art_gallery():
             "author_id": a.user_id,
             "author_name": (u.display_name if u else "已注销"),
             "can_delete": _art_owner_or_admin(a),
-            "pinned": bool(a.pinned),
+            "pinned": bool(a.pinned), "featured": bool(a.featured), "kind": a.kind,
+                "feature_rewarded": bool(a.feature_rewarded),
         })
 
     my_pending = 0
@@ -3621,7 +3626,8 @@ def manager_art():
                 "author_name": u.display_name if u else "已注销",
                 "author_id": a.user_id,
                 "status": a.status,
-                "pinned": bool(a.pinned),
+                "pinned": bool(a.pinned), "featured": bool(a.featured), "kind": a.kind,
+                "feature_rewarded": bool(a.feature_rewarded),
             })
         return out
 
@@ -3653,6 +3659,35 @@ def manager_art_pin(aid):
     art.pinned = not bool(art.pinned)
     db.session.commit()
     return jsonify(ok=True, pinned=bool(art.pinned))
+
+
+@app.post("/manager/art/<int:aid>/feature")
+@admin_required
+def manager_art_feature(aid):
+    target = request.form.get("featured")
+    if target not in ("0", "1"):
+        abort(400)
+    # Lock the artwork and author, then commit the reward and flags together.
+    art = db.session.scalar(db.select(Artwork).where(Artwork.id == aid)
+                            .with_for_update().execution_options(populate_existing=True))
+    if art is None or art.kind != "art" or art.status != "visible":
+        abort(404)
+    message = "已取消精选，已发经验保留。" if target == "0" else "已精选，本作不重复发放经验。"
+    if target == "1" and not art.feature_rewarded:
+        author = db.session.scalar(db.select(User).where(User.id == art.user_id)
+                                   .with_for_update().execution_options(populate_existing=True))
+        if author is None or not author.is_active:
+            flash("作者账号不可用，未设为精选。", "error")
+            return redirect(url_for("manager_art"))
+        gained = author.add_exp(200)
+        art.feature_rewarded = True
+        message = f"已精选，作者经验 +{gained}" + ("（已达等级上限）" if gained < 200 else "")
+    art.featured = target == "1"
+    db.session.commit()
+    flash(message, "success")
+    return redirect(url_for("manager_art"))
+
+
 
 
 @app.post("/manager/art/<int:aid>/approve")

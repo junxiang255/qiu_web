@@ -62,6 +62,14 @@
                     {% if a.created_at %} · {{ a.created_at.strftime('%m-%d %H:%M') }}{% endif %}
                 </div>
                 <div class="acts">
+                    {% if a.kind == 'art' %}
+                    <form method="post" action="{{ url_for('manager_art_feature',aid=a.id) }}"
+                          onsubmit="return confirm('{{ '取消精选不扣回经验。' if a.featured else ('本作已发过精选奖励，不再重复发放。' if a.feature_rewarded else '首次精选将奖励作者 200 经验，受等级上限限制。') }}确认操作？')">
+                        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                        <input type="hidden" name="featured" value="{{ 0 if a.featured else 1 }}">
+                        <button type="submit" class="btn" style="background:#fff1c5;color:#904a05">{{ '★ 取消精选' if a.featured else '☆ 设为精选' }}</button>
+                    </form>
+                    {% endif %}
                     <button class="btn pin{% if a.pinned %} on{% endif %}" type="button"
                             data-aid="{{ a.id }}"
                             onclick="togglePin({{ a.id }}, this)">

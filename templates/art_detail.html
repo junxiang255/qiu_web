@@ -331,6 +331,7 @@ h1{font-size:30px;line-height:1.36;background:linear-gradient(#ffc2d2,#ffc2d2) l
                 <div class="title-row">
                     <h1>{{ art.title or '未命名画作' }}</h1>
                     <div class="tags">
+                        {% if art.featured and art.kind == 'art' %}<a style="color:#904a05;background:#fff1c5" href="{{ url_for('art_gallery', order='featured') }}">★ 精选</a>{% endif %}
                         {% if art.pinned %}<span class="pinned">{{ ic('ico-pin') }}置顶</span>{% endif %}
                         {% for t in tags %}<a href="{{ url_for('art_gallery', q=t) }}#gallery">{{ t }}</a>{% endfor %}
                     </div>
