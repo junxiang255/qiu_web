@@ -1,204 +1,223 @@
-{# 二创专区：投稿页 #}
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <META HTTP-EQUIV="pragma" CONTENT="no-cache">
-    <title>投稿二创 · 小秋的垃圾站</title>
-    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/font.css') }}">
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0; min-height: 100vh;
-            background: linear-gradient(rgba(255,255,255,.16), rgba(255,255,255,.26)),
-                        url("{{ url_for('static', filename='img/background.png') }}") center/cover no-repeat fixed;
-            font-family: "筑紫A圆体D", system-ui, sans-serif;
-            color: #1f1f1f;
-        }
-        .wrap { width: min(680px, 92vw); margin: 26px auto 0; padding-bottom: 7vh; }
-
-        .bar {
-            display: flex; align-items: center; gap: 12px;
-            padding: 12px 18px; margin-bottom: 18px;
-            border-radius: 20px;
-            background: rgba(255,255,255,.82);
-            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255,255,255,.7);
-            box-shadow: 0 8px 26px rgb(0 0 0 / .12);
-        }
-        .bar a {
-            padding: 6px 14px; border-radius: 10px;
-            font-size: .8rem; font-weight: 600; color: #333; text-decoration: none;
-            background: rgba(255,255,255,.7); border: 1px solid rgba(0,0,0,.06);
-        }
-        .bar a:hover { background: rgba(47,184,160,.16); text-decoration: none; }
-        .bar .t { font-size: .95rem; font-weight: 800; color: #1a4a40; letter-spacing: 2px; }
-        .bar .spacer { flex: 1 1 auto; }
-
-        .card {
-            padding: 24px 26px; border-radius: 22px;
-            background: rgba(255,255,255,.9);
-            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255,255,255,.72);
-            box-shadow: 0 12px 36px rgb(0 0 0 / .1);
-        }
-
-        h1 { margin: 0 0 6px; font-size: 1.35rem; font-weight: 900; color: #1a4a40; letter-spacing: 2px; }
-        .sub { margin: 0 0 20px; font-size: .8rem; color: #8fa8a2; }
-
-        .flash { padding: 10px 14px; margin-bottom: 14px; font-size: .84rem; border-radius: 10px; }
-        .flash.error { background: rgba(255,107,107,.14); color: #b23b3b; }
-
-        label { display: block; font-size: .76rem; font-weight: 700; color: #5b7a73; margin-bottom: 5px; }
-        .field { margin-bottom: 16px; }
-
-        input[type=text], textarea {
-            width: 100%; padding: 10px 13px; font-family: inherit; font-size: .86rem;
-            border-radius: 11px; border: 1px solid rgba(0,0,0,.1); background: #fdfefd;
-        }
-        input[type=text]:focus, textarea:focus {
-            outline: none; border-color: rgba(47,184,160,.6);
-            box-shadow: 0 0 0 3px rgba(47,184,160,.16);
-        }
-        textarea { resize: vertical; min-height: 76px; }
-
-        /* 类型切换 */
-        .kinds { display: flex; gap: 10px; margin-bottom: 16px; }
-        .kind-btn {
-            flex: 1 1 0; padding: 12px 14px; text-align: center; cursor: pointer;
-            font-family: inherit; font-size: .84rem; font-weight: 700;
-            border-radius: 12px; border: 1px solid rgba(0,0,0,.08);
-            background: rgba(255,255,255,.8); color: #5b7a73;
-            transition: all .22s ease;
-        }
-        .kind-btn.on {
-            color: #fff; border-color: transparent;
-            background: linear-gradient(135deg, #2fb8a0, #4fc3b0);
-            box-shadow: 0 4px 14px rgb(47 184 160 / .3);
-        }
-        .kind-btn small { display: block; font-size: .68rem; font-weight: 500; opacity: .8; margin-top: 2px; }
-
-        .hint { font-size: .72rem; color: #9ab3ad; margin-top: 5px; line-height: 1.6; }
-
-        input[type=file] {
-            width: 100%; padding: 9px 12px; font-family: inherit; font-size: .8rem;
-            border-radius: 11px; border: 1px dashed rgba(47,184,160,.4); background: rgba(240,247,245,.6);
-        }
-
-        .submit {
-            width: 100%; padding: 13px; margin-top: 8px;
-            font-family: inherit; font-size: .92rem; font-weight: 800; letter-spacing: 3px;
-            color: #fff; border: none; border-radius: 13px; cursor: pointer;
-            background: linear-gradient(135deg, #2fb8a0, #4fc3b0);
-            box-shadow: 0 6px 20px rgb(47 184 160 / .34);
-            transition: all .25s ease;
-        }
-        .submit:hover { filter: brightness(1.06); transform: translateY(-1px); }
-
-        .hide { display: none !important; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>投稿二创 · 小秋の垃圾桶</title>
+<link rel="icon" href="/static/img/favicon.ico">
+<link rel="stylesheet" href="/static/css/font.css">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:linear-gradient(135deg,#fff7fa,#f3f8ff 78%) fixed;color:#19385c;font:16px/1.55 "筑紫A圆体D",system-ui,sans-serif}
+a{color:inherit;text-decoration:none}a:hover{color:#076bdc}
+input,button,textarea{font:inherit;color:inherit}
+button{border:none;background:none;cursor:pointer;padding:0}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{background:white;border-bottom:1px solid #e4ecf7}
+nav,main{width:min(1020px,92%);margin:auto}
+nav,.brand,.back,.row,.option span,.upload,.submit,.swap,.suggest,.review{display:flex;align-items:center;gap:9px}
+nav,.row{justify-content:space-between}
+nav{height:74px}.brand{font-weight:bold;font-size:21px}.brand img{width:42px;height:42px;border-radius:50%}
+.back{color:#446484;font-size:15px}.back svg{width:18px}
+main{padding:26px 0 55px}
+.hero{border-radius:23px;padding:25px 36px;background:linear-gradient(95deg,#fff 1%,#fff6faf7 27%,#fff7fbbb 43%,transparent 70%),url(/static/img/qiu-sakura.webp) center 26%/cover;box-shadow:0 6px 28px #244f810a}
+h1,p{margin:0}h1{font-size:33px;letter-spacing:1px;position:relative;width:fit-content}
+h1:after{content:"";position:absolute;right:0;bottom:0;width:52%;height:4px;border-radius:100%;background:#ff92a8;transform:rotate(-3deg)}
+h1 svg{position:absolute;left:104%;top:1px;fill:#ffba42;stroke:none;width:31px;height:31px}
+.hero p{font-size:15px;color:#4e6b8d;margin-top:9px}
+form{margin-top:22px;display:grid;grid-template-columns:minmax(0,1.43fr) minmax(0,1fr);background:white;border:1px solid #dfeafa;border-radius:23px;box-shadow:0 12px 38px #294c8809;padding:30px 32px;gap:32px}
+section,aside{min-width:0}
+aside{padding-left:32px;border-left:1px solid #e9eff7;display:flex;flex-direction:column}
+.row,.caption{font-weight:bold;display:flex;align-items:center;gap:7px}
+small,.counter{font-size:13px;font-weight:normal;color:#657c97}
+em{font-style:normal;color:#ef6182;margin-left:4px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.option{position:relative;cursor:pointer}
+.option input,.file{position:absolute;opacity:0;width:1px;height:1px}
+.option span{padding:14px;border:1px solid #dbe5f2;border-radius:14px;font-weight:bold;color:#526c89;transition:.18s}
+.option span:after{content:"";margin-left:auto;width:16px;height:16px;border:1px solid #c6d5e8;border-radius:100%;box-sizing:border-box;background:white}
+.option :checked+span{background:#eff7ff;color:#086ddc;border-color:#4597f8}
+.option :checked+span:after{border:5px solid #1879e9}
+.option :focus-visible+span,.upload:focus-within,button:focus-visible{outline:3px solid #97c5ff;outline-offset:2px}
+.field{margin-top:20px}
+.box{display:block;width:100%;padding:11px 14px;border:1px solid #dbe5f2;background:#fbfdff;border-radius:12px;margin-top:8px;outline:none}
+.box:focus{border-color:#4597f8;box-shadow:0 0 0 3px #eef6ff;background:white}
+.box::placeholder{color:#8193aa}textarea{resize:vertical;min-height:108px}
+.suggest{flex-wrap:wrap;margin-top:10px;gap:7px}
+.suggest button{border-radius:9px;font-size:14px;background:#f2f6fc;color:#526e91;padding:5px 10px}
+.suggest button:hover,.suggest button[aria-pressed=true]{background:#e4f1ff;color:#0967d3}
+.upload{margin:10px 0 12px;position:relative;border:1.5px dashed #a2c8f7;border-radius:17px;background:linear-gradient(#f3f9ff,#fcfbff);min-height:280px;flex-direction:column;justify-content:center;cursor:pointer;overflow:hidden;text-align:center;padding:16px 8px;transition:.18s}
+.upload:hover,.upload.drag{border-color:#197be7;background:#eaf5ff}
+.land{width:160px;height:auto;stroke:none}
+.upload strong{color:#116fda;font-size:17px}
+.upload small{line-height:1.8}
+#preview{width:100%;height:246px;object-fit:contain}
+.swap{justify-content:space-between;font-size:14px;color:#46688c;margin-bottom:12px}
+.swap span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.swap button{flex:none;color:#ba3653}
+.review{justify-content:center;color:#5c7695;font-size:14px;margin-top:auto;padding:16px 0 12px;gap:6px}.review svg{width:17px}
+.submit{width:100%;background:#1073e4;color:white;font-size:17px;font-weight:bold;justify-content:center;padding:13px;border-radius:14px;box-shadow:0 6px 15px #0f73e425;transition:.18s}
+.submit:hover{background:#005fc9;transform:translateY(-1px)}.submit:disabled{opacity:.65;cursor:wait}
+.error{color:#af2e50;background:#fff1f4;border-radius:12px;padding:12px;margin:10px 0;font-size:14px}
+@media(max-width:860px){form{gap:20px;padding:22px}aside{padding-left:20px}.option span{padding:12px 9px;gap:5px}}
+@media(max-width:740px){
+nav{height:62px}.brand{font-size:17px;gap:6px}.brand img{width:34px;height:34px}.back{font-size:14px;gap:4px}
+main{padding:16px 0 35px}.hero{padding:19px 16px;border-radius:18px;background-position:59% 25%;background-image:linear-gradient(90deg,#fff8fb 0%,#fff8fbd9 44%,transparent 82%),url(/static/img/qiu-sakura.webp)}
+h1{font-size:26px}.hero p{font-size:13px;margin-top:6px;max-width:52%}
+form{display:block;padding:18px 15px;margin-top:15px;border-radius:18px}.modes{gap:8px}.option span{font-size:15px;justify-content:center}.option span:after{display:none}
+aside{border:none;padding:0;margin-top:18px}.field{margin-top:16px}
+.upload{min-height:195px}.land{width:110px}.review{padding-top:9px}.suggest button{padding:6px 8px}
+}
+</style>
 </head>
 <body>
-
-<div class="wrap">
-    <header class="bar">
-        <a href="{{ url_for('fanwork_gallery') }}">← 二创专区</a>
-        <span class="t">投稿二创</span>
-        <span class="spacer"></span>
-    </header>
-
-    <section class="card">
-        <h1>投稿二创</h1>
-        <p class="sub">同人图、梗图、同人游戏、改编作品都行。提交后等管理员审核，通过就会出现在专区里。</p>
-
-        {% with msgs = get_flashed_messages(with_categories=true) %}
-        {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
-        {% endwith %}
-
-        <form method="post" action="{{ url_for('fanwork_upload') }}" enctype="multipart/form-data" id="fwForm">
-            <input type="hidden" name="kind" id="kindInput" value="image">
-
-            <div class="kinds">
-                <button type="button" class="kind-btn on" data-kind="image">
-                    图片作品<small>同人图 / 梗图</small>
-                </button>
-                <button type="button" class="kind-btn" data-kind="link">
-                    外链作品<small>游戏 / 视频 / 站外页面</small>
-                </button>
-            </div>
-
-            <div class="field">
-                <label>标题</label>
-                <input type="text" name="title" maxlength="80" required placeholder="给你的作品起个名字">
-            </div>
-
-            <div class="field">
-                <label>简介（可选）</label>
-                <textarea name="description" maxlength="1000" placeholder="说说这是什么、原作是什么、怎么玩…"></textarea>
-            </div>
-
-            <div class="field">
-                <label>标签（可选，逗号分隔）</label>
-                <input type="text" name="tags" maxlength="120" placeholder="例如 同人图, 梗图, 奥特曼">
-            </div>
-
-            {# 图片作品 #}
-            <div class="field" id="imgField">
-                <label>上传图片</label>
-                <input type="file" name="img" accept="image/*">
-                <div class="hint">支持 jpg / png / gif / webp，建议 5MB 以内</div>
-            </div>
-
-            {# 外链作品 #}
-            <div class="field hide" id="linkField">
-                <label>作品链接</label>
-                <input type="text" name="link_url" maxlength="500" placeholder="https://…">
-                <div class="hint">点开就是你的作品，比如游戏页面、视频地址</div>
-            </div>
-
-            <div class="field hide" id="coverField">
-                <label>封面图（可选，但强烈建议）</label>
-                <input type="file" name="cover" accept="image/*">
-                <div class="hint">不传的话卡片上就是一块空白</div>
-            </div>
-
-            <button class="submit" type="submit">提交审核</button>
-        </form>
-    </section>
+<header><nav>
+<a class="brand" href="/"><img src="/static/img/qun_avatar.jpg" alt="">小秋の垃圾桶</a>
+<a class="back" href="{{ url_for('fanwork_gallery') }}"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>返回二创专区</a>
+</nav></header>
+<main>
+<div class="hero"><h1>投稿二创<svg viewBox="0 0 32 32"><path d="M12 0Q13 10 23 11Q13 12 12 22Q11 12 1 11Q11 10 12 0"/><path fill="#479dff" d="M25 15Q26 21 32 22Q26 23 25 29Q24 23 18 22Q24 21 25 15"/></svg></h1><p>把你的创作分享给群友</p></div>
+{% for cat,msg in get_flashed_messages(with_categories=true) %}<p role="status" class="error">{{ msg }}</p>{% endfor %}
+<form method="post" enctype="multipart/form-data" action="{{ url_for('fanwork_upload') }}" id="post">
+<section>
+<div class="caption" id="types">作品类型</div>
+<div class="modes" role="radiogroup" aria-labelledby="types">
+<label class="option"><input type="radio" name="kind" value="image" checked><span><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 5-6 4 5"/></svg>图片作品</span></label>
+<label class="option"><input type="radio" name="kind" value="link"><span><svg viewBox="0 0 24 24"><path d="m10 14 4-4m-5 0 5-5a4.3 4.3 0 0 1 6 6l-4 4m-2-1-5 5a4.3 4.3 0 0 1-6-6l4-4"/></svg>外链作品</span></label>
 </div>
-
+<div class="field" id="linkField" hidden><label class="caption" for="url">作品链接<em>*</em></label>
+<input class="box" id="url" name="link_url" inputmode="url" maxlength="500" placeholder="粘贴游戏、视频或作品页地址" disabled></div>
+<div class="field"><div class="row"><label for="title">作品标题<em>*</em></label><span class="counter" id="titleCount">0 / 80</span></div>
+<input class="box" id="title" name="title" required maxlength="80" placeholder="给你的作品起个名字"></div>
+<div class="field"><div class="row"><label for="desc">作品简介</label><span class="counter" id="descCount">0 / 1000</span></div>
+<textarea class="box" id="desc" name="description" rows="3" maxlength="1000" placeholder="写写创作灵感、原作出处，或是游戏玩法……"></textarea></div>
+<div class="field"><div class="row"><label for="tags">作品标签</label><small>用逗号分隔</small></div>
+<input class="box" id="tags" name="tags" maxlength="120" placeholder="输入标签，或点选下方标签">
+<div class="suggest" id="suggest"></div></div>
+</section>
+<aside>
+<div class="row"><label id="fileTitle" for="img">上传图片<em>*</em></label><small id="fileHint">单张图片</small></div>
+<label class="upload" id="drop" for="img">
+<input type="file" class="file" id="img" name="img" accept="image/jpeg,image/gif,image/webp,image/png" required>
+<input type="file" class="file" id="cover" name="cover" accept="image/jpeg,image/gif,image/webp,image/png" disabled>
+<svg class="land" viewBox="0 0 178 122" aria-hidden="true">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a8dfff"/><stop offset="1" stop-color="#fff1ed"/></linearGradient></defs>
+<g transform="rotate(12 98 65)"><rect x="50" y="20" width="105" height="83" rx="10" fill="#f2c6d7"/><rect x="50" y="17" width="105" height="83" rx="10" fill="#fff"/><rect x="55" y="22" width="95" height="67" rx="6" fill="#ffdae4"/></g>
+<g transform="rotate(-9 78 64)"><rect x="24" y="21" width="112" height="89" rx="11" fill="#c6daf6"/><rect x="24" y="18" width="112" height="89" rx="11" fill="white"/><rect x="30" y="24" width="100" height="70" rx="7" fill="url(#sky)"/><circle cx="100" cy="46" r="11" fill="#fff3bc"/><path d="M39 51q1-8 9-7a11 11 0 0 1 21 1q8-1 9 6" fill="#fff"/><path d="M30 79Q54 45 86 78L125 94H37Q30 94 30 87" fill="#84b8ff"/><path d="M53 94Q108 53 130 67V87Q130 94 123 94" fill="#5093ec"/></g>
+<circle cx="132" cy="88" r="23" fill="white"/><circle cx="132" cy="88" r="19" fill="#1879ec"/><path d="M132 98V79m-8 8 8-8 8 8" stroke="#fff" stroke-width="3"/>
+<path d="M19 17q0 11 11 11-11 0-11 11 0-11-11-11 11 0 11-11M156 7q0 8 8 8-8 0-8 8 0-8-8-8 8 0 8-8" fill="#ffbf45"/>
+</svg>
+<strong id="choose">点击选择图片</strong><small id="formats">也可以拖放到这里<br>JPG、PNG、GIF、WebP · 建议 5 MB 以内</small>
+<img id="preview" hidden alt="已选图片预览">
+</label>
+<div class="swap" hidden><span id="filename"></span><button type="button" id="clear">移除图片</button></div>
+<p id="error" class="error" role="alert" hidden></p>
+<div class="review"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM8 12l3 3 5-6"/></svg>管理员审核通过后，作品将在二创专区展示</div>
+<button type="submit" class="submit"><svg viewBox="0 0 24 24"><path d="M3 10 22 2l-7 20-4-9-8-3Zm8 3L22 2"/></svg>提交审核</button>
+</aside>
+</form>
+</main>
 <script>
-(function () {
-    'use strict';
-    var kindInput = document.getElementById('kindInput');
-    var imgField = document.getElementById('imgField');
-    var linkField = document.getElementById('linkField');
-    var coverField = document.getElementById('coverField');
-    var btns = document.querySelectorAll('.kind-btn');
-
-    function setKind(k) {
-        kindInput.value = k;
-        btns.forEach(function (b) {
-            b.classList.toggle('on', b.getAttribute('data-kind') === k);
-        });
-        if (k === 'image') {
-            imgField.classList.remove('hide');
-            linkField.classList.add('hide');
-            coverField.classList.add('hide');
-        } else {
-            imgField.classList.add('hide');
-            linkField.classList.remove('hide');
-            coverField.classList.remove('hide');
-        }
-    }
-
-    btns.forEach(function (b) {
-        b.addEventListener('click', function () {
-            setKind(this.getAttribute('data-kind'));
-        });
-    });
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), form=$('post'), url=$('url'), tags=$('tags'), drop=$('drop'), preview=$('preview'), submit=form.querySelector('.submit');
+let file,blob;
+function message(text){
+  $('error').hidden=!text;
+  $('error').textContent=text;
+}
+function showFile(){
+  message('');
+  if(blob) URL.revokeObjectURL(blob);
+  blob=null;
+  let data=file.files[0];
+  if(data && !/^image\/(jpeg|png|gif|webp)$/.test(data.type)){
+    message('请选择 JPG、PNG、GIF 或 WebP 图片。');
+    file.value='';
+    data=null;
+  }
+  for(const el of drop.querySelectorAll('svg,strong,small')) el.hidden=!!data;
+  drop.querySelector('svg').style.display=data?'none':'';
+  preview.hidden=document.querySelector('.swap').hidden=!data;
+  $('filename').textContent=data?data.name:'';
+  if(data){
+    blob=URL.createObjectURL(data);
+    preview.src=blob;
+  }else preview.removeAttribute('src');
+}
+preview.onerror=()=>{
+  if(blob && preview.src===blob){
+    file.value='';showFile();message('无法读取图片，请换一张重试。');
+  }
+};
+function list(){return [...new Set(tags.value.split(/[,，]/).map(t=>t.trim()).filter(Boolean))]}
+function highlight(){
+  const values=list();
+  for(const b of $('suggest').children)b.setAttribute('aria-pressed',String(values.includes(b.textContent)));
+}
+function mode(){
+  const link=form.elements.kind.value==='link';
+  $('linkField').hidden=url.disabled=!link;
+  url.required=link;
+  $('img').disabled=link;
+  $('img').required=!link;
+  $('cover').disabled=!link;
+  file=$(link?'cover':'img');
+  $('fileTitle').htmlFor=drop.htmlFor=file.id;
+  $('fileTitle').innerHTML=link?'上传封面':'上传图片<em>*</em>';
+  $('fileHint').textContent=link?'选填':'单张图片';
+  $('choose').textContent=link?'点击选择封面':'点击选择图片';
+  $('suggest').replaceChildren();
+  for(const t of (link?['同人游戏','视频','混剪','翻唱','音乐']:['同人图','插画','梗图','漫画','表情包'])){
+    const b=document.createElement('button');
+    b.type='button';b.textContent=t;
+    b.onclick=()=>{
+      const values=list(),next=(values.includes(t)?values.filter(v=>v!==t):values.concat(t)).join('，');
+      if(next.length>120){tags.setCustomValidity('标签总长度不能超过 120 个字符');tags.reportValidity();tags.setCustomValidity('');return}
+      tags.value=next;highlight();
+    };
+    $('suggest').append(b);
+  }
+  highlight();showFile();
+}
+for(const el of form.elements.kind)el.onchange=mode;
+for(const el of [$('img'),$('cover')])el.onchange=showFile;
+$('clear').onclick=()=>{file.value='';showFile();file.focus()};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};
+drop.ondragleave=()=>drop.classList.remove('drag');
+drop.ondrop=e=>{
+  e.preventDefault();drop.classList.remove('drag');
+  const files=e.dataTransfer.files;
+  if(files.length!==1){message('一次只能上传一张图片。');return}
+  file.files=files;showFile();
+};
+tags.oninput=highlight;
+for(const el of [$('title'),$('desc')]){
+  el.oninput=()=>{
+    el.setCustomValidity('');
+    $(el.id+'Count').textContent=el.value.length+' / '+el.maxLength;
+  };
+}
+url.oninput=()=>url.setCustomValidity('');
+function valid(v){
+  if(/[\\\x00-\x1f\x7f]/.test(v))return false;
+  if(/^\/(?!\/)/.test(v))return true;
+  try{
+    const parsed=new URL(v);
+    return /^https?:\/\/[^/]/i.test(v)&&!parsed.username&&!parsed.password;
+  }catch{return false}
+}
+form.onsubmit=e=>{
+  const title=$('title');
+  if(!title.value.trim())title.setCustomValidity('请填写作品标题');
+  if(!url.disabled&&!valid(url.value.trim()))url.setCustomValidity('请使用 http://、https:// 或本站以 / 开头的地址');
+  if(!form.reportValidity()||submit.disabled){e.preventDefault();return}
+  submit.disabled=true;
+};
+window.addEventListener('pageshow',()=>{
+  submit.disabled=false;mode();$('title').oninput();$('desc').oninput();
+});
 })();
 </script>
 </body>
