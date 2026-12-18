@@ -3305,20 +3305,79 @@ def fanwork_comment_delete(fid, cid):
     return redirect(url_for("fanwork_detail", fid=fid) + "#comments")
 
 
+def _fanwork_preview_url(raw):
+    """只允许 HTTP(S) 和本站绝对路径，不在服务器抓取投稿链接。"""
+    from urllib.parse import urlsplit
+    url = (raw or "").strip()
+    if not url or "\\" in url or re.search(r"[\x00-\x1f\x7f]", url):
+        return ""
+    if url.startswith("/") and not url.startswith("//"):
+        return url
+    try:
+        parts = urlsplit(url)
+        if (parts.scheme in ("http", "https") and parts.hostname
+                and not parts.username and not parts.password and not re.search(r"\s", parts.netloc)):
+            return url
+    except ValueError:
+        pass
+    return ""
+
+
+@app.get("/manager/fanwork")
+@admin_required
+def manager_fanwork():
+    """二创审核，与画作审核分开。"""
+    status = request.args.get("status", "pending")
+    if status not in ("pending", "visible", "hidden"):
+        status = "pending"
+    counts = dict(db.session.execute(
+        db.select(Fanwork.status, func.count()).group_by(Fanwork.status)
+    ).all())
+    per_page = 12
+    pages = max(1, (counts.get(status, 0) + per_page - 1) // per_page)
+    number = min(pages, max(1, request.args.get("p", 1, type=int)))
+    query = db.select(Fanwork, User).outerjoin(User, Fanwork.user_id == User.id).where(
+        Fanwork.status == status
+    )
+    if status == "visible":
+        query = query.order_by(Fanwork.pinned.desc())
+    rows = db.session.execute(
+        query.order_by(Fanwork.id.asc() if status == "pending" else Fanwork.id.desc())
+        .offset((number - 1) * per_page).limit(per_page)
+    ).all()
+    return render_template(
+        "manager_fanwork.html", rows=rows, counts=counts, status=status,
+        number=number, pages=pages, split_tags=split_tags, preview_url=_fanwork_preview_url,
+    )
+
+
 @app.post("/manager/fanwork/<int:fid>/<action>")
 @admin_required
 def manager_fanwork_action(fid, action):
     """后台：审核通过 / 下架 / 删除 / 置顶。"""
-    row = db.session.get(Fanwork, fid)
+    row = db.session.scalar(db.select(Fanwork).where(Fanwork.id == fid).with_for_update())
     if row is None:
         abort(404)
 
+    previous = request.form.get("status")
+    back = url_for("manager_fanwork", status=previous or row.status,
+                   p=request.form.get("p", 1, type=int))
+    if previous and previous != row.status:
+        db.session.rollback()
+        flash("这条投稿已被处理，请查看最新状态。", "warning")
+        return redirect(back)
+
     if action == "approve":
+        if row.kind == "link" and not _fanwork_preview_url(row.link_url):
+            abort(400, "作品链接无效")
         row.status = "visible"
     elif action == "hide":
         row.status = "hidden"
+        row.pinned = False
     elif action == "pin":
-        row.pinned = not bool(row.pinned)
+        if row.status != "visible":
+            abort(400)
+        row.pinned = request.form["pinned"] == "1" if "pinned" in request.form else not row.pinned
     elif action == "delete":
         for nm in (row.img_path, row.thumb_path, row.cover_path):
             if nm:
@@ -3332,7 +3391,7 @@ def manager_fanwork_action(fid, action):
 
     db.session.commit()
     flash("已处理", "success")
-    return redirect(request.referrer or url_for("manager_art"))
+    return redirect(back)
 
 
 @app.route("/art/upload", methods=["GET", "POST"])
@@ -3581,6 +3640,9 @@ def admin_home():
     art_pending = db.session.scalar(
         db.select(func.count()).select_from(Artwork).where(Artwork.status == "pending")
     ) or 0
+    fanwork_pending = db.session.scalar(
+        db.select(func.count()).select_from(Fanwork).where(Fanwork.status == "pending")
+    ) or 0
     user_pending = db.session.scalar(
         db.select(func.count()).select_from(User).where(User.status == "pending")
     ) or 0
@@ -3588,6 +3650,7 @@ def admin_home():
     return render_template(
         "admin.html",
         art_pending=art_pending,
+        fanwork_pending=fanwork_pending,
         user_pending=user_pending,
     )
 

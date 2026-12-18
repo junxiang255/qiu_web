@@ -110,6 +110,7 @@ h1{font-size:22px}h2{font-size:18px}.title p{max-width:190px;font-size:13px}.tit
 .checkbox{gap:3px}.toolbar .btn{font-size:13px;padding:8px}.sel-info{font-size:12px}
 summary{padding:15px}.intake input{padding:10px}.recent{max-height:130px;overflow:auto}
 }
+@media(max-width:380px){.tabs a{font-size:12px;letter-spacing:-.4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body>
@@ -120,6 +121,7 @@ summary{padding:15px}.intake input{padding:10px}.recent{max-height:130px;overflo
 ('manager','本周乐色王','M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 6 5 6m11-6h4q0 6-5 6m-5 4v5m-5 1h10'),
 ('recworks_admin','作品推荐','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'),
 ('manager_art','画作审核','M3 3h18v18H3zM3 17l5-6 4 5 4-6 5 7M9 7h1'),
+('manager_fanwork','二创审核','M12 3 2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5'),
 ('users_admin','用户管理','M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21a7 6 0 0 1 14 0M18 5q6 3 0 6m1 4q3 1 3 5')] %}
 <a href="{{ url_for(key) }}" {% if page==key %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ d }}"/></svg>{{ label }}</a>
 {% endfor %}
