@@ -150,7 +150,7 @@ progress::-webkit-progress-bar{background:#e7f0fa}
 progress::-webkit-progress-value{border-radius:12px;background:linear-gradient(95deg,#439aff,#86b6ff,#b595f8,#ff9ebd)}
 progress::-moz-progress-bar{background:#439aff}
 .numbers{flex:1}
-.numbers>*{width:25%;text-align:center;font-size:14px;color:var(--muted);border-left:1px solid #e7edf8}
+.numbers>*{width:20%;text-align:center;font-size:14px;color:var(--muted);border-left:1px solid #e7edf8}
 .numbers b{display:block;font-size:25px;color:var(--ink);line-height:1.4}
 .numbers a:hover b,.work:hover h3{color:var(--blue)}
 .git{margin:22px 0;padding:20px 30px 23px}
@@ -204,6 +204,23 @@ main.wrap{width:93%;margin:16px auto 32px}.paper{border-radius:19px}
 .tabs{margin:6px 0 12px;justify-content:space-between;gap:4px}.tabs a{font-size:15px;gap:5px}.tabs span{font-size:12px;padding:0 6px}
 .work{padding:12px;gap:12px}.cover{width:35%;aspect-ratio:1.2}.work>.i{display:none}.desc h3{font-size:16px}.desc p{font-size:13px}.panel{gap:12px}.post{padding:16px}
 }
+.art-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.art-pic{aspect-ratio:4/3;display:grid;place-items:center;position:relative;background:#eef5ff;color:#83addb;overflow:hidden}
+.art-pic img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transition:transform .25s}
+.art-pic span{position:absolute;top:10px;left:10px;padding:3px 10px;border-radius:12px;background:#fff1c9;color:#905106;font-size:13px;font-weight:bold}
+.art-tile{padding-bottom:14px}.art-tile h3{margin:12px 15px 2px;font-size:17px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.art-tile time{margin-left:15px;font-size:13px;color:var(--quiet)}
+.art-tile:hover img{transform:scale(1.035)}.art-tile:hover h3,.art-grid .empty a,.art-pages a{color:var(--blue)}
+.art-pages{display:flex;align-items:center;justify-content:center;gap:18px;grid-column:1/-1}
+.art-pages a{padding:9px 15px;border-radius:12px;background:#e6f1ff}
+@media(max-width:980px){.art-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:740px){
+.art-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.art-tile h3{font-size:15px;margin:9px 11px 2px}.art-tile time{margin-left:11px}
+.tabs .i{display:none}.tabs a{gap:3px;font-size:14px}.tabs span{padding:0 4px}
+.numbers>*{white-space:nowrap;font-size:12px}
+}
+@media(max-width:360px){.tabs a{font-size:13px}.tabs span{font-size:11px;padding:0 3px}.summary{padding-inline:10px}}
 @media(max-width:375px){.tabs .i,.git-head a .i{display:none}.git-head h2{font-size:16px}.git-head a{font-size:12px}.git{padding:12px}}
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .git{container-type:inline-size}
@@ -272,6 +289,7 @@ main.wrap{width:93%;margin:16px auto 32px}.paper{border-radius:19px}
 
 
 <symbol id="ico-pin" viewBox="0 0 24 24"><path d="m14 3 7 7-3 1-3 4-1 4-9-9 4-1 4-3zM4 20l5.5-5.5"/></symbol>
+<symbol id="ico-paint" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 5-6 4 5"/></symbol>
 <symbol id="ico-save" viewBox="0 0 24 24"><path d="M6 3h12q1 0 1 2v16l-7-4.5L5 21V5q0-2 1-2Z"/></symbol>
 
 <symbol id="ico-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
@@ -343,7 +361,7 @@ main.wrap{width:93%;margin:16px auto 32px}.paper{border-radius:19px}
             <progress aria-label="等级进度" value="{{ u.level_percent }}" max="100"></progress>
         </div>
         <div class="numbers">
-        {% for label,n,p in [('推荐作品',n_rec,'rec'),('评论',n_comment,'cm'),('留言',n_guest,'gb'),('签到',n_checkin,'')] %}
+        {% for label,n,p in [('推荐作品',n_rec,'rec'),('画作',n_art,'art'),('评论',n_comment,'cm'),('留言',n_guest,'gb'),('签到',n_checkin,'')] %}
             {% if p %}<a href="#p-{{ p }}" data-jump="{{ p }}">{% else %}<div>{% endif %}<b>{{ n }}</b>{{ label }}{% if p %}</a>{% else %}</div>{% endif %}
         {% endfor %}
         </div>
@@ -372,7 +390,7 @@ main.wrap{width:93%;margin:16px auto 32px}.paper{border-radius:19px}
 {% endif %}
 <section id="activity" aria-label="站内动态">
     <nav class="tabs" aria-label="动态分类">
-    {% for id,label,n,icon in [('rec','作品推荐',n_rec,'ico-save'),('cm','评论',n_comment,'ico-chat'),('gb','留言',n_guest,'write')] %}
+    {% for id,label,n,icon in [('rec','作品推荐',n_rec,'ico-save'),('art','画作',n_art,'ico-paint'),('cm','评论',n_comment,'ico-chat'),('gb','留言',n_guest,'write')] %}
         <a href="#p-{{ id }}" data-panel="{{ id }}" aria-controls="p-{{ id }}" {% if loop.first %}aria-current="true"{% endif %}>{{ ic(icon) }}{{ label }}<span>{{ n }}</span></a>
     {% endfor %}
     </nav>
@@ -389,6 +407,28 @@ main.wrap{width:93%;margin:16px auto 32px}.paper{border-radius:19px}
             {{ ic('arrow') }}
         </a>
     {% else %}<p class="paper empty">还没有推荐作品。</p>{% endfor %}
+    </div>
+<div class="panel art-grid" id="p-art" hidden>
+        {% for a in my_art %}
+        <a class="paper art-tile" href="{{ url_for('art_detail',aid=a.id) }}">
+            <div class="art-pic">
+                {{ ic('ico-paint') }}
+                <img loading="lazy" decoding="async" src="{{ a.thumb_url }}" alt="" onerror="this.remove()">
+                {% if a.featured %}<span>★ 精选</span>{% endif %}
+            </div>
+            <h3>{{ a.title }}</h3>
+            {% if a.created_at %}<time datetime="{{ a.created_at.date() }}">{{ a.created_at.strftime('%Y-%m-%d') }}</time>{% endif %}
+        </a>
+        {% else %}
+        <p class="paper empty">还没有公开的画作。{% if is_me %}<a href="{{ url_for('art_upload') }}">上传画作 →</a>{% endif %}</p>
+        {% endfor %}
+        {% if art_pages > 1 %}
+        <div class="art-pages">
+            {% if art_page > 1 %}<a href="?art_page={{ art_page-1 }}#p-art">上一页</a>{% endif %}
+            <span>{{ art_page }} / {{ art_pages }}</span>
+            {% if art_page < art_pages %}<a href="?art_page={{ art_page+1 }}#p-art">下一页</a>{% endif %}
+        </div>
+        {% endif %}
     </div>
     <div class="panel" id="p-cm" hidden>
         {% for c in my_comments %}
@@ -459,6 +499,7 @@ function restore(){
     show(tabs.some(t=>t.dataset.panel===key)?key:'rec');
 }
 restore();
+if(location.hash==='#p-art')$('activity').scrollIntoView();
 window.addEventListener('hashchange',restore);
 for(const link of document.querySelectorAll('[data-panel],[data-jump]')){
     link.onclick=e=>{

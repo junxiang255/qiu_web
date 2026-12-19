@@ -2395,6 +2395,18 @@ def checkin_do():
                    info=info)
 
 
+def _profile_art(uid):
+    filters = (Artwork.user_id == uid, Artwork.kind == "art", Artwork.status == "visible")
+    total = db.session.scalar(db.select(func.count()).select_from(Artwork).where(*filters)) or 0
+    pages = max(1, (total + 11) // 12)
+    page = min(pages, max(1, request.args.get("art_page", 1, type=int)))
+    rows = db.session.scalars(
+        db.select(Artwork).where(*filters).order_by(Artwork.id.desc())
+        .offset((page - 1) * 12).limit(12)
+    ).all() if total else []
+    return dict(n_art=total, my_art=rows, art_page=page, art_pages=pages)
+
+
 @app.route("/u/<int:uid>")
 def user_profile(uid, guide=False):
     """公开的个人主页。"""
@@ -2471,7 +2483,7 @@ def user_profile(uid, guide=False):
                            n_rec=n_rec, n_comment=n_comment, n_guest=n_guest,
                            n_chat=n_chat, n_checkin=n_checkin,
                            my_recs=my_recs, my_comments=my_comments, my_guests=my_guests,
-                           work_titles=work_titles)
+                           work_titles=work_titles, **_profile_art(uid))
 
 
 @app.route("/avatar/<int:uid>")
