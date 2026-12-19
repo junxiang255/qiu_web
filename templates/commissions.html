@@ -1,215 +1,261 @@
-{# 约稿列表 #}
-<!DOCTYPE html>
+{% macro icon(name) -%}
+<svg aria-hidden="true" class="i"><use href="#{{ name }}"/></svg>
+{%- endmacro %}
+{% set detail = detail|default(none) %}
+{% set page_title = (detail.artist_name ~ '的约稿' if detail else '画师约稿') ~ ' · 小秋の垃圾桶' %}
+{% set description = (detail.style_desc or '画师的约稿样图和报价。') if detail else '看看小秋の垃圾桶群友的约稿样图、画风和报价，联系喜欢的画师。' %}
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <META HTTP-EQUIV="pragma" CONTENT="no-cache">
-    <title>约稿 · 画家专区 · 小秋の垃圾桶</title>
-    <meta name="description" content="小秋の垃圾桶群里的画师约稿信息：谁接稿、什么画风、多少钱。">
-    <link rel="shortcut icon" href="static/img/favicon.ico">
-    <link rel="stylesheet" href="static/css/font.css">
-    <link rel="stylesheet" href="static/css/style.css">
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0; padding: 0 0 60px; min-height: 100vh;
-            font-family: inherit; color: #2b2b2b;
-            background: linear-gradient(rgba(255,255,255,.2), rgba(255,255,255,.3)), url("{{ url_for('static', filename='img/background.png') }}") center/cover fixed no-repeat;
-        }
-        .bar {
-            position: sticky; top: 12px; z-index: 900;
-            width: min(1100px, calc(100% - 28px)); margin: 12px auto 0;
-            display: flex; align-items: center; gap: 12px;
-            padding: 10px 16px; border-radius: 20px;
-            background: rgba(255,255,255,.78);
-            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255,255,255,.7);
-            box-shadow: 0 8px 28px rgb(0 0 0 / .12);
-        }
-        .bar a {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 7px 16px; border-radius: 12px;
-            font-size: .82rem; font-weight: 600; color: #333; text-decoration: none;
-            background: rgba(255,255,255,.6); border: 1px solid rgba(0,0,0,.06);
-            transition: all .3s ease; white-space: nowrap;
-        }
-        .bar a:hover { background: rgba(120,155,250,.18); text-decoration: none; }
-        .bar .title { font-size: .95rem; font-weight: 800; letter-spacing: 2px; margin-left: 6px; }
-        .bar .spacer { flex: 1 1 auto; }
-
-        .wrap { width: min(1100px, calc(100% - 28px)); margin: 18px auto 0; }
-
-        .hero {
-            padding: 26px 28px; margin-bottom: 18px; border-radius: 22px;
-            background: rgba(255,255,255,.82);
-            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255,255,255,.75);
-            box-shadow: 0 10px 34px rgb(0 0 0 / .1);
-            text-align: center;
-        }
-        .hero h1 { margin: 0 0 8px; font-size: 1.5rem; letter-spacing: 4px; }
-        .hero p { margin: 0; font-size: .84rem; color: #8d9299; letter-spacing: 1px; }
-
-        .grid {
-            display: grid; gap: 16px;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        }
-
-        .cm {
-            display: flex; flex-direction: column;
-            border-radius: 20px; overflow: hidden;
-            background: rgba(255,255,255,.86);
-            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255,255,255,.7);
-            box-shadow: 0 8px 26px rgb(0 0 0 / .1);
-            transition: transform .25s ease, box-shadow .25s ease;
-        }
-        .cm:hover { transform: translateY(-3px); box-shadow: 0 14px 38px rgb(0 0 0 / .16); }
-        .cm.is-pinned { border-color: rgba(255,196,92,.75); box-shadow: 0 10px 32px rgba(240,165,58,.26); }
-
-        .cm-thumb {
-            position: relative; aspect-ratio: 4 / 3; overflow: hidden;
-            background: #f3eff5;
-        }
-        .cm-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .cm-pin {
-            position: absolute; top: 10px; left: 10px; z-index: 2;
-            padding: 3px 11px; font-size: .68rem; font-weight: 700; letter-spacing: 1px;
-            color: #7a4f00; border-radius: 999px;
-            background: linear-gradient(135deg, #ffe08a, #ffc45c);
-            box-shadow: 0 2px 10px rgba(240,165,58,.5);
-        }
-        .cm-noimg {
-            display: grid; place-items: center; height: 100%;
-            font-size: 2.4rem; color: #d8d2e0;
-        }
-
-        .cm-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; }
-        .cm-artist { font-size: 1.05rem; font-weight: 800; letter-spacing: 1px; color: #1f1f1f; }
-        .cm-style { font-size: .84rem; line-height: 1.7; color: #5c5c5c; }
-        .cm-contact { font-size: .76rem; color: #8d9299; }
-        .cm-contact b { color: #5a6ea8; font-weight: 600; }
-
-        .cm-prices {
-            display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;
-            padding-top: 12px; border-top: 1px dashed rgba(0,0,0,.09);
-        }
-        .cm-price {
-            display: inline-flex; align-items: baseline; gap: 6px;
-            padding: 6px 12px; border-radius: 999px;
-            background: linear-gradient(135deg, rgba(232,216,255,.9), rgba(214,226,255,.9));
-            border: 1px solid rgba(150,130,210,.3);
-        }
-        .cm-price .it { font-size: .76rem; color: #5b4a7a; font-weight: 600; }
-        .cm-price .pv { font-size: .92rem; color: #3a2d55; font-weight: 800; }
-
-        .empty {
-            padding: 60px 20px; text-align: center; border-radius: 20px;
-            font-size: .9rem; color: #9a94a6;
-            background: rgba(255,255,255,.6); border: 1px dashed rgba(0,0,0,.08);
-        }
-
-        @media (max-width: 560px) {
-            .bar { width: calc(100% - 16px); padding: 8px 10px; gap: 8px; border-radius: 16px; }
-            .bar a { padding: 6px 12px; font-size: .76rem; }
-            .wrap { width: calc(100% - 16px); }
-            .hero { padding: 20px 16px; }
-            .hero h1 { font-size: 1.25rem; }
-            .grid { grid-template-columns: 1fr; }
-        }
-    
-        .cm-artist-link {
-            display: inline-flex; align-items: center; gap: 8px;
-            text-decoration: none; color: #1f1f1f;
-            transition: color .2s ease;
-        }
-        .cm-artist-link:hover { color: #2f7ae5; text-decoration: none; }
-        .cm-qq {
-            display: inline-grid; place-items: center;
-            padding: 1px 8px; border-radius: 999px;
-            font-size: .62rem; font-weight: 700; letter-spacing: .5px;
-            color: #fff; background: linear-gradient(135deg, #4fc3f7, #2f7ae5);
-            box-shadow: 0 2px 8px rgba(47,122,229,.32);
-        }
-
-
-
-
-        .cm-more {
-            display: inline-block; margin-top: 4px;
-            font-size: .78rem; font-weight: 700; letter-spacing: 1px;
-            color: #5a6ea8; text-decoration: none;
-        }
-        .cm-more:hover { color: #3f56a0; text-decoration: underline; }
-        .cm-thumb { display: block; }
-
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page_title }}</title>
+<meta name="description" content="{{ description }}">
+<meta name="theme-color" content="#f7faff">
+<meta property="og:title" content="{{ page_title }}">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.xn--rubbish-o27ow52hy3g.xyz/static/img/qiu-sakura.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/static/img/favicon.ico">
+<link rel="stylesheet" href="/static/css/commissions.css?v=49692d4e">
+<script defer src="/static/js/commissions.js?v=269c0e88"></script>
 </head>
 <body>
-
-<header class="bar">
-    <a href="{{ url_for('art_gallery') }}">← 画家专区</a>
-    <span class="title">约稿</span>
-    <span class="spacer"></span>
-    {% if logged_in and is_admin %}
-    <a href="{{ url_for('commission_admin') }}">管理</a>
-    {% endif %}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="spark" viewBox="0 0 32 32"><path fill="currentColor" d="M14.3 2q1.7-4 3.4 0C20 11 21 12 30 14.3q4 1.7 0 3.4C21 20 20 21 17.7 30q-1.7 4-3.4 0C12 21 11 20 2 17.7q-4-1.7 0-3.4C11 12 12 11 14.3 2"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21C4 12 20 12 20 21"/></symbol>
+<symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7.5 3v4m9-4v4M3 10h18M9 15l2 2 4-4"/></symbol>
+<symbol id="music" viewBox="0 0 24 24"><path d="M9 17V6l12-3v12M9 10l12-3"/><ellipse cx="5.7" cy="18" rx="3.3" ry="2.7"/><ellipse cx="17.7" cy="15" rx="3.3" ry="2.7"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="ico-pin" viewBox="0 0 24 24"><path d="m14 3 7 7-3 1-3 4-1 4-9-9 4-1 4-3zM4 20l5.5-5.5"/></symbol>
+<symbol id="ico-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="ico-external" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+<symbol id="write" viewBox="0 0 24 24"><path d="m16 4 4 4M5 15 17 3q1-1 2 0l2 2q1 1 0 2L9 19l-6 2zM14 20h7"/></symbol>
+<symbol id="search-icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="qq" viewBox="0 0 32 32"><path fill="currentColor" d="M16 1C10 1 6.8 6 6.5 13 4 16 2 24 4.4 24q1 0 3-3 1 3 3 4-4 1-4 3.1 0 3.8 9.6 1.2 9.6 2.6 9.6-1.2 0-2-4-3.1 2-1 3-4 2 3 3 3C30 24 28 16 25.5 13 25.2 6 22 1 16 1"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="tag" viewBox="0 0 24 24"><path d="M3 4a1 1 0 0 1 1-1h8l9 9a2 2 0 0 1 0 2l-7 7a2 2 0 0 1-2 0l-9-9Z"/><circle cx="8" cy="8" r="1.3"/></symbol>
+<symbol id="image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 4 4 4-5 4 4"/></symbol>
+<symbol id="portrait" viewBox="0 0 60 60" stroke="#3f638d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#e3ecff" d="M10 29Q4 20 5 5q10 1 19 9h12q9-8 19-9 1 15-5 24v18q0 7-9 7l1-6H18l1 6q-9 0-9-7Z"/>
+    <path fill="#ffb8c5" stroke="none" d="M10 11q5 2 10 7l-8 7zm40 0q-5 2-10 7l8 7Z"/>
+    <ellipse cx="30" cy="35" rx="19" ry="16" fill="#fff8f1"/>
+    <path fill="#deebff" d="M11 45C-1 9 40 0 50 26q4 9-1 19l-5-15-5 2-1-8-3 8H24l-2-8-3 8-4-2ZM30 12q-4-7-9-3"/>
+    <path d="M21 37v4m18-4v4" stroke-width="3.6"/><path d="M28 43q2 3 4 0" stroke-width="1.6" fill="none"/>
+    <path d="M17 43h3m20 0h3" stroke="#ff9baf" stroke-width="2.8"/>
+    <path d="m11 24 6-5m-4 8 6-5" stroke="#f0a937"/>
+</symbol>
+<symbol id="figure" viewBox="0 0 60 76" stroke="#3f638d" stroke-width="1.8" stroke-linejoin="round">
+    <path fill="#e3ecff" d="M35 63q24 4 18-20-15 3-18 20Z"/>
+    <path fill="#fff" d="M22 60v9q3 6 6 0l1-9m8 0v9q-3 6-6 0l-1-9"/>
+    <path fill="#fff" d="M22 35q-10 6-11 20l7 1 5-10h13l5 10 7-1q-1-14-11-20Z"/>
+    <path fill="#ff91a7" d="m21 44-5 16q13 6 27 0l-5-16Zm0 0 15-11"/>
+    <use href="#portrait" x="6" y="-1" width="47" height="47"/>
+</symbol>
+<symbol id="brush" viewBox="0 0 24 24"><path d="M9 12 19 3c2-2 4 0 2 2l-9 10M9 12c-5 0-3 5-7 7 4 2 10 2 10-4Z"/></symbol>
+</defs>
+</svg>
+<a class="skip" href="#main">跳到约稿信息</a>
+<header>
+    <div class="wrap bar">
+        <a class="brand" href="/" aria-label="小秋の垃圾桶首页"><img class="mark group-avatar" src="/static/img/qun_avatar.jpg" width="46" height="46" alt="">小秋の垃圾桶</a>
+        <nav aria-label="主导航" class="main-nav">
+            <a href="/">首页</a>
+            <a href="/RecWorks.html">作品推荐</a>
+            <a aria-current="location" href="/art">画家专区</a>
+            <a href="/fanwork">二创专区</a>
+            <a href="/#members">群友</a>
+        </nav>
+        <div class="tools">
+            <a class="music" href="https://folia.xn--rubbish-o27ow52hy3g.xyz" target="_blank" rel="noopener noreferrer" aria-label="音乐播放器（新窗口）"><svg aria-hidden="true" class="i"><use href="#music"/></svg><span>音乐</span></a>
+            <a class="daily" href="/checkin"><svg aria-hidden="true" class="i"><use href="#calendar"/></svg>签到</a>
+            {% if user %}<a class="me profile" id="me" href="/u/{{ user.id }}" aria-label="{{ user.display_name }} · 个人主页"><img src="/avatar/{{ user.id }}?v=2" alt="" onerror="this.onerror=null;this.src='/static/img/qun_avatar.jpg'"><span>{{ user.display_name }}</span></a>
+            {% else %}<a class="me" id="me" href="/login?next={{ request.path|urlencode }}"><svg aria-hidden="true" class="i"><use href="#user"/></svg><span>登录</span></a>{% endif %}
+            <button id="toggle" aria-expanded="false" aria-controls="drawer" aria-label="菜单"><svg aria-hidden="true" class="i"><use href="#menu"/></svg></button>
+        </div>
+        <nav aria-label="移动导航" id="drawer" hidden>
+            <a href="/">首页</a><a href="/#members">群友</a>
+            <a href="/RecWorks.html">作品推荐</a><a href="/art">画家专区</a>
+            <a href="/fanwork">二创专区</a><a href="/chat">聊天室</a>
+            <a href="/guestbook">留言板</a><a href="/nav">全部入口</a>
+        </nav>
+    </div>
 </header>
-
-<main class="wrap">
-    <section class="hero">
-        <h1>约 稿</h1>
-        <p>群里的画师接稿信息 · 共 {{ items|length }} 位</p>
-    </section>
-
-    {% if items %}
-    <div class="grid">
-        {% for c in items %}
-        <article class="cm{% if c.pinned %} is-pinned{% endif %}">
-            <a class="cm-thumb" href="{{ url_for('commission_detail', cid=c.id) }}" title="看详情">
-                {% if c.pinned %}<span class="cm-pin">置顶</span>{% endif %}
-                {% if c.thumb_url %}
-                <img src="{{ c.thumb_url }}" alt="{{ c.artist_name }}" loading="lazy" decoding="async">
-                {% else %}
-                <div class="cm-noimg">🖌️</div>
-                {% endif %}
-            </a>
-            <div class="cm-body">
-                {% set qq = c.qq_link() %}
-                {% if qq %}
-                <a class="cm-artist cm-artist-link" href="{{ qq }}" target="_blank" rel="noopener noreferrer"
-                   title="点击找 TA 聊 QQ">{{ c.artist_name }} <span class="cm-qq">QQ</span></a>
-                {% else %}
-                <div class="cm-artist">{{ c.artist_name }}</div>
-                {% endif %}
-                <a class="cm-more" href="{{ url_for('commission_detail', cid=c.id) }}">看详情与样图 →</a>
-                {% if c.style_desc %}
-                <div class="cm-style">{{ c.style_desc }}</div>
-                {% endif %}
-                {% if c.contact %}
-                <div class="cm-contact">联系方式：<b>{{ c.contact }}</b></div>
-                {% endif %}
-                {% set rows = c.price_rows() %}
-                {% if rows %}
-                <div class="cm-prices">
-                    {% for p in rows %}
-                    <span class="cm-price">
-                        <span class="it">{{ p.item }}</span>
-                        <span class="pv">{{ p.price }}</span>
-                    </span>
-                    {% endfor %}
-                </div>
+<main id="main">
+{% if not detail %}
+<section class="hero" aria-labelledby="heading">
+    <div class="wrap hero-inner">
+        <div class="lead">
+            <h1 id="heading">画师约稿{{ icon('spark') }}</h1>
+            <p>群友的样图与报价<span> · </span>共 <b>{{ items|length }}</b> 位画师</p>
+            <div class="links">
+                <a href="{{ url_for('art_gallery') }}">{{ icon('arrow') }}画家专区</a>
+                <button type="button" data-guide hidden>{{ icon('book') }}约稿指南</button>
+                {% if logged_in and is_admin %}
+                <a class="manage" href="{{ url_for('commission_admin') }}">{{ icon('write') }}约稿管理</a>
                 {% endif %}
             </div>
-        </article>
-        {% endfor %}
+        </div>
+        <div class="desk" aria-hidden="true">
+            <svg viewBox="0 0 540 226" class="trail">
+                <path d="M2 166C65 166 79 99 54 102c-28 2 0 64 93 13S296 47 357 104s104 98 131 66-20-38-13-7c6 27 41 24 62 13" fill="none" stroke="#81b9ed" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="6 9"/>
+                <use href="#spark" x="55" y="47" width="31" height="31" color="#ffba37"/>
+                <use href="#spark" x="91" y="29" width="14" height="14" color="#51acff"/>
+                <use href="#spark" x="474" y="65" width="28" height="28" color="#ffbd46"/>
+                <use href="#spark" x="409" y="160" width="18" height="18" color="#ff8fab"/>
+            </svg>
+            <div class="pad"><img src="/static/img/qiu-sakura.webp" alt=""><i></i></div>
+            <svg class="paint" viewBox="0 0 142 134" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M72 31C10 20-18 105 49 122c28 7 47-7 38-21-6-10 2-18 12-15 40 10 31-40-27-55Z" stroke="white" stroke-width="13" fill="white"/>
+                <path d="M72 31C10 20-18 105 49 122c28 7 47-7 38-21-6-10 2-18 12-15 40 10 31-40-27-55Z" stroke="#c67d42" stroke-width="3" fill="#ffe3ae"/>
+                <path d="M20 90q17 27 55 23" fill="none" stroke="#f9c77d" stroke-width="6"/>
+                <circle cx="36" cy="88" r="10" fill="#74b8ff"/><circle cx="36" cy="61" r="10" fill="#71d9c7"/><circle cx="60" cy="47" r="10" fill="#ff87a2"/><circle cx="85" cy="54" r="9" fill="#9f91ee"/>
+                <path d="M80 69 122 9q8-7 10 3L94 78" stroke="white" stroke-width="11" fill="white"/>
+                <path d="M80 69 122 9q8-7 10 3L94 78" stroke="#943d61" stroke-width="3" fill="#ff87a2"/>
+                <path d="m78 64 18 12-13 15-15-10Z" fill="#e6f3ff" stroke="#30588a" stroke-width="3"/>
+                <path d="M69 80c-18 0-9 16-22 21q34 3 36-12Z" fill="#569fff" stroke="#30588a" stroke-width="3"/>
+            </svg>
+            <svg class="heart" viewBox="0 0 60 55"><path fill="#ff829d" stroke="#fff" stroke-width="5" stroke-linejoin="round" d="M29 50C22 42-10 24 9 9q12-9 21 3 11-13 21-2 14 14-22 40Z"/></svg>
+        </div>
     </div>
-    {% else %}
-    <div class="empty">还没有画师挂约稿</div>
-    {% endif %}
+</section>
+{% else %}
+<div class="wrap backbar">
+    <a href="{{ url_for('commission_list') }}">{{ icon('arrow') }}画师约稿</a>
+    <button type="button" data-share hidden>{{ icon('copy') }}复制链接</button>
+</div>
+{% endif %}
+<div class="wrap listings">
+{% if items|length > 2 %}
+<div class="find" hidden>
+    <label>{{ icon('search-icon') }}<input type="search" id="search" aria-label="搜索画师、画风或约稿类型" placeholder="搜索画师、画风或约稿类型" maxlength="80"></label>
+    <span id="matches" role="status"></span>
+</div>
+{% endif %}
+{% for c in items %}
+{% set rows = c.price_rows() %}
+{% set qq = c.qq_link() %}
+{% set href = url_for('commission_detail', cid=c.id) %}
+{% set samples = (([c.image_url or c.thumb_url] if c.thumb_url else []) + c.sample_urls())|unique|list %}
+<article class="commission{% if detail %} expanded{% endif %}" aria-labelledby="name-{{ c.id }}">
+    <div class="portfolio">
+        <div class="canvas">
+            {% if c.pinned %}<span class="pin">{{ icon('ico-pin') }}置顶</span>{% endif %}
+            {% if samples %}
+            <a class="sample" href="{{ samples[0] }}" target="_blank" rel="noopener" aria-label="放大查看{{ c.artist_name }}的样图">
+                <span class="print"><img src="{{ (c.thumb_url if not detail else '') or samples[0] }}" alt="{{ c.artist_name }}的约稿样图" {% if not loop.first %}loading="lazy"{% endif %} decoding="async"></span>
+                <span class="expand">{{ icon('expand') }}</span>
+                {% if samples|length > 1 or detail %}<span class="amount">{{ icon('image') }}{{ samples|length }} 张样图</span>{% endif %}
+            </a>
+            {% endif %}
+            <p class="missing" {% if samples %}hidden{% endif %}>{{ icon('image') }}{{ '样图暂时无法加载' if samples else '暂未上传样图' }}</p>
+        </div>
+        {% if samples|length > 1 %}
+        <div class="thumbs"{% if not detail %} hidden{% endif %}>
+            {% for url in samples %}
+            <a href="{{ url }}" target="_blank" rel="noopener" aria-label="查看第 {{ loop.index }} 张样图">
+                {% if detail %}<img src="{{ url }}" loading="lazy" alt="样图 {{ loop.index }}" onerror="this.closest('a').hidden=true">{% endif %}
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    <div class="info">
+        <div class="who">
+            <span class="avatar" aria-hidden="true">{{ c.artist_name[:1] }}
+                {% if qq %}<img alt="" loading="lazy" referrerpolicy="no-referrer" src="https://q.qlogo.cn/headimg_dl?dst_uin={{ c.qq_id|trim|urlencode }}&amp;spec=640&amp;img_type=jpg" onerror="this.remove()">{% endif %}
+            </span>
+            <div>
+                {% set level = 'h1' if detail else 'h2' %}
+                <{{ level }} class="name" id="name-{{ c.id }}">
+                    {% if qq %}<a href="{{ qq }}" title="用 QQ 联系{{ c.artist_name }}" target="_blank" rel="noopener noreferrer">{{ c.artist_name }}</a>{% else %}{{ c.artist_name }}{% endif %}
+                </{{ level }}>
+                {% if c.style_desc %}<p class="style">{{ c.style_desc }}</p>{% endif %}
+            </div>
+        </div>
+        <div class="rates">
+            <div class="caption" role="heading" aria-level="{{ 2 if detail else 3 }}">{{ icon('tag') }}参考报价</div>
+            {% if rows %}
+            <dl>
+                {% for r in rows %}
+                {% set drawing = 'figure' if '全身' in r.item|string else 'portrait' if '大头' in r.item|string or '头像' in r.item|string else 'brush' %}
+                <div{% if r.item|string|length > 3 or r.price|default('')|string|length > 4 %} class="wide"{% endif %}>
+                    <dt>{{ icon(drawing) }}{{ r.item }}</dt>
+                    <dd>{{ r.price if r.price is defined and r.price is not none and r.price|string|trim else '面议' }}</dd>
+                </div>
+                {% endfor %}
+            </dl>
+            {% else %}<p class="muted">暂未公布报价</p>{% endif %}
+        </div>
+        {% if qq or c.contact %}
+        <div class="contact">
+            {% if qq %}
+            <div class="number">QQ <span>{{ c.qq_id|trim }}</span>
+                <button type="button" data-copy="{{ c.qq_id|trim }}" aria-label="复制{{ c.artist_name }}的 QQ 号" title="复制 QQ 号" hidden>{{ icon('copy') }}</button>
+            </div>
+            {% endif %}
+            {% if c.contact %}<p>{{ c.contact }}</p>{% endif %}
+        </div>
+        {% elif detail %}<p class="muted">画师暂未填写联系方式。</p>{% endif %}
+        <div class="actions">
+            {% if qq %}<a class="primary" href="{{ qq }}" target="_blank" rel="noopener noreferrer">{{ icon('qq') }}联系画师</a>{% endif %}
+            {% if not detail %}
+            <a class="more" href="{{ href }}">查看详情{{ icon('arrow') }}</a>
+            {% else %}
+            <button type="button" class="more" data-guide hidden>{{ icon('write') }}约稿模板</button>
+            {% endif %}
+        </div>
+    </div>
+</article>
+{% else %}
+<div class="empty">{{ icon('brush') }}<p>暂时没有画师发布约稿信息</p><a href="{{ url_for('art_gallery') }}">去画廊看看 {{ icon('arrow') }}</a></div>
+{% endfor %}
+{% if items|length > 2 %}<div class="empty" id="no-results" hidden><p>没有找到匹配的画师</p><button type="button" id="reset">清空搜索</button></div>{% endif %}
+</div>
 </main>
-
+<footer>
+    <div class="wrap">
+        <a class="brand" href="/" aria-label="小秋の垃圾桶首页"><img class="mark group-avatar" src="/static/img/qun_avatar.jpg" width="46" height="46" alt="">小秋の垃圾桶</a>
+        <div class="footlinks">
+            <a href="https://qm.qq.com/q/YcYmHiZN2C" target="_blank" rel="noopener noreferrer">加入 QQ 群</a>
+            <a href="/devs.html">开发人员</a>
+        </div>
+    </div>
+</footer>
+<dialog id="viewer" aria-labelledby="art-label">
+    <div class="viewer-top">
+        <span id="art-label"></span><span id="position" aria-live="polite"></span>
+        <a id="original" target="_blank" rel="noopener">原图{{ icon('ico-external') }}</a>
+        <button type="button" class="close" aria-label="关闭大图" autofocus>{{ icon('ico-close') }}</button>
+    </div>
+    <div class="stage">
+        <button type="button" id="prev" aria-label="上一张">{{ icon('arrow') }}</button>
+        <img id="full" alt="">
+        <p id="load-error" hidden>图片加载失败，请稍后再试。</p>
+        <button type="button" id="next" aria-label="下一张">{{ icon('arrow') }}</button>
+    </div>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+    <div class="guide-head"><h2 id="guide-title">{{ icon('book') }}{{ '写约稿消息' if detail else '约稿指南' }}</h2><button type="button" class="close" aria-label="关闭约稿指南" autofocus>{{ icon('ico-close') }}</button></div>
+    <p>先和画师确认档期。发消息时，带上角色参考图，说明画面、用途和期望的交稿时间。</p>
+    <label for="brief">约稿消息模板</label>
+    {% set types = detail.price_rows() if detail else [] %}
+    <textarea id="brief" rows="6" maxlength="800" spellcheck="false">{% if detail %}{{ detail.artist_name }}{% endif %}你好！想约【{{ types[:4]|map(attribute='item')|join('/') if types else '头像/半身/全身' }}】。
+画面：【角色、动作、背景】
+用途：【自用/商用】
+预算：【金额】
+期望交稿日：【日期】
+请问这个时间有档期吗？</textarea>
+    <p class="tip">付款前，记得确认总价、修改次数和使用范围。</p>
+    <button type="button" class="primary" id="copy-brief">{{ icon('copy') }}复制约稿消息</button>
+    <span role="status"></span>
+</dialog>
+<div id="toast" role="status"></div>
 <script defer src="/static/js/qiu-fox-v2.js?v=ebca306a"></script>
 <script defer src="/static/js/site-presence.js?v=489a8508"></script>
 </body>
