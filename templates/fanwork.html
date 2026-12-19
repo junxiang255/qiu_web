@@ -382,7 +382,7 @@ h2{font-size:20px;margin:0 0 13px 4px}
             <a href="/fanwork" {% if not wallpapers %}aria-current="page"{% endif %}>{{ ic("write") }}二创作品</a>
             <a href="/fanwork/wallpapers" {% if wallpapers %}aria-current="page"{% endif %}><svg class="i" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="15" rx="3"/><path d="M8 21h8m-4-3v3m-2-14 6 3-6 4z"/></svg>动态壁纸</a>
         </div>
-        {% if wallpapers and page==1 %}{% include "_wallpapers.html" %}{% endif %}
+        {% if wallpapers and scenes and page==1 %}{% include "_wallpapers.html" %}{% endif %}
         {% if my_pending %}<p class="notice">你有 {{ my_pending }} 件二创作品正在等待审核。</p>{% endif %}
         {% for cat,m in get_flashed_messages(with_categories=true) %}<p role="status" class="notice">{{ m }}</p>{% endfor %}
         {% if links %}

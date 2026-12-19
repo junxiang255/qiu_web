@@ -74,7 +74,7 @@ aside{border:none;padding:0;margin-top:18px}.field{margin-top:16px}
 <body>
 <header><nav>
 <a class="brand" href="/"><img src="/static/img/qun_avatar.jpg" alt="">小秋の垃圾桶</a>
-<a class="back" href="{{ url_for('manager_fanwork' if admin_wallpaper else 'fanwork_gallery') }}"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>{{ '返回二创审核' if admin_wallpaper else '返回二创专区' }}</a>
+<a class="back" href="{{ url_for('manager_wallpapers' if admin_wallpaper else 'fanwork_gallery') }}"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>{{ '返回壁纸审核' if admin_wallpaper else '返回二创专区' }}</a>
 </nav></header>
 <main>
 <div class="hero"><h1>{{ '动态壁纸投稿' if admin_wallpaper else '投稿二创' }}<svg viewBox="0 0 32 32"><path d="M12 0Q13 10 23 11Q13 12 12 22Q11 12 1 11Q11 10 12 0"/><path fill="#479dff" d="M25 15Q26 21 32 22Q26 23 25 29Q24 23 18 22Q24 21 25 15"/></svg></h1><p>{{ '后台投稿 · 审核通过后在动态壁纸专区展示' if admin_wallpaper else '把你的创作分享给群友' }}</p></div>
@@ -114,7 +114,7 @@ aside{border:none;padding:0;margin-top:18px}.field{margin-top:16px}
 </label>
 <div class="swap" hidden><span id="filename"></span><button type="button" id="clear">移除图片</button></div>
 <p id="error" class="error" role="alert" hidden></p>
-<div class="review"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM8 12l3 3 5-6"/></svg>{{ '提交后进入二创待审列表' if admin_wallpaper else '管理员审核通过后，作品将在二创专区展示' }}</div>
+<div class="review"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM8 12l3 3 5-6"/></svg>{{ '提交后进入壁纸待审列表' if admin_wallpaper else '管理员审核通过后，作品将在二创专区展示' }}</div>
 <button type="submit" class="submit"><svg viewBox="0 0 24 24"><path d="M3 10 22 2l-7 20-4-9-8-3Zm8 3L22 2"/></svg>提交审核</button>
 </aside>
 </form>

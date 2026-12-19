@@ -3098,6 +3098,41 @@ def art_gallery():
 # ============ 二创专区 ============
 # 完全独立的一套：自己的表、自己的上传、自己的审核、自己的评论。
 
+_WALLPAPER_SCENES = {"sakura": "雾雪花信", "moon": "月落星湖"}
+_WALLPAPER_SETTINGS = Path(os.environ.get("QIU_WALLPAPER_DIR") or (
+    "/var/lib/qiu-fox/wallpapers" if Path("/var/lib/qiu-fox").is_dir()
+    else str(Path(app.instance_path) / "wallpapers")
+))
+
+
+def _wallpaper_hidden(style):
+    if style not in _WALLPAPER_SCENES:
+        abort(404)
+    return _WALLPAPER_SETTINGS / (style + ".hidden")
+
+
+def _wallpaper_scenes():
+    return [(key, label) for key, label in _WALLPAPER_SCENES.items()
+            if not _wallpaper_hidden(key).exists()]
+
+
+@app.post("/manager/fanwork/wallpapers/scene/<style>")
+@admin_required
+def manager_wallpaper_scene(style):
+    marker = _wallpaper_hidden(style)
+    state = request.form.get("state")
+    if state not in ("visible", "hidden"):
+        abort(400)
+    if state == "hidden":
+        marker.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        marker.touch(mode=0o600)
+    else:
+        marker.unlink(missing_ok=True)
+    flash(_WALLPAPER_SCENES[style] + ("已下架" if state == "hidden" else "已恢复公开"), "success")
+    return redirect(url_for("manager_wallpapers", status=request.form.get("status", "visible"),
+                            p=request.form.get("p", 1, type=int), _anchor="builtins"))
+
+
 @app.get("/fanwork/wallpapers")
 def wallpaper_gallery():
     return fanwork_gallery(wallpapers=True)
@@ -3107,7 +3142,7 @@ def wallpaper_gallery():
 def wallpaper_scene(style):
     """独立网页壁纸，只渲染内置场景，不加载用户投稿的脚本。"""
     import base64
-    if style not in ("sakura", "moon"):
+    if _wallpaper_hidden(style).exists():
         abort(404)
     download = request.args.get("download") == "1"
     background = ""
@@ -3168,6 +3203,7 @@ def fanwork_gallery(wallpapers=False):
 
     return render_template(
         "fanwork.html",
+        scenes=_wallpaper_scenes() if wallpapers else [],
         wallpapers=wallpapers,
         links=links,
         images=images,
@@ -3310,7 +3346,7 @@ def _submit_fanwork(admin_wallpaper=False):
         db.session.commit()
         if admin_wallpaper:
             flash("动态壁纸已提交，请在待审核列表中确认。", "success")
-            return redirect(url_for("manager_fanwork"))
+            return redirect(url_for("manager_wallpapers"))
         flash("二创已提交，等管理员审核通过后就会出现在专区里", "success")
         return redirect(url_for("fanwork_detail", fid=row.id))
     except Exception:
@@ -3383,18 +3419,31 @@ def _fanwork_preview_url(raw):
 @app.get("/manager/fanwork")
 @admin_required
 def manager_fanwork():
+    return _fanwork_queue(False)
+
+
+@app.get("/manager/fanwork/wallpapers")
+@admin_required
+def manager_wallpapers():
+    return _fanwork_queue(True)
+
+
+def _fanwork_queue(wallpapers):
     """二创审核，与画作审核分开。"""
     status = request.args.get("status", "pending")
     if status not in ("pending", "visible", "hidden"):
         status = "pending"
+    category = Fanwork.kind == "wallpaper" if wallpapers else Fanwork.kind != "wallpaper"
     counts = dict(db.session.execute(
-        db.select(Fanwork.status, func.count()).group_by(Fanwork.status)
+        db.select(Fanwork.status, func.count()).where(category).group_by(Fanwork.status)
     ).all())
+    other = db.session.scalar(db.select(func.count()).select_from(Fanwork).where(
+        ~category, Fanwork.status == "pending")) or 0
     per_page = 12
     pages = max(1, (counts.get(status, 0) + per_page - 1) // per_page)
     number = min(pages, max(1, request.args.get("p", 1, type=int)))
     query = db.select(Fanwork, User).outerjoin(User, Fanwork.user_id == User.id).where(
-        Fanwork.status == status
+        category, Fanwork.status == status
     )
     if status == "visible":
         query = query.order_by(Fanwork.pinned.desc())
@@ -3403,7 +3452,9 @@ def manager_fanwork():
         .offset((number - 1) * per_page).limit(per_page)
     ).all()
     return render_template(
-        "manager_fanwork.html", rows=rows, counts=counts, status=status,
+        "manager_fanwork.html", wallpapers=wallpapers, other=other,
+        scenes=_WALLPAPER_SCENES, public_scenes=dict(_wallpaper_scenes()) if wallpapers else {},
+        rows=rows, counts=counts, status=status,
         number=number, pages=pages, split_tags=split_tags, preview_url=_fanwork_preview_url,
     )
 
@@ -3417,7 +3468,8 @@ def manager_fanwork_action(fid, action):
         abort(404)
 
     previous = request.form.get("status")
-    back = url_for("manager_fanwork", status=previous or row.status,
+    back = url_for("manager_wallpapers" if row.kind == "wallpaper" else "manager_fanwork",
+                   status=previous or row.status,
                    p=request.form.get("p", 1, type=int))
     if previous and previous != row.status:
         db.session.rollback()
@@ -3698,7 +3750,10 @@ def admin_home():
         db.select(func.count()).select_from(Artwork).where(Artwork.status == "pending")
     ) or 0
     fanwork_pending = db.session.scalar(
-        db.select(func.count()).select_from(Fanwork).where(Fanwork.status == "pending")
+        db.select(func.count()).select_from(Fanwork).where(Fanwork.status == "pending", Fanwork.kind != "wallpaper")
+    ) or 0
+    wallpaper_pending = db.session.scalar(
+        db.select(func.count()).select_from(Fanwork).where(Fanwork.status == "pending", Fanwork.kind == "wallpaper")
     ) or 0
     user_pending = db.session.scalar(
         db.select(func.count()).select_from(User).where(User.status == "pending")
@@ -3708,6 +3763,7 @@ def admin_home():
         "admin.html",
         art_pending=art_pending,
         fanwork_pending=fanwork_pending,
+        wallpaper_pending=wallpaper_pending,
         user_pending=user_pending,
     )
 

@@ -55,7 +55,7 @@ i svg{width:27px;height:27px}
 nav{height:61px}.brand{gap:7px;font-size:16px}.brand img{width:33px;height:33px}.brand span{font-size:13px;padding-left:8px;margin-left:0}.back{font-size:14px;gap:4px}.back svg{width:17px}
 main{padding:16px 0 32px}.hero{border-radius:19px;padding:19px 14px 14px;background-position:68% 22%;background-image:linear-gradient(90deg,#fff5f9 0%,#fff9fdde 30%,transparent 75%),url("/static/img/qiu-sakura.webp")}
 h1{font-size:23px;margin:10px 0 17px;max-width:61%}h1 span{display:block}.flag{font-size:13px}
-.queue{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.queue a{flex-direction:column}.queue a{flex:1;justify-content:center;font-size:14px;padding:11px 1px;gap:5px}.queue svg{width:17px}.count{font-size:12px;padding:2px 5px}
+.queue{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.queue a{flex-direction:column}.queue a{flex:1;justify-content:center;font-size:14px;padding:11px 1px;gap:5px}.queue svg{width:17px}.count{font-size:12px;padding:2px 5px}
 h2{font-size:19px;margin:21px 0 10px}.personal{grid-template-columns:1fr}.grid{gap:9px}.grid .entry{padding:14px;gap:12px;border-radius:16px}.entry i{width:43px;height:43px;border-radius:13px}.entry b{font-size:17px}.entry small{font-size:13px;margin-top:1px}}
 @media(max-width:380px){.queue svg,.brand span{display:none}.queue a{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -93,7 +93,7 @@ h2{font-size:19px;margin:21px 0 10px}.personal{grid-template-columns:1fr}.grid{g
 <div class="flag">{{ icon('shield') }}管理员</div>
 <h1>欢迎回来，<span>{{ g.user.display_name if g.user else '' }}</span></h1>
 <div class="queue">
-{% for url,key,title,n,color in [(url_for('manager_art'),'art','画作审核',art_pending,'#9a66db'),(url_for('manager_fanwork'),'fan','二创审核',fanwork_pending,'#098f86'),(url_for('users_admin'),'users','用户列表',user_pending,'#2279dc')] %}
+{% for url,key,title,n,color in [(url_for('manager_art'),'art','画作审核',art_pending,'#9a66db'),(url_for('manager_fanwork'),'fan','二创审核',fanwork_pending,'#098f86'),(url_for('manager_wallpapers'),'paint','壁纸审核',wallpaper_pending,'#7954d3'),(url_for('users_admin'),'users','用户列表',user_pending,'#2279dc')] %}
 <a href="{{ url }}" style="--tone:{{ color }}">{{ icon(key) }}{{ title }}<span class="count {{ 'zero' if not n else '' }}">{{ n }} 待审</span></a>
 {% endfor %}
 </div></section>

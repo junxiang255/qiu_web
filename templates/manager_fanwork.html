@@ -1,8 +1,9 @@
 {% extends "_manage.html" %}
 {% set page = 'manager_fanwork' %}
-{% set title = '二创审核' %}
-{% block subtitle %}图片与外链作品 · 通过后公开{% endblock %}
-{% block link %}<a class="btn" href="{{ url_for('fanwork_gallery') }}">二创专区 ↗</a>{% endblock %}
+{% set queue = 'manager_wallpapers' if wallpapers else 'manager_fanwork' %}
+{% set title = '动态壁纸审核与管理' if wallpapers else '二创审核' %}
+{% block subtitle %}{{ '壁纸投稿与内置壁纸 · 分开管理' if wallpapers else '图片与外链作品 · 通过后公开' }}{% endblock %}
+{% block link %}<a class="btn" href="{{ url_for('wallpaper_gallery' if wallpapers else 'fanwork_gallery') }}">{{ '壁纸专区' if wallpapers else '二创专区' }} ↗</a>{% endblock %}
 {% macro action(f,key,label,style='',confirm='') %}
 <form method="post" action="{{ url_for('manager_fanwork_action',fid=f.id,action=key) }}"
       {% if confirm %}onsubmit="return window.confirm('{{ confirm }}')"{% endif %}>
@@ -36,13 +37,21 @@
 .review-pages{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:20px}
 .review-empty{padding:52px 14px}
 @media(max-width:540px){.review-switch{justify-content:space-between;gap:2px}.review-switch a{font-size:14px;gap:4px;padding:9px 7px}.review .btn{padding:8px 10px}}
+.queue-tools{display:flex;align-items:center;gap:9px;margin-bottom:16px;flex-wrap:wrap}
+.queue-tools b{padding-left:6px}.builtin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.builtin{display:flex;align-items:center;gap:16px;padding:14px}.scene-box{width:48%;aspect-ratio:16/9;background:#eef4fc;color:#597395;display:grid;place-items:center;overflow:hidden;border-radius:13px;position:relative}
+.scene-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}.builtin-body{flex:1}.builtin .acts{margin:0}
+@media(max-width:920px){.builtin-grid{grid-template-columns:1fr}.scene-box{max-width:270px}}
+@media(max-width:540px){.queue-tools{gap:5px}.queue-tools .btn{padding:8px;font-size:13px}.builtin{gap:10px;padding:10px}.scene-box{width:42%}.builtin .btn{padding:6px}.builtin h3{font-size:16px}.builtin .meta{font-size:12px}}
 </style>
+{% if wallpapers %}<h2 class="sec">壁纸投稿</h2>{% endif %}
 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap"><div class="review-switch" role="navigation" aria-label="审核状态">
 {% for key,label in [('pending','待审核'),('visible','已公开'),('hidden','未公开')] %}
-    <a href="{{ url_for('manager_fanwork',status=key) }}" {% if status==key %}aria-current="page"{% endif %}>{{ label }} <b>{{ counts.get(key,0) }}</b></a>
+    <a href="{{ url_for(queue,status=key) }}" {% if status==key %}aria-current="page"{% endif %}>{{ label }} <b>{{ counts.get(key,0) }}</b></a>
 {% endfor %}
 </div>
-<a class="btn primary" style="margin-bottom:16px" href="{{ url_for('manager_wallpaper') }}">＋ 动态壁纸投稿</a></div>
+<div class="queue-tools"><a class="btn" href="{{ url_for('manager_fanwork' if wallpapers else 'manager_wallpapers') }}">{{ '二创审核' if wallpapers else '壁纸审核与管理' }}{% if other %}<b>{{ other }} 待审</b>{% endif %}</a>
+<a class="btn primary" href="{{ url_for('manager_wallpaper') }}">＋ 动态壁纸投稿</a></div></div>
 {% if rows %}
 <div class="list review">
 {% for f,author in rows %}
@@ -83,12 +92,42 @@
 </div>
 {% if pages>1 %}
 <div class="review-pages">
-    {% if number>1 %}<a class="btn" href="{{ url_for('manager_fanwork',status=status,p=number-1) }}">上一页</a>{% endif %}
+    {% if number>1 %}<a class="btn" href="{{ url_for(queue,status=status,p=number-1) }}">上一页</a>{% endif %}
     <span>{{ number }} / {{ pages }}</span>
-    {% if number<pages %}<a class="btn" href="{{ url_for('manager_fanwork',status=status,p=number+1) }}">下一页</a>{% endif %}
+    {% if number<pages %}<a class="btn" href="{{ url_for(queue,status=status,p=number+1) }}">下一页</a>{% endif %}
 </div>
 {% endif %}
 {% else %}
-<div class="empty card review-empty">{{ {'pending':'所有二创投稿都已处理完毕','visible':'暂无已公开的二创作品','hidden':'暂无被驳回或下架的作品'}[status] }}</div>
+<div class="empty card review-empty">{% if wallpapers %}{{ {'pending':'暂无待审核的壁纸投稿','visible':'暂无已公开的壁纸投稿','hidden':'暂无被驳回或下架的壁纸投稿'}[status] }}{% else %}{{ {'pending':'所有二创投稿都已处理完毕','visible':'暂无已公开的二创作品','hidden':'暂无被驳回或下架的作品'}[status] }}{% endif %}</div>
+{% endif %}
+{% if wallpapers %}
+<section id="builtins">
+<h2 class="sec">内置壁纸 <span class="cnt">{{ scenes|length }}</span></h2>
+<div class="builtin-grid">
+{% for key,label in scenes.items() %}
+{% set visible = key in public_scenes %}
+<article class="card builtin">
+    <div class="scene-box">
+        {% if visible %}<iframe src="{{ url_for('wallpaper_scene',style=key) }}" title="{{ label }}预览" tabindex="-1" loading="lazy"></iframe>
+        {% else %}已下架{% endif %}
+    </div>
+    <div class="builtin-body">
+        <h3>{{ label }}</h3>
+        <span class="meta">{{ '已公开' if visible else '未公开' }} · 网页壁纸</span>
+        <div class="acts">
+        {% if visible %}<a class="btn" href="{{ url_for('wallpaper_scene',style=key) }}" target="_blank" rel="noopener">预览 ↗</a>{% endif %}
+        <form method="post" action="{{ url_for('manager_wallpaper_scene',style=key) }}" {% if visible %}onsubmit="return confirm('确认下架？专区将停止展示和下载这款壁纸。')"{% endif %}>
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="status" value="{{ status }}">
+          <input type="hidden" name="p" value="{{ number }}">
+          <input type="hidden" name="state" value="{{ 'hidden' if visible else 'visible' }}">
+          <button class="btn {{ 'no' if visible else 'ok' }}">{{ '下架' if visible else '恢复公开' }}</button>
+        </form>
+        </div>
+    </div>
+</article>
+{% endfor %}
+</div>
+</section>
 {% endif %}
 {% endblock %}

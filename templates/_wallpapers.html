@@ -1,7 +1,7 @@
 <section class="wall-set">
-    <h2>{{ ic('play') }}网页壁纸<span>2</span></h2>
+    <h2>{{ ic('play') }}网页壁纸<span>{{ scenes|length }}</span></h2>
     <div class="wall-grid">
-    {% for key,label in [('sakura','雾雪花信'),('moon','月落星湖')] %}
+    {% for key,label in scenes %}
         {% set scene=url_for('wallpaper_scene',style=key) %}
         <article class="tile wall">
             <div class="wall-frame">
