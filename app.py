@@ -56,10 +56,13 @@ def add_security_headers(resp):
         "Permissions-Policy", "geolocation=(), microphone=(), camera=()"
     )
     # 站点有内联 <script>/<style> 和 q.qlogo.cn 头像，这里用宽松但能挡外域脚本的策略
+    # 仅在使用 URL.createObjectURL 预览本地图片的表单允许 blob 图片。
+    preview_pages = {"art_upload", "fanwork_upload", "manager_wallpaper", "recworks_new", "recworks_edit"}
+    preview_src = "blob: " if request.endpoint in preview_pages else ""
     resp.headers.setdefault(
         "Content-Security-Policy",
         "default-src 'self'; media-src 'self' blob:; "
-        "img-src 'self' data: https://q.qlogo.cn https://www.clarity.ms; "
+        f"img-src 'self' data: {preview_src}https://q.qlogo.cn https://www.clarity.ms; "
         "script-src 'self' 'unsafe-inline' https://www.clarity.ms https://scripts.clarity.ms; "
         "style-src 'self' 'unsafe-inline'; "
         "font-src 'self' data:; "
