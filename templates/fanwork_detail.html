@@ -318,7 +318,7 @@ h1{font-size:30px;line-height:1.36;background:linear-gradient(#ffc2d2,#ffc2d2) l
 {% set game=target.startswith('/gal/') or 'gal' in (f.tags or '')|lower or '游戏' in (f.tags or '') %}
 <main class="wrap" id="main">
     <nav class="trail" aria-label="作品操作">
-        <a id="back" href="{{ url_for('fanwork_gallery') }}">{{ ic('arrow') }}返回二创专区</a>
+        <a id="back" href="{{ url_for('wallpaper_gallery' if f.kind=='wallpaper' else 'fanwork_gallery') }}">{{ ic('arrow') }}返回{{ '动态壁纸' if f.kind=='wallpaper' else '二创专区' }}</a>
         {% if logged_in %}<a href="{{ url_for('fanwork_upload') }}">{{ ic('upload') }}投稿二创</a>{% endif %}
         <button id="share">{{ ic('share-link') }}分享</button>
     </nav>
@@ -347,7 +347,7 @@ h1{font-size:30px;line-height:1.36;background:linear-gradient(#ffc2d2,#ffc2d2) l
                 {% if f.description %}<p class="intro">{{ f.description }}</p>{% endif %}
                 <div class="tools-row">
                     {% if f.is_link and ((target|lower).startswith(('https://','http://')) or (target.startswith('/') and not target.startswith('//') and '\\' not in target)) %}
-                    <a href="{{ target }}" target="_blank" rel="noopener noreferrer" id="source">{{ ic('ico-touchgal' if game else 'ico-external') }}{{ '开始游戏' if game else '打开作品' }}</a>
+                    <a href="{{ target }}" target="_blank" rel="noopener noreferrer" id="source">{{ ic('ico-touchgal' if game else 'ico-external') }}{{ '获取壁纸' if f.kind=='wallpaper' else ('开始游戏' if game else '打开作品') }}</a>
                     {% elif f.image_url %}<a href="{{ f.image_url }}" target="_blank" rel="noopener noreferrer" id="source">{{ ic('ico-external') }}查看原图</a>{% endif %}
                     <a href="#comments">{{ ic('ico-chat') }}评论 <span data-total>{{ comments|length }}</span></a>
                 </div>

@@ -101,9 +101,10 @@ h2{font-size:19px;margin:21px 0 10px}.personal{grid-template-columns:1fr}.grid{g
 <a class="entry" style="--tone:{{ color }};--soft:{{ bg }}" href="{{ url }}"><i>{{ icon(key) }}</i><div><b>{{ title }}</b><small>{{ desc }}</small></div>{{ icon('next') }}</a>
 {% endmacro %}
 <h2>内容管理</h2>
-<div class="grid">
+<div class="grid personal">
 {{ entry(url_for('manager'),'cup','本周乐色王','录入前三名，修改往期榜单','#e18b12','#fff3dc') }}
 {{ entry(url_for('recworks_admin'),'book','作品推荐','编辑、置顶或删除推荐','#277aeb','#eaf3ff') }}
+{{ entry(url_for('manager_wallpaper'),'fan','二创动态壁纸投稿','提交壁纸链接和预览封面','#6b55d4','#efebff') }}
 {{ entry(url_for('art_gallery'),'paint','画廊前台','查看已公开的画作','#db5e8b','#ffebf2') }}
 </div>
 <h2>我的</h2>

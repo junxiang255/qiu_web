@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>二创专区 · 小秋の垃圾桶</title>
+<title>{{ "动态壁纸" if wallpapers else "二创专区" }} · 小秋の垃圾桶</title>
 <link rel="icon" href="/static/img/favicon.ico">
 <style>{% raw %}
 @font-face{font-family:"筑紫A圆体D";src:url("/static/fonts/font.ttf") format("truetype");font-display:swap}
@@ -214,6 +214,32 @@ h2{font-size:20px;margin:0 0 13px 4px}
 @media(max-width:380px){.doodle{width:41%}.actions a{padding:0 11px}.launch a{font-size:14px;padding:0 11px}.launch .go .i:last-child{display:none}.info{padding:0 2px 4px}h1{font-size:29px}}
 
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.wall-tabs{display:flex;align-items:center;gap:8px;margin:0 0 26px;padding:5px;width:fit-content;background:#eaf1fc;border-radius:16px}
+.wall-tabs a{padding:9px 20px;border-radius:12px;color:#526e94;display:flex;align-items:center;gap:7px;font-weight:600}
+.wall-tabs a[aria-current],.wall-tabs a:hover{color:#096cdd;background:#fff;box-shadow:0 3px 12px #17548f12}
+.wall-tabs .i{width:19px;height:19px}
+.wall-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.wall-frame{aspect-ratio:16/9;position:relative;background:#16235b}
+.wall-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.wall-frame button{font:inherit;font-size:14px;position:absolute;bottom:13px;color:white;background:#13274dba;backdrop-filter:blur(8px);border:1px solid #ffffff60;padding:7px 15px;border-radius:24px;cursor:pointer}
+.wall-frame button:hover{background:#126fdd}
+.wall-frame:fullscreen:not(:hover) button{opacity:.2}
+.wall-motion{left:14px}.wall-expand{right:14px}
+.wall-caption,.wall-caption a{display:flex;align-items:center;gap:7px}
+.wall-caption{justify-content:space-between;padding:16px 19px}
+.wall-caption h3{font-size:20px;margin:0}
+.wall-caption a{background:#eaf4ff;color:#1064bf;padding:8px 13px;border-radius:12px;font-size:14px}
+.wall-caption a:hover{background:#1474e2;color:#fff}
+.wall-caption .i{width:17px;height:17px}
+.wall-tip{font-size:14px;color:#557293;margin:16px 0 30px}
+.wall-sky{width:43%;max-width:410px;transform:rotate(3deg);margin-right:5%;border:7px solid white;border-radius:17px;box-shadow:0 9px 25px #28447725;overflow:hidden;aspect-ratio:2.25;position:relative}
+.wall-sky img{width:100%;height:100%;object-fit:cover;object-position:center 24%}
+@media(max-width:740px){
+.wall-grid{grid-template-columns:1fr;gap:16px}.wall-tabs{margin-bottom:20px}
+.wall-tabs a{font-size:14px;padding:8px 12px}
+.wall-sky{display:none}.wall-caption{padding:13px}.wall-caption h3{font-size:17px}
+.wall-tip{font-size:13px}.wall-frame button{padding:7px 12px}
+}
 {% endraw %}</style>
 <!-- Microsoft Clarity -->
     <script>
@@ -309,17 +335,19 @@ h2{font-size:20px;margin:0 0 13px 4px}
     {% for tg in (it.tags or '').replace('，',',').split(',') if tg.strip() %}<span>{{ tg.strip() }}</span>{% endfor %}
 </div>
 {%- endmacro %}
+{% set upload_url=url_for('fanwork_upload',kind='wallpaper') if wallpapers else url_for('fanwork_upload') %}
 <main id="main">
     <section class="intro">
         <div class="wrap scene">
             <div class="lead">
-                <h1>二创专区{{ ic('spark') }}</h1>
-                <p>群友的同人游戏、插画与改编作品</p>
+                <h1>{{ "动态壁纸" if wallpapers else "二创专区" }}{{ ic('spark') }}</h1>
+                <p>{{ "选一幅会动的风景，放到你的桌面" if wallpapers else "群友的同人游戏、插画与改编作品" }}</p>
                 <div class="actions">
-                    <a class="primary" href="{{ url_for('fanwork_upload') if logged_in else url_for('login',next=url_for('fanwork_upload')) }}">{{ ic('upload') }}{{ '投稿二创' if logged_in else '登录后投稿' }}</a>
-                    <a href="/art">画家专区{{ ic('arrow') }}</a>
+                    <a class="primary" href="{{ upload_url if logged_in else url_for('login',next=upload_url) }}">{{ ic('upload') }}{{ ('投稿壁纸' if wallpapers else '投稿二创') if logged_in else '登录后投稿' }}</a>
+                    {% if wallpapers %}<a href="/fanwork">二创专区{{ ic('arrow') }}</a>{% else %}<a href="/art">画家专区{{ ic('arrow') }}</a>{% endif %}
                 </div>
             </div>
+            {% if wallpapers %}<div class="wall-sky"><img src="/static/img/qiu-sakura.webp" alt=""></div>{% else %}
             <svg class="doodle" viewBox="0 0 500 220" aria-hidden="true">
                 <defs>
                     <pattern id="lines" width="21" height="21" patternUnits="userSpaceOnUse"><path d="M0 21V0H21" fill="none" stroke="#c6e2ff" stroke-width="1.6"/></pattern>
@@ -346,15 +374,20 @@ h2{font-size:20px;margin:0 0 13px 4px}
                 <use href="#spark" x="54" y="66" width="15" height="15" color="#ff8eab"/>
                 <use href="#spark" x="445" y="137" width="32" height="32" color="#ffb82b"/>
                 <use href="#spark" x="423" y="173" width="17" height="17" color="#55a4ff"/>
-            </svg>
+            </svg>{% endif %}
         </div>
     </section>
     <div class="wrap shelf">
+        <div class="wall-tabs" role="navigation" aria-label="二创分类">
+            <a href="/fanwork" {% if not wallpapers %}aria-current="page"{% endif %}>{{ ic("write") }}二创作品</a>
+            <a href="/fanwork/wallpapers" {% if wallpapers %}aria-current="page"{% endif %}><svg class="i" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="15" rx="3"/><path d="M8 21h8m-4-3v3m-2-14 6 3-6 4z"/></svg>动态壁纸</a>
+        </div>
+        {% if wallpapers and page==1 %}{% include "_wallpapers.html" %}{% endif %}
         {% if my_pending %}<p class="notice">你有 {{ my_pending }} 件二创作品正在等待审核。</p>{% endif %}
         {% for cat,m in get_flashed_messages(with_categories=true) %}<p role="status" class="notice">{{ m }}</p>{% endfor %}
         {% if links %}
         <section aria-labelledby="links">
-            <h2 id="links">{{ ic('ico-touchgal') }}游戏与外链<span>{{ links|length }}</span></h2>
+            <h2 id="links">{{ ic('ico-touchgal') }}{{ '群友壁纸' if wallpapers else '游戏与外链' }}<span>{{ links|length }}</span></h2>
             {% for it in links %}
             {% set target=(it.link_url or '')|trim %}
             {% set game=target.startswith('/gal/') or 'gal' in (it.tags or '')|lower or '游戏' in (it.tags or '') %}
@@ -369,7 +402,7 @@ h2{font-size:20px;margin:0 0 13px 4px}
                     {{ by(it) }}
                     {% if it.description %}<p class="desc">{{ it.description }}</p>{% endif %}
                     <div class="launch">
-                        {% if (target|lower).startswith(('https://','http://')) or (target.startswith('/') and not target.startswith('//') and '\\' not in target) %}<a class="go" href="{{ target }}" target="_blank" rel="noopener noreferrer">{{ ic('play' if game else 'ico-external') }}{{ '开始游戏' if game else '打开作品' }}{{ ic('ico-external') if game else '' }}</a>{% endif %}
+                        {% if (target|lower).startswith(('https://','http://')) or (target.startswith('/') and not target.startswith('//') and '\\' not in target) %}<a class="go" href="{{ target }}" target="_blank" rel="noopener noreferrer">{{ ic('play' if game else 'ico-external') }}{{ '获取壁纸' if wallpapers else ('开始游戏' if game else '打开作品') }}{{ ic('ico-external') if game else '' }}</a>{% endif %}
                         <a href="{{ url_for('fanwork_detail',fid=it.id) }}">{{ ic('ico-chat') }}详情与评论</a>
                     </div>
                 </div>
@@ -393,11 +426,11 @@ h2{font-size:20px;margin:0 0 13px 4px}
             </div>
         </section>
         {% endif %}
-        {% if not images and not links %}<p class="notice">还没有公开的二创作品。来投稿第一件吧！</p>{% endif %}
+        {% if not images and not links %}<p class="notice">{% if wallpapers %}还没有群友投稿的壁纸。<a href="{{ upload_url }}">分享第一款壁纸 →</a>{% else %}还没有公开的二创作品。来投稿第一件吧！{% endif %}</p>{% endif %}
         {% if pages>1 %}
         <nav id="pager" aria-label="二创翻页">
             {% for n in range(1,pages+1) %}
-                {% if n==1 or n==pages or page-2<=n<=page+2 %}<a href="{{ url_for('fanwork_gallery',page=n) }}" {% if n==page %}aria-current="page"{% endif %}>{{ n }}</a>
+                {% if n==1 or n==pages or page-2<=n<=page+2 %}<a href="{{ url_for('wallpaper_gallery' if wallpapers else 'fanwork_gallery',page=n) }}" {% if n==page %}aria-current="page"{% endif %}>{{ n }}</a>
                 {% elif n==page-3 or n==page+3 %}<span>…</span>{% endif %}
             {% endfor %}
         </nav>

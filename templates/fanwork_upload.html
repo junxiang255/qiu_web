@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>投稿二创 · 小秋の垃圾桶</title>
+<title>{{ '动态壁纸投稿' if admin_wallpaper else '投稿二创' }} · 小秋の垃圾桶</title>
 <link rel="icon" href="/static/img/favicon.ico">
 <link rel="stylesheet" href="/static/css/font.css">
 <style>
@@ -70,23 +70,24 @@ aside{border:none;padding:0;margin-top:18px}.field{margin-top:16px}
 .upload{min-height:195px}.land{width:110px}.review{padding-top:9px}.suggest button{padding:6px 8px}
 }
 </style>
-</head>
+<style>.modes{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.option span{justify-content:center;font-size:15px;padding:13px 2px}.option span:after{display:none}@media(max-width:860px){.option span{flex-direction:column;font-size:14px}}</style></head>
 <body>
 <header><nav>
 <a class="brand" href="/"><img src="/static/img/qun_avatar.jpg" alt="">小秋の垃圾桶</a>
-<a class="back" href="{{ url_for('fanwork_gallery') }}"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>返回二创专区</a>
+<a class="back" href="{{ url_for('manager_fanwork' if admin_wallpaper else 'fanwork_gallery') }}"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>{{ '返回二创审核' if admin_wallpaper else '返回二创专区' }}</a>
 </nav></header>
 <main>
-<div class="hero"><h1>投稿二创<svg viewBox="0 0 32 32"><path d="M12 0Q13 10 23 11Q13 12 12 22Q11 12 1 11Q11 10 12 0"/><path fill="#479dff" d="M25 15Q26 21 32 22Q26 23 25 29Q24 23 18 22Q24 21 25 15"/></svg></h1><p>把你的创作分享给群友</p></div>
+<div class="hero"><h1>{{ '动态壁纸投稿' if admin_wallpaper else '投稿二创' }}<svg viewBox="0 0 32 32"><path d="M12 0Q13 10 23 11Q13 12 12 22Q11 12 1 11Q11 10 12 0"/><path fill="#479dff" d="M25 15Q26 21 32 22Q26 23 25 29Q24 23 18 22Q24 21 25 15"/></svg></h1><p>{{ '后台投稿 · 审核通过后在动态壁纸专区展示' if admin_wallpaper else '把你的创作分享给群友' }}</p></div>
 {% for cat,msg in get_flashed_messages(with_categories=true) %}<p role="status" class="error">{{ msg }}</p>{% endfor %}
-<form method="post" enctype="multipart/form-data" action="{{ url_for('fanwork_upload') }}" id="post">
+<form method="post" enctype="multipart/form-data" action="{{ url_for('manager_wallpaper' if admin_wallpaper else 'fanwork_upload') }}" id="post">
 <section>
-<div class="caption" id="types">作品类型</div>
+{% if admin_wallpaper %}<input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="wallpaper">{% else %}<div class="caption" id="types">作品类型</div>
 <div class="modes" role="radiogroup" aria-labelledby="types">
-<label class="option"><input type="radio" name="kind" value="image" checked><span><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 5-6 4 5"/></svg>图片作品</span></label>
+<label class="option"><input type="radio" name="kind" value="image" {% if request.args.get("kind")!="wallpaper" %}checked{% endif %}><span><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 5-6 4 5"/></svg>图片作品</span></label>
 <label class="option"><input type="radio" name="kind" value="link"><span><svg viewBox="0 0 24 24"><path d="m10 14 4-4m-5 0 5-5a4.3 4.3 0 0 1 6 6l-4 4m-2-1-5 5a4.3 4.3 0 0 1-6-6l4-4"/></svg>外链作品</span></label>
+<label class="option"><input type="radio" name="kind" value="wallpaper" {% if request.args.get("kind")=="wallpaper" %}checked{% endif %}><span><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="15" rx="3"/><path d="M8 21h8m-4-3v3m-2-14 6 3-6 4z"/></svg>动态壁纸</span></label>
 </div>
-<div class="field" id="linkField" hidden><label class="caption" for="url">作品链接<em>*</em></label>
+{% endif %}<div class="field" id="linkField" hidden><label class="caption" for="url">作品链接<em>*</em></label>
 <input class="box" id="url" name="link_url" inputmode="url" maxlength="500" placeholder="粘贴游戏、视频或作品页地址" disabled></div>
 <div class="field"><div class="row"><label for="title">作品标题<em>*</em></label><span class="counter" id="titleCount">0 / 80</span></div>
 <input class="box" id="title" name="title" required maxlength="80" placeholder="给你的作品起个名字"></div>
@@ -113,7 +114,7 @@ aside{border:none;padding:0;margin-top:18px}.field{margin-top:16px}
 </label>
 <div class="swap" hidden><span id="filename"></span><button type="button" id="clear">移除图片</button></div>
 <p id="error" class="error" role="alert" hidden></p>
-<div class="review"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM8 12l3 3 5-6"/></svg>管理员审核通过后，作品将在二创专区展示</div>
+<div class="review"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM8 12l3 3 5-6"/></svg>{{ '提交后进入二创待审列表' if admin_wallpaper else '管理员审核通过后，作品将在二创专区展示' }}</div>
 <button type="submit" class="submit"><svg viewBox="0 0 24 24"><path d="M3 10 22 2l-7 20-4-9-8-3Zm8 3L22 2"/></svg>提交审核</button>
 </aside>
 </form>
@@ -157,7 +158,10 @@ function highlight(){
   for(const b of $('suggest').children)b.setAttribute('aria-pressed',String(values.includes(b.textContent)));
 }
 function mode(){
-  const link=form.elements.kind.value==='link';
+  const wall=form.elements.kind.value==='wallpaper',link=wall||form.elements.kind.value==='link';
+  url.placeholder=wall?'粘贴创意工坊或壁纸分享页的完整网址':'粘贴游戏、视频或作品页地址';
+  $('fileHint').title=wall?'建议使用 16:9 的预览图':'';
+  url.setCustomValidity('');
   $('linkField').hidden=url.disabled=!link;
   url.required=link;
   $('img').disabled=link;
@@ -166,10 +170,10 @@ function mode(){
   file=$(link?'cover':'img');
   $('fileTitle').htmlFor=drop.htmlFor=file.id;
   $('fileTitle').innerHTML=link?'上传封面':'上传图片<em>*</em>';
-  $('fileHint').textContent=link?'选填':'单张图片';
+  $('fileHint').textContent=wall?'选填 · 建议 16:9':link?'选填':'单张图片';
   $('choose').textContent=link?'点击选择封面':'点击选择图片';
   $('suggest').replaceChildren();
-  for(const t of (link?['同人游戏','视频','混剪','翻唱','音乐']:['同人图','插画','梗图','漫画','表情包'])){
+  for(const t of (wall?['桌面','手机','二次元','风景','4K']:link?['同人游戏','视频','混剪','翻唱','音乐']:['同人图','插画','梗图','漫画','表情包'])){
     const b=document.createElement('button');
     b.type='button';b.textContent=t;
     b.onclick=()=>{
@@ -181,7 +185,7 @@ function mode(){
   }
   highlight();showFile();
 }
-for(const el of form.elements.kind)el.onchange=mode;
+for(const el of form.querySelectorAll("input[type=radio][name=kind]"))el.onchange=mode;
 for(const el of [$('img'),$('cover')])el.onchange=showFile;
 $('clear').onclick=()=>{file.value='';showFile();file.focus()};
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};
@@ -211,7 +215,8 @@ function valid(v){
 form.onsubmit=e=>{
   const title=$('title');
   if(!title.value.trim())title.setCustomValidity('请填写作品标题');
-  if(!url.disabled&&!valid(url.value.trim()))url.setCustomValidity('请使用 http://、https:// 或本站以 / 开头的地址');
+  if(form.elements.kind.value==='wallpaper'&&!/^https?:\/\//i.test(url.value.trim()))url.setCustomValidity('请填写完整的壁纸分享网址');
+  else if(!url.disabled&&!valid(url.value.trim()))url.setCustomValidity('请使用 http://、https:// 或本站以 / 开头的地址');
   if(!form.reportValidity()||submit.disabled){e.preventDefault();return}
   submit.disabled=true;
 };

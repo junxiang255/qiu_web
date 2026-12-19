@@ -1,0 +1,40 @@
+<section class="wall-set">
+    <h2>{{ ic('play') }}网页壁纸<span>2</span></h2>
+    <div class="wall-grid">
+    {% for key,label in [('sakura','雾雪花信'),('moon','月落星湖')] %}
+        {% set scene=url_for('wallpaper_scene',style=key) %}
+        <article class="tile wall">
+            <div class="wall-frame">
+                <iframe title="{{ label }}动态预览" src="{{ scene }}" tabindex="-1"></iframe>
+                <button class="wall-motion" type="button" hidden>暂停</button>
+                <button class="wall-expand" type="button">全屏</button>
+            </div>
+            <div class="wall-caption"><h3>{{ label }}</h3><a href="{{ scene }}?download=1" download>下载 HTML <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a></div>
+        </article>
+    {% endfor %}
+    </div>
+    <p class="wall-tip">下载后可离线用浏览器打开，或导入支持 HTML 的动态壁纸软件。</p>
+</section>
+<script>
+for(const box of document.querySelectorAll('.wall-frame')){
+    const frame=box.querySelector('iframe'),motion=box.querySelector('.wall-motion'),expand=box.querySelector('.wall-expand');
+    let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function apply(){
+        const root=frame.contentDocument?.documentElement;
+        if(!root)return;
+        root.classList.toggle('paused',paused||document.hidden);
+        motion.textContent=paused?'播放':'暂停';
+        motion.hidden=false;
+    }
+    frame.addEventListener('load',apply);
+    document.addEventListener('visibilitychange',apply);
+    apply();
+    motion.onclick=()=>{paused=!paused;apply()};
+    expand.onclick=async()=>{
+        if(document.fullscreenElement===box){await document.exitFullscreen();return}
+        if(!box.requestFullscreen){window.open(frame.src,'_blank','noopener');return}
+        try{await box.requestFullscreen()}catch{window.open(frame.src,'_blank','noopener')}
+    };
+    document.addEventListener('fullscreenchange',()=>{expand.textContent=document.fullscreenElement===box?'退出全屏':'全屏'});
+}
+</script>

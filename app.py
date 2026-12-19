@@ -971,7 +971,7 @@ class Fanwork(db.Model):
 
     @property
     def is_link(self) -> bool:
-        return self.kind == "link" and bool(self.link_url)
+        return self.kind in ("link", "wallpaper") and bool(self.link_url)
 
     def __repr__(self) -> str:
         return f"<Fanwork {self.id} {self.kind} {self.title}>"
@@ -3098,17 +3098,43 @@ def art_gallery():
 # ============ 二创专区 ============
 # 完全独立的一套：自己的表、自己的上传、自己的审核、自己的评论。
 
+@app.get("/fanwork/wallpapers")
+def wallpaper_gallery():
+    return fanwork_gallery(wallpapers=True)
+
+
+@app.get("/fanwork/wallpapers/scene/<style>")
+def wallpaper_scene(style):
+    """独立网页壁纸，只渲染内置场景，不加载用户投稿的脚本。"""
+    import base64
+    if style not in ("sakura", "moon"):
+        abort(404)
+    download = request.args.get("download") == "1"
+    background = ""
+    if style == "sakura":
+        if download:
+            data = (Path(app.static_folder) / "img" / "qiu-sakura.webp").read_bytes()
+            background = "data:image/webp;base64," + base64.b64encode(data).decode("ascii")
+        else:
+            background = url_for("static", filename="img/qiu-sakura.webp")
+    response = make_response(render_template("wallpaper_scene.html", style=style, background=background))
+    if download:
+        response.headers["Content-Disposition"] = f'attachment; filename="qiu-{style}.html"'
+    return response
+
+
 @app.route("/fanwork")
-def fanwork_gallery():
+def fanwork_gallery(wallpapers=False):
     """二创专区：游戏/外链卡片 + 图片网格。"""
     try:
         page = max(1, int(request.args.get("page", 1)))
     except (TypeError, ValueError):
         page = 1
 
-    base = db.select(Fanwork).where(Fanwork.status == "visible")
+    category = Fanwork.kind == "wallpaper" if wallpapers else Fanwork.kind != "wallpaper"
+    base = db.select(Fanwork).where(Fanwork.status == "visible", category)
     total = db.session.scalar(
-        db.select(func.count()).select_from(Fanwork).where(Fanwork.status == "visible")
+        db.select(func.count()).select_from(Fanwork).where(Fanwork.status == "visible", category)
     ) or 0
     pages = max(1, (total + ART_PER_PAGE - 1) // ART_PER_PAGE)
     if page > pages:
@@ -3121,8 +3147,8 @@ def fanwork_gallery():
     ).all()
 
     # 外链作品（游戏等）单独一块，图片走网格
-    links = [r for r in rows if r.kind == "link"]
-    images = [r for r in rows if r.kind != "link"]
+    links = [r for r in rows if r.kind in ("link", "wallpaper")]
+    images = [r for r in rows if r.kind == "image"]
 
     author_ids = {r.user_id for r in rows}
     authors = {}
@@ -3136,12 +3162,13 @@ def fanwork_gallery():
     if g.user is not None:
         my_pending = db.session.scalar(
             db.select(func.count()).select_from(Fanwork).where(
-                Fanwork.user_id == g.user.id, Fanwork.status == "pending"
+                Fanwork.user_id == g.user.id, Fanwork.status == "pending", category
             )
         ) or 0
 
     return render_template(
         "fanwork.html",
+        wallpapers=wallpapers,
         links=links,
         images=images,
         total=total,
@@ -3188,16 +3215,27 @@ def fanwork_detail(fid):
 
 @app.route("/fanwork/upload", methods=["GET", "POST"])
 def fanwork_upload():
+    return _submit_fanwork()
+
+
+@app.route("/manager/fanwork/wallpaper", methods=["GET", "POST"])
+@admin_required
+def manager_wallpaper():
+    return _submit_fanwork(admin_wallpaper=True)
+
+
+def _submit_fanwork(admin_wallpaper=False):
     """投稿二创：图片（上传）或外链（游戏/视频）。"""
     if g.user is None:
         flash("请先登录再投稿", "error")
         return redirect(url_for("login", next=url_for("fanwork_upload")))
 
+    form_url = url_for("manager_wallpaper" if admin_wallpaper else "fanwork_upload")
     if request.method == "GET":
-        return render_template("fanwork_upload.html")
+        return render_template("fanwork_upload.html", admin_wallpaper=admin_wallpaper)
 
-    kind = (request.form.get("kind") or "image").strip()
-    if kind not in ("image", "link"):
+    kind = "wallpaper" if admin_wallpaper else (request.form.get("kind") or "image").strip()
+    if kind not in ("image", "link", "wallpaper"):
         kind = "image"
 
     title = (request.form.get("title") or "").strip()
@@ -3207,11 +3245,15 @@ def fanwork_upload():
 
     if not title:
         flash("标题不能为空", "error")
-        return redirect(url_for("fanwork_upload"))
+        return redirect(form_url)
 
+    if kind == "wallpaper" and (len(link_url) > 500 or not _fanwork_preview_url(link_url)
+                                or not link_url.lower().startswith(("https://", "http://"))):
+        flash("请填写有效的动态壁纸分享地址", "error")
+        return redirect(form_url if admin_wallpaper else url_for("fanwork_upload", kind="wallpaper"))
     if kind == "link" and not link_url:
         flash("外链作品要填链接", "error")
-        return redirect(url_for("fanwork_upload"))
+        return redirect(form_url)
 
     row = Fanwork(
         user_id=g.user.id,
@@ -3255,7 +3297,7 @@ def fanwork_upload():
     if kind == "image":
         if not name:
             flash("图片作品要上传一张图", "error")
-            return redirect(url_for("fanwork_upload"))
+            return redirect(form_url)
         row.img_path = name
         row.thumb_path = thumb_name
     else:
@@ -3266,6 +3308,9 @@ def fanwork_upload():
     try:
         db.session.add(row)
         db.session.commit()
+        if admin_wallpaper:
+            flash("动态壁纸已提交，请在待审核列表中确认。", "success")
+            return redirect(url_for("manager_fanwork"))
         flash("二创已提交，等管理员审核通过后就会出现在专区里", "success")
         return redirect(url_for("fanwork_detail", fid=row.id))
     except Exception:
@@ -3274,7 +3319,7 @@ def fanwork_upload():
             (ART_DIR / name).unlink(missing_ok=True)
         app.logger.exception("插入 Fanwork 失败")
         flash("保存失败，请稍后重试", "error")
-        return redirect(url_for("fanwork_upload"))
+        return redirect(form_url)
 
 
 @app.post("/fanwork/<int:fid>/comment")
@@ -3380,7 +3425,7 @@ def manager_fanwork_action(fid, action):
         return redirect(back)
 
     if action == "approve":
-        if row.kind == "link" and not _fanwork_preview_url(row.link_url):
+        if row.kind in ("link", "wallpaper") and not _fanwork_preview_url(row.link_url):
             abort(400, "作品链接无效")
         row.status = "visible"
     elif action == "hide":

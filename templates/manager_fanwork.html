@@ -37,21 +37,22 @@
 .review-empty{padding:52px 14px}
 @media(max-width:540px){.review-switch{justify-content:space-between;gap:2px}.review-switch a{font-size:14px;gap:4px;padding:9px 7px}.review .btn{padding:8px 10px}}
 </style>
-<div class="review-switch" role="navigation" aria-label="审核状态">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap"><div class="review-switch" role="navigation" aria-label="审核状态">
 {% for key,label in [('pending','待审核'),('visible','已公开'),('hidden','未公开')] %}
     <a href="{{ url_for('manager_fanwork',status=key) }}" {% if status==key %}aria-current="page"{% endif %}>{{ label }} <b>{{ counts.get(key,0) }}</b></a>
 {% endfor %}
 </div>
+<a class="btn primary" style="margin-bottom:16px" href="{{ url_for('manager_wallpaper') }}">＋ 动态壁纸投稿</a></div>
 {% if rows %}
 <div class="list review">
 {% for f,author in rows %}
-    {% set link = f.kind=='link' %}
+    {% set link = f.kind in ('link','wallpaper') %}
     {% set target = preview_url(f.link_url) if link else f.image_url %}
     {% set detail = url_for('fanwork_detail',fid=f.id) %}
     <article class="item">
         <div class="thumb">
             <a href="{{ detail if link else (target or detail) }}" target="_blank" rel="noopener noreferrer" aria-label="查看{{ f.title }}">
-                <span class="kind {{ 'link' if link }}">{{ '外链' if link else '图片' }}{% if f.pinned %} · 已置顶{% endif %}</span>
+                <span class="kind {{ 'link' if link }}">{{ '动态壁纸' if f.kind=='wallpaper' else ('外链' if link else '图片') }}{% if f.pinned %} · 已置顶{% endif %}</span>
                 {% if f.cover_url %}<img src="{{ f.cover_url }}" loading="lazy" alt="{{ f.title }}">
                 {% else %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>{% endif %}
             </a>

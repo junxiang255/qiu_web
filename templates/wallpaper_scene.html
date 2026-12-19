@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ '雾雪花信' if style=='sakura' else '月落星湖' }} · 小秋の垃圾桶</title>
+<style>
+html,body{margin:0;overflow:hidden;background:#111e4b;width:100%;height:100%}
+body>*{position:absolute}
+.sakura{inset:0;background:center center/cover no-repeat; background-position:67% 42%;animation:breathe 18s ease-in-out alternate infinite}
+@keyframes breathe{to{transform:scale(1.065)}}
+.petal{top:-10vh;width:1.3vmin;height:2.1vmin;border-radius:100% 5% 90% 12%;background:linear-gradient(40deg,#ff82aa,#fff0f5);box-shadow:0 0 1vmin #ffcee1aa;animation:fall linear infinite}
+@keyframes fall{0%{transform:translate(0,0) rotate(0)}45%{transform:translate(16vw,51vh) rotate(260deg) rotateY(90deg)}100%{transform:translate(22vw,115vh) rotate(610deg) rotateY(340deg)}}
+.night{width:100%;height:100%;inset:0}
+.star{width:.36vmin;height:.36vmin;box-shadow:0 0 .8vmin #fff;background:white;border-radius:50%;animation:twinkle 3s ease-in-out alternate infinite}
+@keyframes twinkle{from{opacity:.18}to{opacity:1;transform:scale(1.6)}}
+.meteor{height:.25vmin;width:15vw;background:linear-gradient(90deg,white,transparent);border-radius:100%;opacity:0;animation:shoot 9s linear infinite}
+@keyframes shoot{0%{transform:rotate(-27deg)}3%{opacity:1}14%{opacity:0;transform:translate(-40vw,20vw) rotate(-27deg)}}
+.glint{height:.25vh;background:#f9dbff;border-radius:100%;animation:glow 3s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.13;transform:translateX(-20%) scaleX(.45)}to{opacity:.87;transform:translateX(22%)}}
+html.paused *{animation-play-state:paused!important}
+</style>
+<body>
+{% if style=='sakura' %}
+<div class="sakura" style="background-image:url('{{ background }}')"></div>
+{% for n in range(36) %}<i class="petal" style="left:{{ n*47%123-22 }}%;animation-duration:{{ 8+n*13%9 }}s;animation-delay:-{{ n*3.71 }}s;opacity:{{ 0.45+(n%5)/9 }};scale:{{ 0.55+n%5*0.24 }}"></i>{% endfor %}
+{% else %}
+<svg class="night" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0a194b"/><stop offset=".43" stop-color="#4748a8"/><stop offset=".77" stop-color="#bc83db"/><stop offset="1" stop-color="#ffd8c6"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#eeafe8"/><stop offset=".28" stop-color="#7863c6"/><stop offset="1" stop-color="#101e53"/></linearGradient>
+<radialGradient id="aura"><stop stop-color="#fffde5" stop-opacity=".96"/><stop offset=".4" stop-color="#fff1f3" stop-opacity=".28"/><stop offset="1" stop-color="#ffccee" stop-opacity="0"/></radialGradient>
+<filter id="blur"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<path fill="url(#sky)" d="M0 0h1600v610H0z"/>
+<circle cx="800" cy="345" r="305" fill="url(#aura)"/><circle cx="800" cy="345" r="104" fill="#fff9e6"/>
+<g fill="#fddaff" opacity=".46"><path d="M0 354Q260 326 440 350L738 364H0zM830 404q238-24 379-18l391-19v42Z"/><path d="M355 425q94-12 169-9l262 12z"/></g>
+<path fill="#8367bc" d="M0 540 213 388 365 472 529 410 691 498 810 533 975 454 1077 483 1260 355 1600 504V617H0Z"/>
+<path fill="#4a4596" d="M0 378 152 407 296 518 435 480 714 573 920 563 1212 451 1314 490 1600 351V610H0Z"/>
+<path fill="#272f72" d="M0 447 242 536 388 530 692 607H0ZM1600 398 1364 511 1246 513 879 607H1600Z"/>
+<path fill="url(#water)" d="M0 605h1600v295H0z"/>
+<ellipse cx="800" cy="664" rx="42" ry="120" fill="#ffe5ed" filter="url(#blur)" opacity=".53"/>
+<path fill="#292c68" opacity=".7" d="M0 606h690L336 656 0 710Zm1600 0H882l427 58 291 65z"/>
+<path fill="#09163d" d="M0 573 121 608 213 680 500 769 565 810 722 900H0ZM1600 656 1405 714 1203 768 1010 900H1600Z"/>
+{% for i in range(46) %}{% set x=i*13 %}{% set y=601+x*0.41 %}
+<path transform="translate({{ x }} {{ y }}) scale({{ 0.36+(i*7%13)/17 }})" fill="#09163d" d="M0 12h-4v-25h-32l17-23h-11l18-28h-10l14-23h-6L0-133l14 46H8l14 23H12l18 28H19l17 23H4v25Z"/>
+{% endfor %}
+</svg>
+{% for n in range(100) %}<i class="star" style="left:{{ (n*61)%100 }}%;top:{{ (n*n*7+n*13)%47 }}%;animation-delay:-{{ n*0.47 }}s"></i>{% endfor %}
+{% for n in range(3) %}<i class="meteor" style="left:{{ 45+n*25 }}%;top:{{ 6+n*4 }}%;animation-delay:-{{ n*3 }}s"></i>{% endfor %}
+{% for n in range(42) %}<i class="glint" style="left:{{ 50+(n*19%15-8)*(0.23+n/100) }}%;top:{{ 68+n*0.73 }}%;width:{{ 1+(n*7%13)*0.24 }}%;animation-delay:-{{ n*0.71 }}s"></i>{% endfor %}
+{% endif %}
+<script>
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('paused');
+</script>
+</body>
+</html>
