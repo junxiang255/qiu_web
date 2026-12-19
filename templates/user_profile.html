@@ -121,6 +121,10 @@ main.wrap{width:min(90%,1120px);margin:32px auto 56px;overflow-wrap:anywhere}
 .about{max-width:43%;text-shadow:0 1px 4px white}
 .name,.buttons,.meta,.tags,.post>div{flex-wrap:wrap}
 .name{gap:12px}
+[data-presence-profile]:not([hidden]){display:inline-flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap;padding:2px 10px;border-radius:16px;background:#eef2f7;color:#52657e}
+[data-presence-profile]:before{content:"";width:8px;height:8px;background:#9bacbf;border-radius:50%}
+[data-presence-profile][data-online=yes]:not([hidden]){background:#ddf8ef;color:#087458}
+[data-presence-profile][data-online=yes]:before{background:#10b982}
 h1{font-size:clamp(28px,3vw,38px);line-height:1.35}
 .role,.tags span,.post div span{border-radius:8px;padding:2px 9px;background:#e4f2ff;color:#195fb0;font-size:14px;font-weight:600;text-shadow:none}
 .role.dev{background:linear-gradient(105deg,#e2ecff,#ffeff8,#ffefdf);color:#3c548d;border-bottom:2px solid var(--dev-1,#789bfa)}
@@ -323,7 +327,7 @@ main.wrap{width:93%;margin:16px auto 32px}.paper{border-radius:19px}
             <span class="twinkle">{{ ic('spark') }}</span>
         </div>
         <div class="about">
-            <div class="name"><h1>{{ u.display_name }}</h1><span class="role {{ role_tier }}">{{ role_label }}</span></div>
+            <div class="name"><h1>{{ u.display_name }}</h1><span class="role {{ role_tier }}">{{ role_label }}</span><span hidden data-presence-profile data-presence-uid="{{ u.id }}"></span></div>
             <p class="bio">{{ u.bio or '还没有留下个人签名。' }}</p>
             <div class="meta"><span>UID {{ '%05d' % u.id }}</span>{% if u.created_at %}<span>{{ ic('calendar') }}{{ u.created_at.strftime('%Y-%m-%d') }} 加入</span>{% endif %}</div>
         </div>
@@ -582,5 +586,6 @@ $('share').onclick=async()=>{
 })();
 </script>
 <script defer src="/static/js/qiu-fox-v2.js?v=ebca306a"></script>
+<script defer src="/static/js/site-presence.js?v=489a8508"></script>
 </body>
 </html>

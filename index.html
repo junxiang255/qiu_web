@@ -120,6 +120,11 @@ h3{font-size:clamp(20px,1.53vw,24px);letter-spacing:.02em}
 #members{margin-top:58px}
 #mb-count{display:inline-flex;align-items:center;justify-content:center;min-width:40px;padding:0 10px;height:26px;border-radius:20px;font-size:15px;letter-spacing:0;font-weight:500;background:#e6f2ff;color:#2669b3}
 #mb-count:empty{display:none}
+#site-online:not([hidden]){display:inline-flex;align-items:center;gap:6px;color:#087458;background:#e0f8ef;font-size:14px;letter-spacing:0;white-space:nowrap;padding:3px 10px;border-radius:16px}
+#site-online:before{content:"";width:8px;height:8px;background:#12b782;border-radius:50%}
+.site-dot{position:absolute;top:0;right:0;border-radius:50%;width:14px;height:14px;box-sizing:border-box;border:2px solid white;background:#acb9ca}
+.site-dot[data-online=yes]{background:#10b982;box-shadow:0 1px 5px #00ab7126}
+@media(max-width:560px){#members .heading{flex-wrap:wrap}#site-online:not([hidden]){padding:3px 6px;font-size:12px;gap:4px}#members .ranking{margin-left:auto}}
 #member-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .member{--ring:#e5eef8;--accent:#526983;--light:#eff5fb;min-width:0;position:relative;display:grid;align-items:center;grid-template-columns:56px minmax(0,1fr);gap:5px 14px;background:white;padding:19px;border:1px solid #e5edf6;border-radius:20px;box-shadow:0 4px 11px #24436b04;transition:transform .24s,box-shadow .24s,border-color .24s}
 .member:hover{color:#135ba4;border-color:#acd4ff}
@@ -579,7 +584,7 @@ dialog button{padding:11px 25px;float:right}
         </section>
         <section id="members" aria-labelledby="friends">
             <div class="heading">
-                <h2 id="friends"><svg aria-hidden="true" class="i"><use href="#people"/></svg>群友名册 <span id="mb-count"></span></h2>
+                <h2 id="friends"><svg aria-hidden="true" class="i"><use href="#people"/></svg>群友名册 <span id="mb-count"></span><span id="site-online" hidden title="近 90 秒内在本站浏览的登录用户"></span></h2>
                 <a class="ranking" href="/ew.html"><svg class="cup" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6H2q0 7 6 7m10-7h4q0 7-6 7M12 15v5m-4 1h8" stroke="#df9221" fill="none" stroke-width="2" stroke-linecap="round"/><path d="M5 3h14q0 13-7 13T5 3" fill="#ffbd42"/><path d="m12 5 1.3 2.4 2.7.4-2 2 .5 2.7-2.5-1.3-2.5 1.3.5-2.7-2-2 2.7-.4z" fill="white"/></svg>本周乐色王 <svg aria-hidden="true" class="i"><use href="#arrow"/></svg></a>
             </div>
             <div id="member-grid" aria-live="polite"></div>
@@ -687,6 +692,11 @@ function card(user) {
     const role = user.is_developer ? 'dev' : user.is_owner ? 'owner' : user.role === 'admin' ? 'admin' : '';
     const portrait = el('span','portrait');
     portrait.append(avatar(user));
+    const dot = el('span','site-dot');
+    dot.hidden = true;
+    dot.dataset.presenceUid = user.id;
+    dot.setAttribute('role','img');
+    portrait.append(dot);
     if (role) {
         const symbols = {
             dev: 'M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
@@ -740,6 +750,7 @@ async function load(n) {
     try {
         const data = await get('/api/users/list?page=' + n + '&per_page=12');
         grid.replaceChildren(...data.users.map(card));
+        document.dispatchEvent(new Event('qiu:members'));
         $('mb-count').textContent = data.total ? String(data.total) : '';
         $('status').textContent = '还没有人注册，来做第一个吧';
         $('status').hidden = data.users.length > 0;
@@ -854,5 +865,6 @@ if (location.protocol === 'file:') {
         })(window, document, "clarity", "script", "zim1v5iu9g");
     </script>
 <script defer src="/static/js/qiu-fox-v2.js?v=ebca306a"></script>
+<script defer src="/static/js/site-presence.js?v=489a8508"></script>
 </body>
 </html>

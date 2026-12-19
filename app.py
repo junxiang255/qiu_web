@@ -4088,8 +4088,59 @@ def login():
     return redirect(url_for('home'))
 
 
+# SQLite 临时状态供同一台机器上的多个 uWSGI worker 共享，不写入用户资料。
+_PRESENCE_TTL = 90
+_PRESENCE_DIR = Path(os.environ.get("QIU_PRESENCE_DIR") or (
+    "/var/lib/qiu-fox" if Path("/var/lib/qiu-fox").is_dir() else app.instance_path
+))
+
+
+def _presence(uid=None, *, remove=False, read=False):
+    import sqlite3
+    from contextlib import closing
+
+    now = int(time.time())
+    cutoff = now - _PRESENCE_TTL
+    _PRESENCE_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with closing(sqlite3.connect(str(_PRESENCE_DIR / "presence.sqlite3"), timeout=1)) as conn, conn:
+        conn.execute("CREATE TABLE IF NOT EXISTS live (uid INTEGER PRIMARY KEY, seen INTEGER NOT NULL)")
+        if remove:
+            conn.execute("DELETE FROM live WHERE uid=?", (uid,))
+        elif uid is not None:
+            conn.execute("DELETE FROM live WHERE seen<=?", (cutoff,))
+            conn.execute("INSERT OR REPLACE INTO live(uid,seen) VALUES (?,?)", (uid, now))
+        if read:
+            return [r[0] for r in conn.execute("SELECT uid FROM live WHERE seen>?", (cutoff,))]
+    return []
+
+
+@app.post("/api/presence")
+def site_presence():
+    # 同源脚本请求；身份只取已校验的会话，不接受客户端指定的用户 ID。
+    if request.headers.get("X-Qiu-Presence") != "1" or request.headers.get("Sec-Fetch-Site", "same-origin") != "same-origin":
+        abort(403)
+    u = g.user
+    active = bool(u and u.is_active and u.status == "active")
+    read = request.args.get("summary") == "1"
+    ids = _presence(u.id if active else None, read=read) if active or read else []
+    if ids:
+        ids = list(db.session.scalars(db.select(User.id).where(
+            User.id.in_(ids), User.status == "active", User.is_active == True
+        )))
+    response = jsonify(count=len(ids), ids=ids if active else None, logged_in=active)
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
+
+
+
+
 @app.post("/logout")
 def logout():
+    if g.user is not None:
+        try:
+            _presence(g.user.id, remove=True)
+        except Exception:
+            app.logger.exception("在线状态清除失败")
     session.clear()
     return redirect(url_for('login'))
 
