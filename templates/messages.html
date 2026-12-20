@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>我的私信 · 小秋の垃圾桶</title>
+<link rel="icon" href="/static/img/favicon.ico">
+<link rel="stylesheet" href="/static/css/messages.css?v=1">
+<script defer src="/static/js/messages.js?v=1"></script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="/"><img src="/static/img/qun_avatar.jpg" alt="">小秋の垃圾桶</a>
+<a class="home" href="/">返回首页</a>
+<a class="me" href="/u/{{ user.id }}"><img src="/avatar/{{ user.id }}?v=2" alt=""><span>{{ user.display_name }}</span></a>
+</div></header>
+<main class="wrap">
+<aside>
+<div class="mast"><h1>我的私信</h1><button id="new" type="button" title="新建私信" aria-label="新建私信"><svg viewBox="0 0 24 24"><path d="M12 5H5q-2 0-2 2v12q0 2 2 2h12q2 0 2-2v-7M10 11l9-9 3 3-9 9-4 1Z"/></svg></button></div>
+<label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="search" placeholder="搜索群友昵称或 UID" aria-label="搜索群友昵称或 UID" maxlength="50"></label>
+<nav aria-label="私信分类"><button id="recent" aria-pressed="true">最近联系 <b id="count" hidden></b></button><button id="all" aria-pressed="false">群友</button></nav>
+<div id="people" aria-label="联系人"></div>
+</aside>
+<section id="empty">
+<img src="/static/img/qiu-fox-v2.webp" alt="">
+<h2>想和谁聊聊？</h2><p>选择一位群友，开始一对一聊天。</p>
+<button class="blue" id="start">找群友</button>
+</section>
+<section id="thread" hidden>
+<div class="top">
+<button id="back" aria-label="返回私信列表"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg></button>
+<a id="peer" title="查看个人主页"></a>
+<button id="block">屏蔽</button>
+</div>
+<div id="history" tabindex="0" aria-label="聊天记录">
+<button id="older" hidden>查看更早的消息</button>
+<div id="log" role="log" aria-live="polite"></div>
+<p id="first" hidden>还没有消息，打个招呼吧。</p>
+</div>
+<button id="jump" hidden>查看新消息 ↓</button>
+<form>
+<textarea id="draft" rows="3" placeholder="写一条私信…" aria-label="消息内容"></textarea>
+<div class="bottom"><span id="hint">Enter 发送 · Shift + Enter 换行</span><span id="length">0 / 1000</span><button class="blue" id="send" disabled>发送<svg viewBox="0 0 24 24"><path d="M3 10 21 3l-6 18-4-8zM11 13 21 3"/></svg></button></div>
+</form>
+</section>
+</main>
+<div role="status" id="error" hidden></div>
+</body>
+</html>

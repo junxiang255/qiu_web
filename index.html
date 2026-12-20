@@ -48,6 +48,11 @@ header{position:relative;z-index:4;background:white;box-shadow:0 2px 13px #18488
 .tools .i{width:20px;height:20px}
 .music{position:relative}
 .daily{min-width:36px}
+#dm-entry{position:relative;color:#096bd9;min-width:30px}
+#dm-entry b{position:absolute;top:0;left:55%;background:#cf2859;color:white;border-radius:14px;font:700 11px/17px sans-serif;padding:0 5px}
+@media(max-width:1120px){.tools:has(#dm-entry:not([hidden])){gap:9px}}
+.drawer-music{display:none}
+@media(max-width:440px){.tools:has(#dm-entry:not([hidden])) .music{display:none} header:has(#dm-entry:not([hidden])) .drawer-music{display:block}}
 .daily .i,.music .i{color:#2586ef}
 .tools .me,.join,dialog button{background:#096bd9;color:white;border-radius:99px;box-shadow:0 5px 16px #187cef2e}
 .tools .me{min-height:44px;padding:0 19px}
@@ -487,11 +492,13 @@ dialog button{padding:11px 25px;float:right}
         </nav>
         <div class="tools">
             <a class="music" href="https://folia.xn--rubbish-o27ow52hy3g.xyz" target="_blank" rel="noopener noreferrer" aria-label="音乐播放器（新窗口）"><svg aria-hidden="true" class="i"><use href="#music"/></svg><span>音乐</span></a>
+            <a id="dm-entry" href="/messages" hidden aria-label="我的私信" title="我的私信"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m3 6 9 7 9-7"/></svg><b hidden></b></a>
             <a class="daily" href="/checkin"><svg aria-hidden="true" class="i"><use href="#calendar"/></svg>签到</a>
             <a class="me" id="me" href="/login"><svg aria-hidden="true" class="i"><use href="#user"/></svg><span>登录</span></a>
             <button id="toggle" aria-expanded="false" aria-controls="drawer" aria-label="菜单"><svg aria-hidden="true" class="i"><use href="#menu"/></svg></button>
         </div>
         <nav aria-label="移动导航" id="drawer" hidden>
+            <a class="drawer-music" href="https://folia.xn--rubbish-o27ow52hy3g.xyz" target="_blank" rel="noopener noreferrer">&#38899;&#20048;</a>
             <a href="/">首页</a><a href="#members">群友</a>
             <a href="/RecWorks.html">作品推荐</a><a href="/art">画家专区</a>
             <a href="/fanwork">二创专区</a><a href="/chat">聊天室</a>
@@ -865,6 +872,6 @@ if (location.protocol === 'file:') {
         })(window, document, "clarity", "script", "zim1v5iu9g");
     </script>
 <script defer src="/static/js/qiu-fox-v2.js?v=ebca306a"></script>
-<script defer src="/static/js/site-presence.js?v=489a8508"></script>
+<script defer src="/static/js/site-presence.js?v=b3785f9a"></script>
 </body>
 </html>

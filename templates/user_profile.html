@@ -139,6 +139,8 @@ h1{font-size:clamp(28px,3vw,38px);line-height:1.35}
 .buttons{position:absolute;right:20px;top:18px;gap:8px;justify-content:flex-end;max-width:34%}
 .buttons>*{border-radius:30px;background:#fffffff5;padding:0 16px;min-height:44px;font-size:14px;font-weight:bold;gap:7px;box-shadow:0 3px 12px #19365524}
 .buttons>*:hover{background:white;transform:translateY(-2px)}
+.buttons .dm-entry{background:#096bd9;color:white}.buttons .dm-entry:hover{background:#0758ba}
+@media(max-width:450px){.buttons .dm-entry .i,.buttons a[href="/account"] .i{display:none}.buttons a{padding:0 7px!important}}
 #share{width:44px;justify-content:center;padding:0}
 .summary{padding:24px 40px;gap:5%}
 .level{width:29%}
@@ -350,6 +352,7 @@ main.wrap{width:93%;margin:16px auto 32px}.paper{border-radius:19px}
             <div class="meta"><span>UID {{ '%05d' % u.id }}</span>{% if u.created_at %}<span>{{ ic('calendar') }}{{ u.created_at.strftime('%Y-%m-%d') }} 加入</span>{% endif %}</div>
         </div>
         <div class="buttons">
+            {% if user %}<a class="dm-entry" href="/messages{% if not is_me %}?to={{ u.id }}{% endif %}">{{ ic('ico-chat') }}{{ '我的私信' if is_me else '发私信' }}</a>{% endif %}
             {% if is_me %}<a href="/account">{{ ic('write') }}编辑资料</a>{% endif %}
             {% if can_manage %}<a href="{{ url_for('admin_home') }}">后台管理</a>{% endif %}
             <button id="share" title="复制主页链接" aria-label="复制主页链接">{{ ic('share-link') }}</button>

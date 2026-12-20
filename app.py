@@ -4243,7 +4243,8 @@ def site_presence():
         ids = list(db.session.scalars(db.select(User.id).where(
             User.id.in_(ids), User.status == "active", User.is_active == True
         )))
-    response = jsonify(count=len(ids), ids=ids if active else None, logged_in=active)
+    response = jsonify(count=len(ids), ids=ids if active else None, logged_in=active,
+                       unread=dm_unread(u.id) if active and request.args.get('inbox') else 0)
     response.headers["Cache-Control"] = "private, no-store"
     return response
 
@@ -4260,6 +4261,9 @@ def logout():
     session.clear()
     return redirect(url_for('login'))
 
+
+from direct_messages import register as register_dm
+dm_unread = register_dm(app, db, User)
 
 from fox_ai import register as register_fox_ai
 register_fox_ai(app)

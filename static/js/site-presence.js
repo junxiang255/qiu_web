@@ -1,9 +1,17 @@
 (()=>{
 'use strict';
+const inbox=document.getElementById('dm-entry');
 const count=document.getElementById('site-online');
 const summary=!!count || !!document.querySelector('[data-presence-profile]');
 let timer,controller,last=null;
 function paint(){
+    if(inbox){
+        inbox.hidden=!last?.logged_in;
+        const badge=inbox.querySelector('b'), n=last?.unread||0;
+        badge.hidden=!n;
+        badge.textContent=n>99?'99+':n;
+        inbox.setAttribute('aria-label',n?'我的私信，'+n+' 条未读':'我的私信');
+    }
     if(!summary)return;
     if(count){
         count.hidden=!last;
@@ -30,7 +38,7 @@ async function pulse(){
     const timeout=setTimeout(()=>current.abort(),8000);
     let repeat=true;
     try{
-        const res=await fetch('/api/presence'+(summary?'?summary=1':''),{
+        const res=await fetch('/api/presence'+(inbox?'?inbox=1&summary=1':summary?'?summary=1':''),{
             method:'POST',credentials:'same-origin',cache:'no-store',
             headers:{'X-Qiu-Presence':'1'},signal:current.signal
         });
