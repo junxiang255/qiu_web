@@ -27,8 +27,8 @@
   async function api(path = '', form) {
     const res = await fetch('/api/dm' + path, {
       method: form ? 'POST' : 'GET', headers: {'X-CSRF-Token':token},
-      body: form ? new URLSearchParams(form) : undefined,
-      cache:'no-store', credentials:'same-origin', signal:AbortSignal.timeout(15000)
+      body: form instanceof FormData ? form : form ? new URLSearchParams(form) : undefined,
+      cache:'no-store', credentials:'same-origin', signal:AbortSignal.timeout(form instanceof FormData ? 60000 : 15000)
     });
     const data = await res.json().catch(() => null);
     if (res.status === 401 || (res.status === 403 && !data)) {
@@ -36,6 +36,7 @@
       location.replace('/messages');
       throw Error('会话已失效');
     }
+    if (res.status===413) throw Error('图片太大，请选择更小的文件');
     if (!res.ok || !data) throw Error(data?.error || '暂时无法加载，请稍后重试');
     return data;
   }
@@ -82,10 +83,98 @@
     $('length').classList.toggle('over',n>1000);
     $('block').textContent = current.blocked ? '解除屏蔽' : '屏蔽';
     draft.disabled = current.blocked;
+    $('faces').disabled=$('photo').disabled=current.blocked||sending.has(current.id);
+    if(current.blocked){ hidePanel(); if(viewer.open && pending)viewer.close(); }
     draft.placeholder = current.blocked ? '已屏蔽对方，解除后可继续聊天' : '写一条私信…';
+    $('send').firstChild.textContent=sending.has(current.id)?'发送中':'发送';
     $('send').disabled = draft.disabled || !draft.value.trim() || n>1000 || sending.has(current.id);
   }
+  const panel=$('picker'), viewer=$('lightbox');
+  let catalog, pageIndex=0, pending, localURL;
+  function hidePanel() {
+    panel.hidden=true;
+    $('faces').setAttribute('aria-expanded','false');
+  }
+  function renderStickers() {
+    const key=$('find').value.trim().toLowerCase();
+    const items=(catalog||[]).filter(s=>s.name.toLowerCase().includes(key));
+    const last=Math.max(0,Math.ceil(items.length/12)-1);
+    pageIndex=Math.min(last,Math.max(0,pageIndex));
+    $('prev').disabled=!pageIndex;
+    $('next').disabled=pageIndex===last;
+    $('page').textContent=!catalog?'加载中…':items.length?(pageIndex+1)+' / '+(last+1)+' · '+items.length+' 个表情':'没有匹配的表情';
+    $('stickers').replaceChildren();
+    for (const item of items.slice(pageIndex*12,pageIndex*12+12)) {
+      const b=el('button'), img=el('img');
+      b.type='button'; b.title=img.alt=item.name;
+      img.src=item.url;
+      b.append(img);
+      b.onclick=()=>{ hidePanel(); send({action:'send',sticker:item.name}); };
+      $('stickers').append(b);
+    }
+  }
+  $('prev').onclick=()=>{ pageIndex--; renderStickers(); };
+  $('next').onclick=()=>{ pageIndex++; renderStickers(); };
+  $('find').oninput=()=>{ pageIndex=0; renderStickers(); };
+  $('find').onkeydown=e=>{ if(e.key==='Enter')e.preventDefault(); };
+  $('faces').onclick=async()=>{
+    if(!panel.hidden) return hidePanel();
+    panel.hidden=false;
+    $('faces').setAttribute('aria-expanded','true');
+    if(catalog) return;
+    renderStickers();
+    try {
+      const res=await fetch('/api/emoji');
+      const {items}=await res.json();
+      if(!items?.length)throw Error();
+      catalog=items;
+      if(!panel.hidden)renderStickers();
+    } catch { hidePanel(); error(Error('暂时无法加载表情包')); }
+  };
+  document.addEventListener('pointerdown',e=>{
+    if(!panel.contains(e.target) && !$('faces').contains(e.target)) hidePanel();
+  });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape')hidePanel(); });
+  function preview(src,file) {
+    hidePanel();
+    pending=file;
+    $('preview').src=src;
+    $('target').textContent=file?'发给 '+$('peer').textContent:'';
+    $('confirm').hidden=!file;
+    $('close').textContent=file?'取消':'关闭';
+    viewer.showModal();
+  }
+  viewer.onclose=()=>{
+    $('preview').removeAttribute('src');
+    if(localURL)URL.revokeObjectURL(localURL);
+    localURL=pending=null;
+  };
+  $('close').onclick=()=>viewer.close();
+  $('confirm').onclick=()=>{
+    if(!pending)return;
+    const data=new FormData();
+    data.set('action','send');
+    data.set('image',pending);
+    viewer.close();
+    send(data);
+  };
+  function choose(file) {
+    if(!file||!current||$('photo').disabled||viewer.open)return;
+    if(!/^image\/(jpeg|png|gif|webp)$/i.test(file.type)||file.size>8388608)
+      return error(Error('请选择 8 MB 以内的 JPG、PNG、GIF 或 WebP 图片'));
+    localURL=URL.createObjectURL(file);
+    preview(localURL,file);
+  }
+  $('photo').onclick=()=>$('file').click();
+  $('file').onchange=e=>{ choose(e.target.files[0]); e.target.value=''; };
+  draft.onpaste=e=>{
+    const file=e.clipboardData?.files[0];
+    if(file){ e.preventDefault(); choose(file); }
+  };
+
   function open(person) {
+    hidePanel();
+    if(viewer.open)viewer.close();
     if (current) drafts.set(current.id,draft.value);
     current = person ? {id:person.id, blocked:person.blocked, first:0, last:0, read:0} : null;
     main.classList.toggle('open',!!current);
@@ -129,7 +218,18 @@
     row.className = m.mine ? 'line mine' : 'line';
     row.dataset.time = m.time;
     row.title = m.time;
-    row.append(m.mine ? document.querySelector('.me img').cloneNode() : avatar(id),el('p',m.text));
+    row.append(m.mine ? document.querySelector('.me img').cloneNode() : avatar(id));
+    if(m.image){
+      const b=el('button'),img=el('img');
+      b.className='media';
+      b.style.width=Math.min(m.width,245,240*m.width/m.height)+'px';
+      img.style.aspectRatio=m.width+'/'+m.height;
+      img.width=m.width; img.height=m.height;
+      img.alt=m.text; img.loading='lazy'; img.src=m.image;
+      b.onclick=()=>preview(m.image);
+      b.append(img);
+      row.append(b);
+    } else row.append(el('p',m.text));
     return row;
   }
   function nearEnd() { return box.scrollHeight-box.clientHeight-box.scrollTop < 40; }
@@ -202,10 +302,14 @@
   draft.form.onsubmit = async e => {
     e.preventDefault();
     if (!current || $('send').disabled) return;
-    const c=current, text=draft.value;
+    send({action:'send',text:draft.value});
+  };
+  async function send(data) {
+    if(!current || current.blocked || sending.has(current.id))return;
+    const c=current, text=data.text;
     sending.add(c.id); controls();
     try {
-      await api('/'+c.id,{action:'send',text});
+      await api('/'+c.id,data);
       if (drafts.get(c.id)===text) drafts.delete(c.id);
       if (current?.id===c.id) {
         if (draft.value===text) draft.value='';

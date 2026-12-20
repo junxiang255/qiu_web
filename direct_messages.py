@@ -1,12 +1,46 @@
-"""Private text conversations. Never reuse public chat or send content to the guide."""
+"""Private conversations. Never reuse public chat or send content to the guide."""
 from datetime import datetime, timedelta
+from io import BytesIO
 import secrets
 
-from flask import Blueprint, abort, g, jsonify, redirect, render_template, request, session
+from flask import Blueprint, Response, abort, g, jsonify, redirect, render_template, request, session
 from sqlalchemy import and_, or_, func
+from sqlalchemy.dialects.mysql import MEDIUMBLOB
+
+MAX_UPLOAD = 8 * 1024 * 1024
 
 
-def register(app, db, User):
+def normalize(file):
+    # Rebuild raster data without filenames, EXIF, GPS or other input metadata.
+    from PIL import Image, ImageOps
+    raw = file.read(MAX_UPLOAD + 1)
+    if len(raw) > MAX_UPLOAD:
+        raise ValueError
+    with Image.open(BytesIO(raw), formats=["JPEG", "PNG", "GIF", "WEBP"]) as src:
+        if src.width * src.height > 16000000 or max(src.size) > 10000:
+            raise ValueError
+        frames, times = [], []
+        for i in range(121):
+            try:
+                src.seek(i)
+            except EOFError:
+                break
+            if i >= 120 or (i+1)*src.width*src.height > 24000000:
+                raise ValueError
+            frame = ImageOps.exif_transpose(src).convert("RGBA")
+            frame.thumbnail((1920, 1920))
+            frame.info.clear()
+            frames.append(frame)
+            times.append(max(20, min(10000, int(src.info.get("duration", 100)))))
+        buf = BytesIO()
+        options = dict(save_all=True, append_images=frames[1:], duration=times, loop=0) if len(frames)>1 else {}
+        frames[0].save(buf, "WEBP", quality=86, method=2, **options)
+        if buf.tell() > 3*1024*1024:
+            raise ValueError
+        return (buf.getvalue(), *frames[0].size)
+
+
+def register(app, db, User, stickers):
     bp = Blueprint("dm", __name__)
 
     def member_id():
@@ -26,6 +60,15 @@ def register(app, db, User):
             db.Index("dm_recent", "sender", "created"),
         )
 
+    class Media(db.Model):
+        __tablename__ = "direct_media"
+        message_id = db.Column(db.Integer, db.ForeignKey("direct_message.id", ondelete="CASCADE"), primary_key=True)
+        sticker = db.Column(db.String(128))
+        data = db.Column(db.LargeBinary().with_variant(MEDIUMBLOB(), "mysql"))
+        size = db.Column(db.Integer, nullable=False, default=0)
+        width = db.Column(db.Integer, nullable=False)
+        height = db.Column(db.Integer, nullable=False)
+
     class Block(db.Model):
         __tablename__ = "direct_block"
         owner = member_id()
@@ -43,6 +86,10 @@ def register(app, db, User):
         if request.endpoint != "dm.page":
             if request.headers.get("Sec-Fetch-Site", "same-origin") != "same-origin":
                 abort(403)
+            if request.endpoint == "dm.picture":
+                return
+            if (request.content_length or 0) > MAX_UPLOAD + 65536:
+                abort(413)
             token = request.headers.get("X-CSRF-Token", "")
             if not token or not token.isascii() or not secrets.compare_digest(token, session.get("_csrf", "")):
                 abort(403)
@@ -63,8 +110,25 @@ def register(app, db, User):
             User, Message.sender == User.id).where(User.status == "active", User.is_active.is_(True),
             Message.recipient == uid, Message.seen.is_(False)))
 
-    def payload(m):
-        return dict(id=m.id, mine=m.sender == g.user.id, text=m.body,
+    @bp.get("/api/dm/image/<int:mid>")
+    def picture(mid):
+        if not 0 < mid < 2**31:
+            abort(404)
+        data = db.session.scalar(db.select(Media.data).join(Message).where(
+            Media.message_id == mid, or_(Message.recipient == g.user.id, Message.sender == g.user.id)))
+        if not data:
+            abort(404)
+        return Response(data, mimetype="image/webp", headers={
+            "X-Content-Type-Options": "nosniff", "Cross-Origin-Resource-Policy": "same-origin"})
+
+    def payload(m, sticker, width, height):
+        image = None
+        if width:
+            if not sticker:
+                image = "/api/dm/image/" + str(m.id)
+            elif sticker in stickers:
+                image = "/static/emoji/" + stickers[sticker]
+        return dict(id=m.id, mine=m.sender == g.user.id, text=m.body, image=image, sticker=sticker, width=width, height=height,
                     time=m.created.strftime("%Y-%m-%d %H:%M"))
 
     @bp.get("/api/dm")
@@ -98,7 +162,18 @@ def register(app, db, User):
             abort(400)
         query = db.select(User.id).where(User.id.in_([uid, peer]), User.status == "active",
                                          User.is_active.is_(True)).order_by(User.id)
+        attachment = None
         if request.method == "POST":
+            if request.form.get("action") == "send":
+                sticker = request.form.get("sticker")
+                if sticker is not None:
+                    if sticker not in stickers or request.files:
+                        abort(400)
+                    attachment = Media(sticker=sticker, width=98, height=98)
+                elif request.files:
+                    if "image" not in request.files:
+                        abort(400)
+                    attachment = Media()
             # Serialize sends/blocks and the sender's rate check in a stable lock order.
             query = query.with_for_update()
         if len(db.session.scalars(query).all()) != 2:
@@ -110,16 +185,16 @@ def register(app, db, User):
             after = request.args.get("after", 0, type=int)
             if not 0 <= before < 2**31 or not 0 <= after < 2**31 or (after and before):
                 abort(400)
-            q = db.select(Message).where(or_(incoming, outgoing))
+            q = db.select(Message, Media.sticker, Media.width, Media.height).outerjoin(Media).where(or_(incoming, outgoing))
             if before:
                 q = q.where(Message.id < before)
             if after:
                 q = q.where(Message.id > after)
-            rows = db.session.scalars(q.order_by(Message.id if after else Message.id.desc()).limit(41)).all()
+            rows = db.session.execute(q.order_by(Message.id if after else Message.id.desc()).limit(41)).all()
             batch = rows[:40]
             if not after:
                 batch.reverse()
-            return jsonify(messages=[payload(m) for m in batch], more=len(rows) > 40)
+            return jsonify(messages=[payload(*m) for m in batch], more=len(rows) > 40)
 
         action = request.form.get("action")
         if action == "read":
@@ -136,6 +211,8 @@ def register(app, db, User):
                 db.session.delete(rule)
         elif action == "send":
             body = request.form.get("text", "").strip()
+            if attachment:
+                body = "[表情包] " + attachment.sticker if attachment.sticker else "[图片]"
             if not 1 <= len(body) <= 1000 or "\x00" in body:
                 return jsonify(error="请输入 1 到 1000 字的消息"), 400
             if db.session.get(Block, (uid, peer)) or db.session.get(Block, (peer, uid)):
@@ -144,7 +221,24 @@ def register(app, db, User):
                 Message.sender == uid, Message.created > datetime.now() - timedelta(minutes=1)))
             if recent >= 30:
                 return jsonify(error="发送太频繁，请稍后再试"), 429
-            db.session.add(Message(sender=uid, recipient=peer, body=body))
+            if attachment and not attachment.sticker:
+                used = db.session.scalar(db.select(func.sum(Media.size)).join(Message).where(
+                    Message.sender == uid, Message.created > datetime.now() - timedelta(days=1))) or 0
+                if used >= 30*1024*1024:
+                    return jsonify(error="24 小时图片额度已用完，请稍后再试"), 429
+                try:
+                    attachment.data, attachment.width, attachment.height = normalize(request.files["image"])
+                except Exception:
+                    return jsonify(error="图片无法读取或尺寸过大，请换一张较小的图片"), 400
+                attachment.size = len(attachment.data)
+                if used + attachment.size > 30*1024*1024:
+                    return jsonify(error="超过 24 小时图片额度（30 MB）"), 429
+            message = Message(sender=uid, recipient=peer, body=body)
+            db.session.add(message)
+            if attachment:
+                db.session.flush()
+                attachment.message_id = message.id
+                db.session.add(attachment)
         else:
             abort(400)
         db.session.commit()

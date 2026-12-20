@@ -4263,7 +4263,7 @@ def logout():
 
 
 from direct_messages import register as register_dm
-dm_unread = register_dm(app, db, User)
+dm_unread = register_dm(app, db, User, _EMOJI_MAP)
 
 from fox_ai import register as register_fox_ai
 register_fox_ai(app)
