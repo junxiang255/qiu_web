@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>500 · 服务器内部错误 | 小秋の垃圾桶</title>
+<style>
+@font-face{font-family:qiu;src:url(/static/fonts/error500.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;color:#19385f;font:17px/1.6 qiu,"Microsoft YaHei",sans-serif;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;background:radial-gradient(#fff9 1.6px,transparent 2px) 0 0/24px 24px,linear-gradient(125deg,#ffedf3,#fffafa 43%,#e6f3ff)}
+header,footer{text-align:center;padding:28px 12px}
+header{font-size:21px;font-weight:bold;letter-spacing:1px}
+header span{color:#f57597}
+footer{color:#59718e;font:600 12px/2 system-ui;letter-spacing:.18em}
+main{display:flex;align-items:center;justify-content:center;gap:3vw;width:min(1100px,93%);margin:auto}
+figure{width:43%;margin:0;position:relative}
+img{display:block;width:100%;filter:drop-shadow(0 14px 14px #4b46641c)}
+figure:before,figure:after{content:"✦";position:absolute;top:26%;left:0;color:#ffb642;font-size:37px}
+figure:after{top:15%;left:7%;font-size:19px;color:#ff92ae}
+section{width:min(49%,492px)}
+article{padding:clamp(26px,3vw,42px);position:relative;border-radius:32px;background:white;box-shadow:0 15px 54px #2a528414;border:1px solid #deeafa}
+article:before{content:"";position:absolute;width:24px;height:24px;left:-13px;top:43%;transform:rotate(45deg);background:white;border:solid #deeafa;border-width:0 0 1px 1px}
+b{color:#146bcc;font-size:16px}
+b:before{content:"✦";margin-right:8px;color:#ff799d}
+h1{margin:12px 0 16px;font-size:clamp(24px,2.65vw,37px);line-height:1.35}
+em{font-style:normal;color:#f06086}
+p{margin:0;color:#4e6683;font-size:clamp(16px,1.55vw,21px);line-height:1.9}
+nav{display:flex;align-items:center;gap:14px;margin:26px 0 0 16px}
+button,a{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 16px qiu,sans-serif;min-height:50px;padding:0 24px;border:1px solid #cfe2fa;border-radius:32px;background:white;color:#18579c;text-decoration:none;cursor:pointer}
+a{color:white;background:#096bd9;border-color:#096bd9;box-shadow:0 7px 18px #096bd929}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:19px;height:19px}
+a:hover,button:hover{filter:brightness(.94)}
+#contact{margin:17px 0 0 24px;font-size:15px;color:#526988;user-select:all}
+@media(max-width:760px){
+main{flex-direction:column;gap:18px;width:min(92%,440px)}
+header,footer{padding:14px 0}header{font-size:18px}
+figure{width:clamp(155px,32svh,280px);max-width:75%}
+section{width:100%}
+article{padding:20px 12px;border-radius:24px;text-align:center}
+article:before{top:-11px;left:calc(50% - 10px);width:20px;height:20px;transform:rotate(135deg)}
+h1{margin:7px 0;font-size:clamp(22px,6.4vw,28px)}
+p{font-size:clamp(14px,4.2vw,17px)}
+nav{justify-content:center;margin:20px 0 0;gap:9px}
+a,button{font-size:15px;padding:0 13px;min-height:47px}
+#contact{text-align:center;margin:12px 0 0}
+}
+</style>
+</head>
+<body>
+<header>小秋<span>の</span>垃圾桶</header>
+<main>
+<figure><img src="/static/img/wuxue-500.webp" alt="秋月雾雪慌张地举着 500 的牌子"></figure>
+<section>
+<article>
+<b>秋月雾雪</b>
+<h1>糟糕，服务器<em>出错</em>了！</h1>
+<p>别慌，不是你的错！请稍后再试。<br>刚提交过内容？先确认是否成功，<br>别重复提交哦。</p>
+</article>
+<nav aria-label="故障处理">
+<a href="/" id="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>返回首页</a>
+<button id="copy" hidden style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4H5a2 2 0 0 0-2 2v10"/></svg><span>复制群号</span></button>
+</nav>
+<p id="contact" aria-live="polite">QQ 群：707983601</p>
+</section>
+</main>
+<footer>500 · INTERNAL SERVER ERROR</footer>
+<script>
+const copy=document.getElementById('copy');
+copy.hidden=false;copy.style.display='';
+copy.onclick=async()=>{
+ try{await navigator.clipboard.writeText('707983601');copy.querySelector('span').textContent='已复制'}
+ catch{document.getElementById('contact').textContent='请手动复制群号：707983601'}
+};
+</script>
+</body>
+</html>
