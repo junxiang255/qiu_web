@@ -65,6 +65,11 @@ input:focus,textarea:focus{outline:3px solid #ebf4ff;border-color:#4d9aff!import
 @media(max-width:740px){.layout{display:block}nav{height:59px;font-size:13px;gap:12px}.brand{font-size:16px;gap:6px}.brand img{width:32px}nav svg{display:none}main{padding:15px 0}.title{margin-bottom:12px}h1{font-size:22px}.cover{height:93px}.identity{margin-top:-34px}.avatar{width:68px;height:68px}#name{margin-top:7px;font-size:19px}dl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:11px;padding-top:10px;font-size:13px}dl div{display:block;padding:0}dd{text-align:left}aside{margin-bottom:14px}article{padding:0 16px 18px}.tabs{justify-content:space-between;gap:6px;margin-bottom:17px}.tabs a{padding:15px 0}.field{margin-bottom:13px}.actions{margin-top:18px}.actions button{flex:1;padding:11px 6px}.actions .primary{flex:2}.link{font-size:14px}}
 @media(max-width:480px){nav{gap:10px}.brand{font-size:0;gap:0}.tabs{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#status-preview{display:inline-flex;align-items:center;gap:6px;background:#ddf8ef;color:#087458;font-size:14px;padding:3px 11px;border-radius:16px;white-space:nowrap}
+#status-preview:before{content:"";width:8px;height:8px;background:#10b982;border-radius:50%}
+.status-edit{display:flex;align-items:center;gap:12px}
+.status-edit input{min-width:0;flex:1}
+#status-note{display:block;margin-top:6px;font-size:13px;color:#56718f}
 </style>
 
     <!-- Microsoft Clarity -->
@@ -112,6 +117,10 @@ input:focus,textarea:focus{outline:3px solid #ebf4ff;border-color:#4d9aff!import
 <div class="field"><div class="line"><label for="username">用户名</label><small>注册后不可修改</small></div><input readonly id="username" value="{{ user.username }}"></div>
 <div class="field"><div class="line"><label for="nickname">昵称</label><output for="nickname"></output></div>
 <input id="nickname" name="nickname" maxlength="50" value="{{ user.nickname or '' }}" placeholder="留空则显示用户名"></div>
+<div class="field"><div class="line"><label for="presence_text">在线状态</label><output for="presence_text" id="status-count"></output></div>
+<div class="status-edit"><input id="presence_text" name="presence_text" value="{{ user.presence_text or '' }}" placeholder="例如：正在画画" aria-describedby="status-note" autocomplete="off">
+<span id="status-preview" aria-label="状态预览">{{ user.presence_text or '在线' }}</span></div>
+<small id="status-note">最多 5 个字，仅在线时对登录群友显示。留空恢复「在线」。</small></div>
 <div class="field"><div class="line"><label for="bio">个性签名</label><output for="bio"></output></div>
 <textarea id="bio" name="bio" rows="3" maxlength="200" placeholder="写一句想让大家看到的话">{{ user.bio or '' }}</textarea></div>
 <div class="actions"><button type="reset">撤销修改</button><button class="primary">保存资料</button></div>
@@ -139,7 +148,17 @@ function openPane(){
 }
 links.forEach(a=>a.onclick=e=>{e.preventDefault();history.replaceState(null,'',a.hash);openPane()});
 addEventListener('hashchange',openPane);openPane();
+const statusField=$('#presence_text');
+let composing=false;
+statusField.oncompositionstart=()=>{composing=true};
+statusField.oncompositionend=()=>{composing=false;update()};
 function update(){
+ if(!composing){
+  const chars=Array.from(statusField.value);
+  if(chars.length>5)statusField.value=chars.slice(0,5).join('');
+  $('#status-count').textContent=Array.from(statusField.value).length+' / 5';
+  $('#status-preview').textContent=statusField.value.trim()||'在线';
+ }
  for(const key of ['nickname','bio']){
   const field=$('#'+key);
   $('output[for='+key+']').textContent=field.value.length+' / '+field.maxLength;
@@ -154,5 +173,5 @@ document.querySelectorAll('.pw button').forEach(btn=>btn.onclick=()=>{
 });
 $('#password').oninput=()=>$('#new_password2').setCustomValidity($('#new_password2').value!==$('#new_password').value?'两次输入的新密码不一致':'');
 })();
-</script><script defer src="/static/js/site-presence.js?v=489a8508"></script>
+</script><script defer src="/static/js/site-presence.js?v=d6bc921f"></script>
 </body></html>

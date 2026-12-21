@@ -23,10 +23,10 @@ function paint(){
         node.hidden=!ids;
         if(!ids)return;
         const online=live.has(Number(node.dataset.presenceUid));
-        const label=online?'在线':'离线';
+        const label=online?(last.labels?.[node.dataset.presenceUid]||'在线'):'离线';
         node.dataset.online=online?'yes':'no';
-        node.title=label;
-        node.setAttribute('aria-label',label);
+        node.title=online && label!=='在线'?'在线 · '+label:label;
+        node.setAttribute('aria-label',node.title);
         if(node.hasAttribute('data-presence-profile') && node.textContent!==label)node.textContent=label;
     });
 }

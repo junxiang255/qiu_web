@@ -996,6 +996,7 @@ class User(db.Model):
     id:Mapped[int]=mapped_column(Integer,primary_key=True,autoincrement=True)
     username:Mapped[str]=mapped_column(String(50),unique=True,nullable=False)
     qq_id:Mapped[str|None]=mapped_column(String(20),unique=True,nullable=True)
+    presence_text:Mapped[str|None]=mapped_column(String(5),nullable=True)
     nickname:Mapped[str|None]=mapped_column(String(50),nullable=True)
     password_hash:Mapped[str]=mapped_column(String(200),nullable=False)
     role:Mapped[str]=mapped_column(String(20),nullable=False,default="user")
@@ -1340,6 +1341,12 @@ def account():
                 if len(c) in (4, 7):
                     colors.append(c)
             g.user.tag_colors = ",".join(colors[:6]) or None
+        if "presence_text" in request.form:
+            label = request.form["presence_text"].strip()
+            if len(label) > 5 or not label.isprintable():
+                flash("在线状态最多 5 个字，不能包含控制字符", "error")
+                return redirect(url_for("account"))
+            g.user.presence_text = label or None
         g.user.nickname = nickname or None
         g.user.bio = bio or None
         db.session.commit()
@@ -4239,11 +4246,15 @@ def site_presence():
     active = bool(u and u.is_active and u.status == "active")
     read = request.args.get("summary") == "1"
     ids = _presence(u.id if active else None, read=read) if active or read else []
+    labels = {}
     if ids:
-        ids = list(db.session.scalars(db.select(User.id).where(
-            User.id.in_(ids), User.status == "active", User.is_active == True
-        )))
-    response = jsonify(count=len(ids), ids=ids if active else None, logged_in=active,
+        members = db.session.execute(db.select(User.id, User.presence_text).where(
+            User.id.in_(ids), User.status == "active", User.is_active.is_(True)
+        )).all()
+        ids = [uid for uid, _ in members]
+        if active:
+            labels = {uid: label for uid, label in members if label}
+    response = jsonify(count=len(ids), ids=ids if active else None, labels=labels, logged_in=active,
                        unread=dm_unread(u.id) if active and request.args.get('inbox') else 0)
     response.headers["Cache-Control"] = "private, no-store"
     return response
