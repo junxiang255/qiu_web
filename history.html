@@ -172,6 +172,10 @@ main .wrap{width:92%}
 #updates h2:before{content:"";width:10px;height:10px;border-radius:50%;background:#14ae88;box-shadow:0 0 0 5px #def8ef;margin:0 6px}
 #updates .section-title span{font-size:13px;color:var(--quiet)}
 @media(max-width:420px){#updates .section-title span{font-size:12px}}
+#history h3 small{display:inline-block;margin-left:9px;vertical-align:middle;font:12px/1.8 sans-serif;color:#5944b3;background:#f0edff;padding:0 8px;border-radius:7px}
+#history .revs{flex-wrap:wrap;max-width:165px}
+@media(max-width:820px){#history .revs{max-width:none}}
+@media(max-width:380px){#history .section-title a{font-size:12px;gap:0}}
 </style>
 <!-- Microsoft Clarity -->
     <script>
@@ -240,11 +244,6 @@ main .wrap{width:92%}
 <h1>网站发展史<svg aria-hidden="true" class="i"><use href="#spark"/></svg></h1>
 <p>从第一条提交开始，回看小秋の垃圾桶的变化。</p>
 </div>
-<section id="updates" aria-labelledby="updates-title" hidden>
-<div class="section-title"><h2 id="updates-title">最新提交</h2><span>GitHub · main 自动同步</span></div>
-<div class="chronicle"></div>
-</section>
-<script defer src="/static/js/site-history.js?v=1"></script>
 <section id="history" aria-labelledby="history-title">
 <div class="section-title"><h2 id="history-title"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l3 2"/></svg>精选里程碑</h2><a href="https://github.com/junxiang255/qiu_web/commits/main/" target="_blank" rel="noopener">GitHub 提交记录 <svg class="i" aria-hidden="true"><use href="#external"/></svg></a></div>
 <div class="chronicle">
@@ -268,6 +267,13 @@ main .wrap{width:92%}
 </ol></details>
 </div>
 </section>
+<script defer src="/static/js/site-milestones.js?v=1"></script>
+<section id="updates" aria-labelledby="updates-title" hidden>
+<div class="section-title"><h2 id="updates-title">最新提交</h2><span>GitHub · main 自动同步</span></div>
+<div class="chronicle"></div>
+</section>
+<script defer src="/static/js/site-history.js?v=1"></script>
+
 </div>
 </main>
 

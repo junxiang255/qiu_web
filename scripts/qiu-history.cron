@@ -1,2 +1,3 @@
 # Install in /etc/cron.d/qiu-history (root:root, 0644). Run once before publishing history.html.
 */10 * * * * www /usr/bin/flock -n /www/wwwroot/qiu_web/scripts/sync_history.py /www/server/pyporject_evn/versions/3.10.21/bin/python3 -B /www/wwwroot/qiu_web/scripts/sync_history.py
+7 * * * * www /usr/bin/flock -n /www/wwwroot/qiu_web/scripts/history_ai.py /www/server/pyporject_evn/versions/3.10.21/bin/python3 -B /www/wwwroot/qiu_web/scripts/history_ai.py
