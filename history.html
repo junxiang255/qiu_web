@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网站发展史 · 小秋の垃圾桶</title>
+<meta name="description" content="从 GitHub 提交记录回顾小秋の垃圾桶的功能演进。">
+<link rel="icon" href="/static/img/favicon.ico">
+<style>
+@font-face{font-family:"筑紫A圆体D";src:url("/static/fonts/font.ttf") format("truetype");font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#193655;--blue:#096bd9;--bg:#fffbfc;--muted:#56718f}
+html{scroll-behavior:smooth;scroll-padding-top:25px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "筑紫A圆体D","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+[hidden]{display:none!important}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+button,a{color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s,background-color .2s,transform .2s,box-shadow .2s}
+button{font:inherit;border:none;background:none;padding:0}
+a{text-decoration:none}
+a:hover,button:hover{color:var(--blue)}
+button:active,a:active{transform:scale(.97)}
+:focus-visible{outline:3px solid #115fd2;outline-offset:4px}
+h1,h2,h3,p{margin:0}
+.wrap{width:min(84%,1240px);margin:auto}
+.i{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;flex:none}
+header{position:relative;z-index:4;background:white;box-shadow:0 2px 13px #1848810a}
+.bar,.brand,.main-nav,.tools,.tools>a,.main-nav a,.actions,.actions>a,.actions button,.heading,h2,.heading a,footer .wrap,.footlinks,#pager,#pages{display:flex;align-items:center}
+.bar{height:76px;justify-content:space-between;font-size:16px;font-weight:600;white-space:nowrap}
+.brand{min-height:44px;font-size:22px;letter-spacing:.02em;gap:9px;font-weight:800;-webkit-text-stroke:0}
+.mark{width:46px;height:46px}
+.group-avatar{border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px white,0 0 0 3px #e5edfa;flex:none}
+.bar .brand{gap:11px}
+@media(max-width:700px){.bar .brand{gap:8px}}
+.main-nav{height:100%;gap:clamp(24px,2.65vw,48px)}
+.main-nav a{height:100%;position:relative}
+.main-nav a[aria-current]{color:var(--blue)}
+.main-nav a:after{content:"";position:absolute;bottom:11px;width:22px;left:calc(50% - 11px);height:3px;border-radius:4px;background:#278fff;transform:scaleX(0);transition:transform .2s}
+.main-nav a:hover:after,.main-nav a[aria-current]:after{transform:scaleX(1)}
+.tools{gap:25px;font-size:15px}
+.tools>a{min-height:44px;gap:7px;justify-content:center}
+.tools .i{width:20px;height:20px}
+.music{position:relative}
+.daily{min-width:36px}
+.daily .i,.music .i{color:#2586ef}
+.tools .me,.join,dialog button{background:#096bd9;color:white;border-radius:99px;box-shadow:0 5px 16px #187cef2e}
+.tools .me{min-height:44px;padding:0 19px}
+.me .fb{width:27px;height:27px;font-size:14px;display:grid}
+.me img{border-radius:50%;width:27px;height:27px;object-fit:cover}
+.me span{max-width:5em;overflow:hidden;text-overflow:ellipsis}
+.tools .profile{padding:0 11px 0 6px;background:#edf6ff;color:#1263b5;box-shadow:none}
+#toggle{display:none}
+#drawer{position:absolute;top:100%;left:0;right:0;padding:14px 5vw 22px;background:white;display:grid;grid-template-columns:1fr 1fr;gap:6px;box-shadow:0 18px 25px #193d6421}
+#drawer a{text-align:center;line-height:48px;border-radius:12px;background:var(--bg)}
+footer{background:white;border-top:1px solid #e0ecfa}
+footer .wrap{justify-content:space-between;padding:32px 0}
+.footlinks{gap:28px;font-size:14px;color:var(--muted)}
+.footlinks>*{line-height:44px}
+@media(max-width:1240px){
+    .wrap{width:90%}
+    .tools{gap:17px}
+    .main-nav{gap:22px}
+    .bar{font-size:15px}
+}
+@media(max-width:1060px){
+    .bar{height:68px}
+    .brand{font-size:19px;gap:5px}
+    .mark{width:40px;height:40px}
+    .music span{display:none}
+    .main-nav{gap:17px}
+}
+@media(max-width:940px){
+    .main-nav{display:none}
+    #toggle{display:grid;place-items:center;width:44px;height:44px;margin-right:-9px}
+    #toggle .i{width:24px;height:24px}
+    .music span{display:inline}
+}
+@media(max-width:700px){
+    .footlinks>*{min-height:44px}
+    .bar{height:61px}
+    .brand{font-size:17px}
+    .mark{width:36px;height:36px}
+    .tools{gap:10px;font-size:14px}
+    .tools .me{min-height:44px;padding:0 14px}
+    .tools .profile{padding:4px}
+    .me .i,.profile span:not(.fb),.music span,.daily .i{display:none}
+    .tools .music{width:44px}
+    #toggle{margin-left:-5px}
+    footer .wrap{flex-direction:column;gap:9px;padding:22px 0}
+    .footlinks{gap:15px;font-size:13px}
+}
+@media(max-width:400px){
+    .tools .music,.tools .daily{min-width:34px;width:34px}
+    .bar{width:94%}
+    .brand{font-size:15px}
+    .tools{gap:clamp(4px,calc(10vw - 28px),10px)}
+    .mark{width:31px;height:31px}
+    .tools .me{padding:0 8px}
+    .footlinks{gap:10px;font-size:12px}
+}
+
+/* 与首页共用圆体、色板和导航 */
+:root{--paper:#fafbff;--quiet:#60748d;--edge:#e2eaf6;--accent:#1776e6}
+body{background:var(--paper)}
+html{scroll-padding-top:12px}
+button,input,select{font:inherit}
+button:disabled{cursor:default}
+.skip{position:fixed;top:-120px;left:10px;z-index:8;padding:12px;background:white}
+.skip:focus{top:8px}
+.fb{display:grid;place-items:center;border-radius:50%;background:#e0efff;color:#1c659b}
+body{background:#f8faff}
+main .wrap{width:min(88%,1100px)}
+h1{font-size:clamp(38px,3.8vw,54px);letter-spacing:.055em;line-height:1.32;position:relative;width:fit-content;font-weight:800}
+h1:after{content:"";display:block;position:absolute;right:0;bottom:-8px;width:56%;border-top:6px solid #ff8da7;border-radius:50%;height:8px;transform:rotate(-3deg)}
+h1 .i{position:absolute;width:26px;height:26px;stroke:none;color:#ffb731;top:-3px;right:-29px}
+.lead p{margin:22px 0 0;font-size:18px;color:#456183}
+
+.scene{margin-top:30px;background:linear-gradient(95deg,#fff5f8 5%,#fff8fbe8 31%,transparent 72%),url(/static/img/qiu-sakura.webp) center 38%/cover;border-radius:24px;padding:34px 40px}
+.scene a,.section-title a{display:inline-flex;align-items:center;color:var(--blue);gap:6px;font-size:15px}
+.scene a{margin-bottom:14px;color:#375880}
+.scene a svg{transform:rotate(180deg)}
+.scene p{color:#47627f;margin-top:20px}
+.section-title,.section-title h2{display:flex;align-items:center;gap:8px}
+.section-title{justify-content:space-between;margin-bottom:16px}
+.section-title h2{font-size:23px}
+.section-title h2 .i{color:#ff7299}
+@media(max-width:820px){
+main .wrap{width:92%}
+.scene{margin-top:16px;padding:20px;background-position:56% 37%;border-radius:18px}
+.scene h1{font-size:30px}
+.scene h1 .i{width:18px;right:-20px}
+.scene p{font-size:13px;max-width:13em}
+.scene a{font-size:13px}
+.section-title h2{font-size:18px}
+}
+@media(max-width:500px){.scene{background-image:linear-gradient(95deg,#fff5f8 0%,#fff8fbdf 42%,transparent 83%),url(/static/img/qiu-sakura.webp)}}
+#history{scroll-margin-top:88px;margin:32px 0}
+.chronicle{background:white;border:1px solid #dce9fb;border-radius:22px;overflow:hidden}
+.chronicle details+details{border-top:1px solid var(--edge)}
+.chronicle summary{display:flex;align-items:center;gap:14px;padding:18px 32px;font-size:19px;font-weight:700;cursor:pointer;background:linear-gradient(110deg,#edf6ff,#fff7fa);color:#145997}
+.chronicle summary::-webkit-details-marker{display:none}
+.chronicle summary:after{content:"";width:9px;height:9px;border:solid var(--blue);border-width:0 2px 2px 0;transform:rotate(45deg);margin-left:auto}
+.chronicle [open] summary:after{transform:rotate(225deg)}
+.chronicle small{font-weight:400;color:var(--quiet);font-size:14px}
+.chronicle ol{list-style:none;margin:0;padding:8px 32px}
+.chronicle li{display:grid;grid-template-columns:94px 1fr auto;align-items:center;gap:25px;position:relative;padding:17px 0}
+.chronicle li:before,.chronicle li:after{position:absolute;content:"";left:88px}
+.chronicle li:before{width:2px;background:#dceaff;top:0;bottom:0}
+.chronicle li:first-child:before{top:50%}
+.chronicle li:last-child:before{bottom:50%}
+.chronicle li:after{width:10px;height:10px;left:84px;background:#449bfa;border-radius:50%;box-shadow:0 0 0 5px #eef6ff}
+.chronicle li:first-child:after{background:#ff789e;box-shadow:0 0 0 5px #fff0f5}
+.chronicle time{font-size:15px;color:#2068ba;font-variant-numeric:tabular-nums}
+.chronicle h3{font-size:18px;margin:0;letter-spacing:0}
+.chronicle p{font-size:15px;margin:5px 0 0;color:var(--quiet);line-height:1.65}
+.revs{display:flex;gap:6px}
+.revs a{padding:6px 9px;border-radius:8px;background:#f1f6fe;color:#376597;font:13px/1.4 monospace}
+.revs a:hover,.revs a:focus-visible{background:var(--blue);color:white}
+@media(max-width:820px){
+.chronicle ol{padding:6px 17px}
+.chronicle summary{padding:15px 17px;font-size:17px}
+.chronicle li{grid-template-columns:1fr;padding:13px 0 13px 24px;gap:7px}
+.chronicle li:before{left:5px}
+.chronicle li:after{left:1px;top:19px}
+.chronicle li:first-child:before{top:23px}
+.chronicle li:last-child:before{bottom:calc(100% - 23px)}
+.chronicle h3{font-size:16px}
+.chronicle p,.chronicle time,#history .section-title a,.lead a{font-size:13px}
+#history{margin:22px 0}
+}
+</style>
+<!-- Microsoft Clarity -->
+    <script>
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i+"?ref=bwt";
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "zim1v5iu9g");
+    </script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+
+    <symbol id="spark" viewBox="0 0 32 32"><path fill="currentColor" d="M14.3 2q1.7-4 3.4 0C20 11 21 12 30 14.3q4 1.7 0 3.4C21 20 20 21 17.7 30q-1.7 4-3.4 0C12 21 11 20 2 17.7q-4-1.7 0-3.4C11 12 12 11 14.3 2"/></symbol>
+
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19"/></symbol>
+    
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21C4 12 20 12 20 21"/></symbol>
+    
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7.5 3v4m9-4v4M3 10h18M9 15l2 2 4-4"/></symbol>
+    <symbol id="music" viewBox="0 0 24 24"><path d="M9 17V6l12-3v12M9 10l12-3"/><ellipse cx="5.7" cy="18" rx="3.3" ry="2.7"/><ellipse cx="17.7" cy="15" rx="3.3" ry="2.7"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    
+<symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+<symbol id="brush" viewBox="0 0 24 24"><path d="M11 16c3-1 9-10 10-12q1-2-1-1C17 4 9 10 8 13m3 3-3-3c-7 0-1 6-6 7 7 3 10 0 9-4Z"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+<symbol id="group" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-10 14-10 14 0m0-17q7 4 0 8m2 3q4 1 4 6"/></symbol>
+</defs>
+</svg>
+
+<a class="skip" href="#main">跳到开发人员</a>
+<header>
+    <div class="wrap bar">
+        <a class="brand" href="/" aria-label="小秋の垃圾桶首页"><img class="mark group-avatar" src="/static/img/qun_avatar.jpg" width="46" height="46" alt="">小秋の垃圾桶</a>
+        <nav aria-label="主导航" class="main-nav">
+            <a href="/">首页</a>
+            <a href="/RecWorks.html">作品推荐</a>
+            <a href="/art">画家专区</a>
+            <a href="/fanwork">二创专区</a>
+            <a href="/#members">群友</a>
+            <a href="/guestbook">留言板</a>
+        </nav>
+        <div class="tools">
+            <a class="music" href="https://folia.xn--rubbish-o27ow52hy3g.xyz" target="_blank" rel="noopener noreferrer" aria-label="音乐播放器（新窗口）"><svg aria-hidden="true" class="i"><use href="#music"/></svg><span>音乐</span></a>
+            <a class="daily" href="/checkin"><svg aria-hidden="true" class="i"><use href="#calendar"/></svg>签到</a>
+            <a class="me" id="me" href="/login"><svg aria-hidden="true" class="i"><use href="#user"/></svg><span>登录</span></a>
+            <button id="toggle" aria-expanded="false" aria-controls="drawer" aria-label="菜单"><svg aria-hidden="true" class="i"><use href="#menu"/></svg></button>
+        </div>
+        <nav aria-label="移动导航" id="drawer" hidden>
+            <a href="/">首页</a><a href="/#members">群友</a>
+            <a href="/RecWorks.html">作品推荐</a><a href="/art">画家专区</a>
+            <a href="/fanwork">二创专区</a><a href="/chat">聊天室</a>
+            <a href="/guestbook">留言板</a><a href="/nav">全部入口</a>
+        </nav>
+    </div>
+</header>
+
+
+<main id="main">
+<div class="wrap">
+<div class="scene">
+<a href="/devs.html"><svg class="i" aria-hidden="true"><use href="#arrow"/></svg>开发人员</a>
+<h1>网站发展史<svg aria-hidden="true" class="i"><use href="#spark"/></svg></h1>
+<p>从第一条提交开始，回看小秋の垃圾桶的变化。</p>
+</div>
+<section id="history" aria-labelledby="history-title">
+<div class="section-title"><h2 id="history-title"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l3 2"/></svg>里程碑</h2><a href="https://github.com/junxiang255/qiu_web/commits/main/" target="_blank" rel="noopener">GitHub 提交记录 <svg class="i" aria-hidden="true"><use href="#external"/></svg></a></div>
+<div class="chronicle">
+<details open><summary>2026 年 12 月 <small>7 个里程碑</small></summary>
+<ol>
+<li><time datetime="2026-12-20">12 / 20</time><div><h3>群友之间可以发私信了</h3><p>从个人主页发起一对一聊天，除了文字，还能分享图片、动图和站内表情包。</p></div><div class="revs"><a href="https://github.com/junxiang255/qiu_web/commit/72a2343e95a86d39d39558caef34dd8154727524" target="_blank" rel="noopener" aria-label="查看 群友之间可以发私信了 的提交 72a2343">72a2343</a><a href="https://github.com/junxiang255/qiu_web/commit/9670023f9bde0c81006062cb6430bbc84f3c2dc0" target="_blank" rel="noopener" aria-label="查看 群友之间可以发私信了 的提交 9670023">9670023</a></div></li>
+<li><time datetime="2026-12-19">12 / 19</time><div><h3>动态壁纸专区开放</h3><p>二创作品可以下载到本地，变成每天打开电脑时看到的风景。</p></div><div class="revs"><a href="https://github.com/junxiang255/qiu_web/commit/37c22f7da3c799db50156f206d70e82de199b113" target="_blank" rel="noopener" aria-label="查看 动态壁纸专区开放 的提交 37c22f7">37c22f7</a></div></li>
+<li><time datetime="2026-12-18">12 / 18</time><div><h3>画家专区有了精选作品</h3><p>画作首次入选，作者可获得 200 点经验。</p></div><div class="revs"><a href="https://github.com/junxiang255/qiu_web/commit/b3ed36a53e62b88792230572d41d7ada3a4d8a96" target="_blank" rel="noopener" aria-label="查看 画家专区有了精选作品 的提交 b3ed36a">b3ed36a</a></div></li>
+<li><time datetime="2026-12-17">12 / 17</time><div><h3>秋月雾雪开口介绍群友</h3><p>打开个人主页，雾雪会根据公开资料介绍这位群友，还可以切换两种声音。</p></div><div class="revs"><a href="https://github.com/junxiang255/qiu_web/commit/f24b4bad9d83405200d6f799979dcf078944a663" target="_blank" rel="noopener" aria-label="查看 秋月雾雪开口介绍群友 的提交 f24b4ba">f24b4ba</a></div></li>
+<li><time datetime="2026-12-16">12 / 16</time><div><h3>看板娘学会聊天和带路</h3><p>雾雪接入 DeepSeek，能听懂你想去哪个页面，帮你找到作品和群友。</p></div><div class="revs"><a href="https://github.com/junxiang255/qiu_web/commit/fba9fdb02c57a704b4b91b2174895985f0fb23f1" target="_blank" rel="noopener" aria-label="查看 看板娘学会聊天和带路 的提交 fba9fdb">fba9fdb</a><a href="https://github.com/junxiang255/qiu_web/commit/3a913bb199dc035b95a831d383712a8748c50209" target="_blank" rel="noopener" aria-label="查看 看板娘学会聊天和带路 的提交 3a913bb">3a913bb</a></div></li>
+<li><time datetime="2026-12-15">12 / 15</time><div><h3>秋月雾雪从樱花背景里走了出来</h3><p>白狐看板娘住进网页一角，可以拖动、眨眼，还会变换表情。</p></div><div class="revs"><a href="https://github.com/junxiang255/qiu_web/commit/cc66a2fb586a0772058cf22ef390d15cbeb9eed0" target="_blank" rel="noopener" aria-label="查看 秋月雾雪从樱花背景里走了出来 的提交 cc66a2f">cc66a2f</a><a href="https://github.com/junxiang255/qiu_web/commit/aeaa3e76db1d276ca6e3fe566250ca6bcfe6d516" target="_blank" rel="noopener" aria-label="查看 秋月雾雪从樱花背景里走了出来 的提交 aeaa3e7">aeaa3e7</a></div></li>
+<li><time datetime="2026-12-11">12 / 11</time><div><h3>二创专区独立了</h3><p>群友的同人创作有了自己的展示空间。</p></div><div class="revs"><a href="https://github.com/junxiang255/qiu_web/commit/75fdc653038f7f35d09c4eb0f7d06c5f6303e432" target="_blank" rel="noopener" aria-label="查看 二创专区独立了 的提交 75fdc65">75fdc65</a></div></li>
+</ol></details>
+<details><summary>2026 年 11 月 <small>5 个里程碑</small></summary>
+<ol>
+<li><time datetime="2026-11-30">11 / 30</time><div><h3>画家专区开始接受约稿</h3><p>从画师列表进入约稿详情，可以翻看多张样图。</p></div><div class="revs"><a href="https://github.com/junxiang255/qiu_web/commit/0ece5a66c0926cded6552ff3b02db45b01fbbed2" target="_blank" rel="noopener" aria-label="查看 画家专区开始接受约稿 的提交 0ece5a6">0ece5a6</a><a href="https://github.com/junxiang255/qiu_web/commit/0164e1cee8a3d36c066bc8e15ff25ace1065dc95" target="_blank" rel="noopener" aria-label="查看 画家专区开始接受约稿 的提交 0164e1c">0164e1c</a></div></li>
+<li><time datetime="2026-11-24">11 / 24</time><div><h3>群友有了自己的画廊</h3><p>画家专区开放，大家可以上传自己的画作。</p></div><div class="revs"><a href="https://github.com/junxiang255/qiu_web/commit/88252c41f4fc730af9dc0f98571e479459344904" target="_blank" rel="noopener" aria-label="查看 群友有了自己的画廊 的提交 88252c4">88252c4</a></div></li>
+<li><time datetime="2026-11-22">11 / 22</time><div><h3>个人主页和聊天室上线</h3><p>每位群友都有了个人主页，也能在「取代垃圾桶」聊天室里碰面。</p></div><div class="revs"><a href="https://github.com/junxiang255/qiu_web/commit/57e7da1cec52c637fe7096f9e9d543b47b021a61" target="_blank" rel="noopener" aria-label="查看 个人主页和聊天室上线 的提交 57e7da1">57e7da1</a><a href="https://github.com/junxiang255/qiu_web/commit/6acf868a08e2b81366235006b470c4f34a5a6bce" target="_blank" rel="noopener" aria-label="查看 个人主页和聊天室上线 的提交 6acf868">6acf868</a></div></li>
+<li><time datetime="2026-11-21">11 / 21</time><div><h3>作品推荐上线</h3><p>群友的安利有了专门的页面，首页改版，全站统一了导航栏。</p></div><div class="revs"><a href="https://github.com/junxiang255/qiu_web/commit/32059556ac431870e210951f7d10d499dd26450c" target="_blank" rel="noopener" aria-label="查看 作品推荐上线 的提交 3205955">3205955</a></div></li>
+<li><time datetime="2026-11-14">11 / 14</time><div><h3>GitHub 仓库初始化</h3><p>整理站点目录，留下这个仓库的第一条提交记录。</p></div><div class="revs"><a href="https://github.com/junxiang255/qiu_web/commit/033e9e681bd7f6d62d8740469e0d61c841b12e06" target="_blank" rel="noopener" aria-label="查看 GitHub 仓库初始化 的提交 033e9e6">033e9e6</a></div></li>
+</ol></details>
+</div>
+</section>
+</div>
+</main>
+
+<footer>
+    <div class="wrap">
+        <a class="brand" href="/" aria-label="小秋の垃圾桶首页"><img class="mark group-avatar" src="/static/img/qun_avatar.jpg" width="46" height="46" alt="">小秋の垃圾桶</a>
+        <div class="footlinks">
+            <a href="https://qm.qq.com/q/YcYmHiZN2C" target="_blank" rel="noopener noreferrer">加入 QQ 群</a>
+            <a href="/devs.html">开发人员</a>
+
+
+        </div>
+    </div>
+</footer>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const el = (type, cls, text) => {
+    const node = document.createElement(type);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+};
+function menu(open) {
+    $('drawer').hidden = !open;
+    $('toggle').setAttribute('aria-expanded', String(open));
+}
+$('toggle').onclick = () => menu($('drawer').hidden);
+document.addEventListener('click', e => {
+    if (!e.target.closest('#toggle')) menu(false);
+});
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('drawer').hidden) {
+        menu(false);
+        $('toggle').focus();
+    }
+});
+matchMedia('(max-width:940px)').onchange = () => menu(false);
+async function api(key){
+    const control=new AbortController(),end=setTimeout(()=>control.abort(),10000);
+    try{
+        const res=await fetch('/api/'+key,{cache:'no-store',signal:control.signal});
+        if(!res.ok)throw new Error('status '+res.status);
+        return await res.json();
+    }finally{clearTimeout(end)}
+}
+api('me').then(d=>{
+    if(!d.logged_in||!/^\d+$/.test(d.id))return;
+    const me=$('me'),photo=el('img'),label=d.display_name||d.username||'账号';
+    me.href='/u/'+d.id;me.classList.add('profile');
+    photo.alt='';photo.onerror=()=>{photo.onerror=null;photo.src='/static/img/qun_avatar.jpg'};
+    photo.src='/avatar/'+d.id+'?v=2';me.setAttribute('aria-label',label+' · 个人主页');
+    me.replaceChildren(photo,el('span','',label));
+}).catch(()=>{});
+</script>
+<script defer src="/static/js/qiu-fox-v2.js?v=ebca306a"></script>
+<script defer src="/static/js/site-presence.js?v=489a8508"></script>
+</body>
+</html>
