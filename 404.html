@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>404 · 页面未找到 | 小秋の垃圾桶</title>
+<style>
+@font-face{font-family:qiu;src:url(/static/fonts/error404.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;color:#19385f;font:17px/1.6 qiu,"Microsoft YaHei",sans-serif;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;background:radial-gradient(#fff9 1.6px,transparent 2px) 0 0/24px 24px,linear-gradient(125deg,#ffedf3,#fffafa 43%,#e6f3ff)}
+header,footer{text-align:center;padding:28px 12px}
+header{font-size:21px;font-weight:bold;letter-spacing:1px}
+header span{color:#f57597}
+footer{color:#59718e;font:600 12px/2 system-ui;letter-spacing:.18em}
+main{display:flex;align-items:center;justify-content:center;gap:3vw;width:min(1100px,93%);margin:auto}
+figure{width:43%;margin:0;position:relative}
+img{display:block;width:100%;filter:drop-shadow(0 14px 14px #4b46641c)}
+figure:before,figure:after{content:"✦";position:absolute;top:26%;left:0;color:#ffb642;font-size:37px}
+figure:after{top:15%;left:7%;font-size:19px;color:#ff92ae}
+section{width:min(49%,492px)}
+article{padding:clamp(26px,3vw,42px);position:relative;border-radius:32px;background:white;box-shadow:0 15px 54px #2a528414;border:1px solid #deeafa}
+article:before{content:"";position:absolute;width:24px;height:24px;left:-13px;top:43%;transform:rotate(45deg);background:white;border:solid #deeafa;border-width:0 0 1px 1px}
+b{color:#146bcc;font-size:16px}
+b:before{content:"✦";margin-right:8px;color:#ff799d}
+h1{margin:12px 0 16px;font-size:clamp(26px,3vw,40px);line-height:1.35}
+em{font-style:normal;color:#f06086}
+p{margin:0;color:#4e6683;font-size:clamp(16px,1.55vw,21px);line-height:1.9}
+nav{display:flex;align-items:center;gap:14px;margin:26px 0 0 16px}
+a{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 16px qiu,sans-serif;min-height:50px;padding:0 24px;border:1px solid #cfe2fa;border-radius:32px;background:white;color:#18579c;text-decoration:none;cursor:pointer}
+a:first-child{color:white;background:#096bd9;border-color:#096bd9;box-shadow:0 7px 18px #096bd929}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:19px;height:19px}
+a:hover{filter:brightness(.94)}
+@media(max-width:760px){
+main{flex-direction:column;gap:18px;width:min(92%,440px)}
+header,footer{padding:14px 0}header{font-size:18px}
+figure{width:clamp(155px,32svh,280px);max-width:75%}
+section{width:100%}
+article{padding:20px 12px;border-radius:24px;text-align:center}
+article:before{top:-11px;left:calc(50% - 10px);width:20px;height:20px;transform:rotate(135deg)}
+h1{margin:7px 0;font-size:clamp(23px,6.8vw,29px)}
+p{font-size:clamp(14px,4.2vw,17px)}
+nav{justify-content:center;margin:20px 0 0;gap:9px}
+a{font-size:15px;padding:0 14px;min-height:47px}
+}
+</style>
+</head>
+<body>
+<header>小秋<span>の</span>垃圾桶</header>
+<main>
+<figure><img src="/static/img/wuxue-404.webp" alt="秋月雾雪歪着头举着 404 的牌子"></figure>
+<section>
+<article>
+<b>秋月雾雪</b>
+<h1>咦？这页<em>跑哪儿</em>了？</h1>
+<p>我连垃圾桶都翻过啦，还是没找到。<br>要不回首页，或者去全部入口看看？</p>
+</article>
+<nav aria-label="站内导航">
+<a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>返回首页</a>
+<a href="/nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>全部入口</a>
+</nav>
+</section>
+</main>
+<footer>404 · PAGE NOT FOUND</footer>
+</body>
+</html>
