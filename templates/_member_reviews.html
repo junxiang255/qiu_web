@@ -1,0 +1,58 @@
+<div class="panel" id="p-reviews" hidden>
+  <div class="paper rating-box">
+    <div class="rating-summary">
+      <h2>群友评价</h2>
+      {% if review_count %}
+      <strong>{{ '%.1f'|format(review_avg) }}</strong> / 5
+      <div class="rating-meter" aria-hidden="true" style="--score:{{ review_avg|float * 20 }}%">★★★★★</div>
+      <p>{{ review_count }} 位群友参与评分</p>
+      {% else %}<p>还没有人打分</p>{% endif %}
+    </div>
+    {% if not user %}
+    <p><a href="/login">登录</a>后可以打分、写评价。</p>
+    {% elif is_me %}
+    <p>这里会显示群友对你的评价。</p>
+    {% elif user.is_active and user.status == 'active' and u.status == 'active' %}
+    <form class="review-form" method="post" action="/u/{{ u.id }}/reviews">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="save">
+      <div class="rating-row"><b>我的评分</b>
+        <div class="star-picker" role="radiogroup" aria-label="选择星级">
+          {% for i in range(1,6) %}
+          <label><input type="radio" name="stars" value="{{ i }}" aria-label="{{ i }} 星" required {% if my_review and my_review.stars==i %}checked{% endif %}><span>★</span></label>
+          {% endfor %}
+        </div>
+      </div>
+      <textarea name="note" rows="3" maxlength="200" aria-label="评价内容" placeholder="聊聊你们的相处经历吧（选填，最多 200 字）">{{ my_review.note if my_review else '' }}</textarea>
+      <div class="rating-actions"><small>实名公开 · 请友善评价</small>
+        <button type="submit">{{ '更新评价' if my_review else '发布评价' }}</button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+  {% for review, author in review_items %}
+  <article class="paper review-item">
+    <div class="review-info">
+      <a href="/u/{{ author.id }}"><img src="/avatar/{{ author.id }}" alt="" loading="lazy">{{ author.display_name }}</a>
+      <span aria-label="{{ review.stars }} 星">{{ '★' * review.stars }}<i>{{ '★' * (5-review.stars) }}</i></span>
+      <time>{{ review.updated_at|humanize }}</time>
+      {% if user and (author.id == user.id or can_manage) %}
+      <form method="post" action="/u/{{ u.id }}/reviews" onsubmit="return confirm('确定移除这条评分和评价吗？')">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="remove">
+        <input type="hidden" name="author_id" value="{{ author.id }}">
+        <button>{{ '撤回' if author.id == user.id else '删除' }}</button>
+      </form>
+      {% endif %}
+    </div>
+    {% if review.note %}<p>{{ review.note }}</p>{% endif %}
+  </article>
+  {% endfor %}
+  {% if review_pages > 1 %}
+  <div class="art-pages">
+    {% if review_page > 1 %}<a href="?review_page={{ review_page-1 }}#p-reviews">上一页</a>{% endif %}
+    {{ review_page }} / {{ review_pages }}
+    {% if review_page < review_pages %}<a href="?review_page={{ review_page+1 }}#p-reviews">下一页</a>{% endif %}
+  </div>
+  {% endif %}
+</div>

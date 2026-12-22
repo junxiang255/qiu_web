@@ -1643,7 +1643,7 @@ def csrf_guard():
     """后台写操作同时支持普通表单和同站 fetch 请求。"""
     if request.method not in ('POST', 'PUT', 'PATCH', 'DELETE'):
         return
-    if not request.path.startswith('/manager/'):
+    if not request.path.startswith('/manager/') and request.endpoint != 'member_review':
         return
 
     expected = session.get('_csrf')
@@ -2417,6 +2417,69 @@ def _profile_art(uid):
     return dict(n_art=total, my_art=rows, art_page=page, art_pages=pages)
 
 
+class MemberReview(db.Model):
+    __tablename__ = "member_review"
+    target_id = db.Column(Integer, db.ForeignKey("user.id", ondelete="CASCADE"), primary_key=True)
+    author_id = db.Column(Integer, db.ForeignKey("user.id", ondelete="CASCADE"), primary_key=True)
+    stars = db.Column(Integer, nullable=False)
+    note = db.Column(String(200), nullable=False)
+    updated_at = db.Column(DateTime, nullable=False, default=datetime.now)
+
+
+def _profile_reviews(uid):
+    query = (db.select(MemberReview, User).join(User, User.id == MemberReview.author_id)
+             .where(MemberReview.target_id == uid, User.is_active.is_(True), User.status == "active"))
+    count, avg = db.session.execute(query.with_only_columns(
+        func.count(MemberReview.author_id), func.avg(MemberReview.stars))).one()
+    pages = max(1, (count + 9) // 10)
+    page = min(pages, max(1, request.args.get("review_page", 1, type=int)))
+    items = db.session.execute(query.order_by(MemberReview.updated_at.desc(), MemberReview.author_id)
+                               .offset((page - 1) * 10).limit(10)).all()
+    mine = db.session.get(MemberReview, (uid, g.user.id)) if g.user else None
+    return dict(review_count=count, review_avg=avg, review_items=items,
+                review_page=page, review_pages=pages, my_review=mine)
+
+
+@app.post("/u/<int:uid>/reviews")
+def member_review(uid):
+    viewer = g.user
+    if not viewer or not viewer.is_active or viewer.status != "active":
+        abort(403)
+    target = db.session.get(User, uid)
+    if not target or not target.is_active or target.status != "active":
+        abort(404)
+    action = request.form.get("action")
+    if action == "remove":
+        author = request.form.get("author_id", type=int)
+        if author != viewer.id and not (viewer.is_admin or viewer.is_developer):
+            abort(403)
+        row = db.session.get(MemberReview, (uid, author)) if author else None
+        if not row:
+            abort(404)
+        db.session.delete(row)
+    elif action == "save":
+        if uid == viewer.id:
+            abort(403)
+        stars = request.form.get("stars", "")
+        note = request.form.get("note", "").replace("\r\n", "\n").strip()
+        if stars not in ("1", "2", "3", "4", "5") or len(note) > 200:
+            abort(400)
+        row = db.session.get(MemberReview, (uid, viewer.id))
+        if row is None:
+            row = MemberReview(target_id=uid, author_id=viewer.id)
+            db.session.add(row)
+        row.stars, row.note, row.updated_at = int(stars), note, datetime.now()
+    else:
+        abort(400)
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        abort(409, "评价已变更，请刷新后重试。")
+    return redirect(url_for("user_profile", uid=uid, _anchor="p-reviews"), code=303)
+
+
+
 @app.route("/u/<int:uid>")
 def user_profile(uid, guide=False):
     """公开的个人主页。"""
@@ -2493,7 +2556,7 @@ def user_profile(uid, guide=False):
                            n_rec=n_rec, n_comment=n_comment, n_guest=n_guest,
                            n_chat=n_chat, n_checkin=n_checkin,
                            my_recs=my_recs, my_comments=my_comments, my_guests=my_guests,
-                           work_titles=work_titles, **_profile_art(uid))
+                           work_titles=work_titles, **_profile_art(uid), **_profile_reviews(uid))
 
 
 @app.route("/avatar/<int:uid>")

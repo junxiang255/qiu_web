@@ -135,6 +135,53 @@ h1{font-size:clamp(28px,3vw,38px);line-height:1.35}
 .meta{font-size:14px;color:#4d6685;gap:12px}
 .meta span{gap:6px}
 .meta .i{width:16px}
+.meta{flex-wrap:wrap}
+.review-chip{color:#914f0a;background:#fff1d7;border-radius:16px;padding:3px 11px;white-space:nowrap;font-weight:bold;text-shadow:none}
+.review-chip:hover{background:#ffe4b1}
+.rating-box,.review-info,.review-info a,.rating-row,.star-picker,.rating-actions{display:flex;align-items:center;gap:12px}
+.rating-box{padding:26px;gap:32px}
+.rating-summary{width:26%;text-align:center;color:#607a98}
+.rating-summary h2{font-size:19px;color:#19375e}
+.rating-summary strong{font-size:46px;color:#176edb}
+.rating-meter{position:relative;width:max-content;margin:0 auto 6px;color:#dfe7f2;font:26px/1.3 Arial,sans-serif}
+.rating-meter{background:linear-gradient(to right,#f6a51e var(--score),#dfe7f2 var(--score));background-clip:text;color:transparent;white-space:nowrap}
+.review-info span{color:#f6a51e}
+.review-form{flex:1;min-width:0;border-left:1px solid #e3ecf8;padding-left:32px}
+.star-picker{gap:0}
+.star-picker label{position:relative;cursor:pointer;color:#dce5f1;font:32px/42px Arial,sans-serif;text-align:center;width:42px}
+.star-picker input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.star-picker label:has(input:focus-visible){outline:2px solid #1476ec;border-radius:10px}
+.star-picker label:has(input:checked),.star-picker label:has(~label input:checked){color:#ffac22}
+@media(hover:hover){
+.star-picker:hover label{color:#dce5f1}
+.star-picker:hover label:hover,.star-picker:hover label:has(~label:hover){color:#ffad21}
+}
+.review-form textarea{display:block;width:100%;resize:vertical;border:1px solid #d9e5f6;background:#f8fbff;border-radius:13px;padding:12px 15px;color:inherit;font:inherit;margin:10px 0}
+.review-form textarea:focus{outline:2px solid #86beff}
+.rating-actions{justify-content:space-between;color:#607694}
+.rating-actions button,.review-info button{border:0;cursor:pointer;background:#1073df;color:white;font:inherit;font-weight:bold;border-radius:13px;padding:10px 20px;white-space:nowrap}
+.rating-actions button:hover{background:#035ebd}
+.review-item{padding:19px 26px}
+.review-info{flex-wrap:wrap}
+.review-info a{font-weight:bold;overflow-wrap:anywhere}
+.review-info img{width:38px;height:38px;border-radius:50%}
+.review-info span{font:19px Arial,sans-serif}
+.review-info i{color:#dfe7f2;font-style:normal}
+.review-info time{margin-left:auto;color:#607694;font-size:14px}
+.review-info button{background:#fff2f5;color:#be3655;padding:6px 12px;font-size:14px}
+.review-item p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0 50px}
+@media(max-width:740px){
+.tabs{flex-wrap:nowrap;overflow-x:auto;gap:14px}.tabs a{flex-shrink:0}
+.rating-box{display:block;padding:17px}
+.rating-summary{width:100%;margin-bottom:14px}
+.rating-summary strong{font-size:32px}
+.rating-meter{display:inline-block;font-size:20px;margin:0 0 0 6px;vertical-align:middle}
+.review-form{padding:12px 0 0;border:0;border-top:1px solid #e3ecf8}
+.star-picker label{width:36px}
+.review-item{padding:15px}.review-info{gap:8px}.review-item p{margin-left:0}
+.rating-actions button{padding:10px 14px}
+}
+
 .meta span+span{padding-left:12px;border-left:1px solid #cdd8e6}
 .buttons{position:absolute;right:20px;top:18px;gap:8px;justify-content:flex-end;max-width:34%}
 .buttons>*{border-radius:30px;background:#fffffff5;padding:0 16px;min-height:44px;font-size:14px;font-weight:bold;gap:7px;box-shadow:0 3px 12px #19365524}
@@ -349,7 +396,9 @@ main.wrap{width:93%;margin:16px auto 32px}.paper{border-radius:19px}
         <div class="about">
             <div class="name"><h1>{{ u.display_name }}</h1><span class="role {{ role_tier }}">{{ role_label }}</span><span hidden data-presence-profile data-presence-uid="{{ u.id }}"></span></div>
             <p class="bio">{{ u.bio or '还没有留下个人签名。' }}</p>
-            <div class="meta"><span>UID {{ '%05d' % u.id }}</span>{% if u.created_at %}<span>{{ ic('calendar') }}{{ u.created_at.strftime('%Y-%m-%d') }} 加入</span>{% endif %}</div>
+            <div class="meta"><span>UID {{ '%05d' % u.id }}</span>{% if u.created_at %}<span>{{ ic('calendar') }}{{ u.created_at.strftime('%Y-%m-%d') }} 加入</span>{% endif %}
+                <a class="review-chip" href="#p-reviews" data-jump="reviews">★ {% if review_count %}{{ '%.1f'|format(review_avg) }} · {{ review_count }} 人评价{% elif is_me %}群友评价{% else %}给 TA 评分{% endif %}</a>
+            </div>
         </div>
         <div class="buttons">
             {% if user %}<a class="dm-entry" href="/messages{% if not is_me %}?to={{ u.id }}{% endif %}">{{ ic('ico-chat') }}{{ '我的私信' if is_me else '发私信' }}</a>{% endif %}
@@ -393,7 +442,7 @@ main.wrap{width:93%;margin:16px auto 32px}.paper{border-radius:19px}
 {% endif %}
 <section id="activity" aria-label="站内动态">
     <nav class="tabs" aria-label="动态分类">
-    {% for id,label,n,icon in [('rec','作品推荐',n_rec,'ico-save'),('art','画作',n_art,'ico-paint'),('cm','评论',n_comment,'ico-chat'),('gb','留言',n_guest,'write')] %}
+    {% for id,label,n,icon in [('rec','作品推荐',n_rec,'ico-save'),('art','画作',n_art,'ico-paint'),('cm','评论',n_comment,'ico-chat'),('gb','留言',n_guest,'write'),('reviews','评价',review_count,'spark')] %}
         <a href="#p-{{ id }}" data-panel="{{ id }}" aria-controls="p-{{ id }}" {% if loop.first %}aria-current="true"{% endif %}>{{ ic(icon) }}{{ label }}<span>{{ n }}</span></a>
     {% endfor %}
     </nav>
@@ -450,6 +499,7 @@ main.wrap{width:93%;margin:16px auto 32px}.paper{border-radius:19px}
         </article>
         {% else %}<p class="paper empty">还没有留下留言。</p>{% endfor %}
     </div>
+    {% include '_member_reviews.html' %}
 </section>
 </main>
 <div class="toast" role="status" id="toast"></div>
@@ -502,7 +552,7 @@ function restore(){
     show(tabs.some(t=>t.dataset.panel===key)?key:'rec');
 }
 restore();
-if(location.hash==='#p-art')$('activity').scrollIntoView();
+if(['#p-art','#p-reviews'].includes(location.hash))$('activity').scrollIntoView();
 window.addEventListener('hashchange',restore);
 for(const link of document.querySelectorAll('[data-panel],[data-jump]')){
     link.onclick=e=>{
