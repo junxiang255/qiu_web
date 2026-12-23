@@ -490,7 +490,7 @@ SMTP_HOST = os.environ.get("QIU_SMTP_HOST", "smtp.qq.com")
 SMTP_PORT = int(os.environ.get("QIU_SMTP_PORT", "465"))
 SMTP_USER = os.environ.get("QIU_SMTP_USER", "")
 SMTP_PASS = os.environ.get("QIU_SMTP_PASS", "")
-MAIL_FROM_NAME = os.environ.get("QIU_MAIL_FROM_NAME", "小秋的垃圾站")
+MAIL_FROM_NAME = os.environ.get("QIU_MAIL_FROM_NAME", "小秋の垃圾桶")
 MAIL_ENABLED = bool(SMTP_USER and SMTP_PASS)
 CODE_TTL_MINUTES = 10
 CODE_COOLDOWN_SECONDS = 60
@@ -500,19 +500,36 @@ CODE_MAX_ATTEMPTS = 5
 CODE_IP_HOURLY_LIMIT = 10
 
 
-def send_mail(to_addr, subject, body):
-    """发一封纯文本邮件，返回 (是否成功, 错误信息)。"""
+def send_register_mail(to_addr, code):
+    """发送注册邮件，保留纯文本备选正文，返回 (是否成功, 错误信息)。"""
     if not MAIL_ENABLED:
         return False, "邮件服务未配置"
     import smtplib
     from email.message import EmailMessage
-    from email.utils import formataddr
+    from email.utils import formataddr, make_msgid
 
     msg = EmailMessage()
     msg["From"] = formataddr((MAIL_FROM_NAME, SMTP_USER))
     msg["To"] = to_addr
-    msg["Subject"] = subject
-    msg.set_content(body)
+    msg["Subject"] = "【小秋の垃圾桶】注册验证码"
+    msg.set_content(
+        f"你的注册验证码是：{code}，{CODE_TTL_MINUTES} 分钟内有效。\n\n"
+        "请勿将验证码告诉任何人。如果不是你本人申请注册，请忽略这封邮件。"
+    )
+    try:
+        image = Path(app.static_folder, "img", "wuxue-mail.png").read_bytes()
+    except OSError:
+        image = None
+    try:
+        cid = make_msgid(domain="qiu.invalid") if image else None
+        html = render_template("register_mail.html", code=code, minutes=CODE_TTL_MINUTES,
+                               mascot=cid[1:-1] if cid else None)
+        msg.add_alternative(html, subtype="html")
+        if image:
+            msg.get_payload()[-1].add_related(image, maintype="image", subtype="png",
+                                              cid=cid, disposition="inline")
+    except Exception:
+        app.logger.warning("注册邮件排版失败，保留纯文本正文", exc_info=True)
 
     try:
         with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=20) as s:
@@ -1171,19 +1188,14 @@ def send_register_code():
         app.logger.warning("[MAIL-OFF] %s 的验证码是 %s", qq_id, code)
         return jsonify(ok=True, msg=VAGUE)
 
-    ok, err = send_mail(
-        email,
-        "【小秋的垃圾站】注册验证码",
-        "你的注册验证码是：%s\n\n%d 分钟内有效，如果这不是你本人操作，请忽略这封邮件。"
-        % (code, CODE_TTL_MINUTES),
-    )
+    ok, err = send_register_mail(email, code)
     if not ok:
         row.status = "failed"
         db.session.commit()
         return jsonify(ok=False, msg="验证码发送失败，请稍后再试")
 
     app.logger.info("已向 %s 发送注册验证码", email)
-    return jsonify(ok=True, msg="验证码已发到 %s，10 分钟内有效" % email)
+    return jsonify(ok=True, msg=f"验证码已发到 {email}，{CODE_TTL_MINUTES} 分钟内有效")
 
 
 @app.route("/register", methods=["GET","POST"])
