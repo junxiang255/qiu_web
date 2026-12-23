@@ -399,6 +399,12 @@ dialog button{padding:11px 25px;float:right}
 @media(max-width:700px){.intro .motto{font-size:clamp(12px,3.72vw,16px);margin-inline:auto}}
 @media(prefers-reduced-motion:reduce){.motto.typing .whole{opacity:1}.motto .typed{display:none}}
 
+.little-fox{position:absolute;left:clamp(10px,var(--fox-x,7%),calc(100% - clamp(76px,7.6vw,132px) - 76px));bottom:1%;width:clamp(76px,7.6vw,132px);pointer-events:none;z-index:2;user-select:none}
+.little-fox img{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 4px #4e30532b);transform-origin:50% 95%;animation:fox-bob 2.4s ease-in-out infinite;transform:scaleX(var(--face,1))}
+.little-fox:before{content:'';position:absolute;bottom:0;left:12%;width:76%;height:9%;border-radius:50%;background:#68558829;filter:blur(3px)}
+@keyframes fox-bob{50%{transform:scale(var(--face,1),.963) rotate(-2deg)}}
+@media(max-width:700px){.little-fox{width:clamp(64px,20vw,94px);left:clamp(10px,var(--fox-x,7%),calc(100% - clamp(64px,20vw,94px) - 60px));top:calc(78.125vw - clamp(64px,20vw,94px) - 9px);bottom:auto}}
+@media(prefers-reduced-motion:reduce){.little-fox img{animation:none}}
     </style>
 </head>
 <body>
@@ -553,6 +559,7 @@ dialog button{padding:11px 25px;float:right}
                 <span role="status" id="notice"></span>
             </div>
         </div>
+        <div class="little-fox" aria-hidden="true"><img src="/static/img/wuxue-run.webp" width="400" height="400" alt=""></div>
         <button id="motion" type="button" hidden aria-label="暂停首屏动效">
             <svg viewBox="0 0 20 20" aria-hidden="true">
                 <path class="pause" d="M4 3h4v14H4zm8 0h4v14h-4z"/>
@@ -871,6 +878,7 @@ if (location.protocol === 'file:') {
             y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
         })(window, document, "clarity", "script", "zim1v5iu9g");
     </script>
+<script defer src="/static/js/wuxue-run.js"></script>
 <script defer src="/static/js/qiu-fox-v2.js?v=ebca306a"></script>
 <script defer src="/static/js/site-presence.js?v=d6bc921f"></script>
 </body>
