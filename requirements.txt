@@ -8,3 +8,4 @@ PyMySQL>=1.1
 Werkzeug>=3.0
 cryptography>=42.0
 Pillow>=11.3
+qrcode>=7.4,<9

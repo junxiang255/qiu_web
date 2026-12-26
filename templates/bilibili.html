@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>哔哩哔哩账号 · 小秋の垃圾桶</title>
+<style>
+@font-face{font-family:qiu;src:url(/static/fonts/font.ttf)}
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 qiu,sans-serif;color:#19395d;background:linear-gradient(130deg,#fff5f8,#f0f7ff);min-height:100vh}
+a{text-decoration:none;color:#196cc8}header{background:white;border-bottom:1px solid #e2ebfc}
+nav,main{width:min(92%,810px);margin:auto}nav,nav a,.actions{display:flex;align-items:center;gap:12px}nav{justify-content:space-between;height:76px}nav a:first-child{font-size:20px;color:#19395d;font-weight:bold}nav img{border-radius:50%}
+main{margin:8vh auto}article{border:1px solid #e2eafa;border-radius:26px;background:white;overflow:hidden;box-shadow:0 18px 54px #3459910c}
+section{position:relative;padding:40px 7%;background:linear-gradient(105deg,#fff0f6,#eaf5ff)}
+section img{position:absolute;right:5%;bottom:5%;width:25%;max-height:93%;object-fit:contain}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,4vw,34px);margin:12px 0 3px}h2{font-size:21px;margin-bottom:7px;overflow-wrap:anywhere}
+.brand{display:flex;gap:8px;align-items:center;color:#ca3868;font-weight:bold}
+p,small{color:#53708e}form{padding:32px 7% 36px}
+button{background:#cf396e;border:0;color:white;font:inherit;font-weight:bold;padding:13px 24px;border-radius:16px;cursor:pointer}button:hover{background:#b7275b}
+button:disabled{background:#ecf1f7;color:#637995;cursor:not-allowed}.actions{margin:24px 0 20px;flex-wrap:wrap}
+small{display:block;border-top:1px solid #edf0fa;padding-top:18px}
+aside{background:#e4efff;color:#265992;padding:12px 20px;margin-bottom:16px;border-radius:16px}
+@media(max-width:560px){main{margin:28px auto}nav a:first-child{font-size:16px}section{padding:26px 5%}section img{width:22%;right:2%}section p{font-size:13px;max-width:76%}form{padding:24px 6%}button{width:100%}}
+[hidden]{display:none!important}
+.pair{display:grid;grid-template-columns:232px minmax(0,1fr);gap:8%;align-items:center}
+.scan{text-align:center}
+#square{display:grid;place-items:center;width:224px;height:224px;margin:auto;border:1px solid #e1eaf8;border-radius:19px;background:white;box-shadow:0 6px 20px #2f61830d}
+#qr{width:210px;height:210px;image-rendering:pixelated}
+.pin{margin:13px auto;color:#547091}.pin b{font:700 21px monospace;letter-spacing:4px;background:#eff5ff;color:#1c549d;padding:5px 10px;border-radius:8px}
+ol{padding:0;list-style:none;counter-reset:steps;color:#466180}
+li{counter-increment:steps;margin:10px 0}
+li:before{content:counter(steps);display:inline-block;text-align:center;line-height:23px;width:23px;border-radius:50%;font-size:13px;margin-right:9px;color:#b93262;background:#ffeaf1}
+#status{color:#1766b6;font-size:15px;overflow-wrap:anywhere}
+#renew{background:#edf5ff;color:#245993}
+label{display:block;margin:20px 0 8px}
+#pin{width:100%;border:1px solid #c1d8f5;background:#f7faff;color:#194369;text-align:center;font:bold 26px monospace;padding:11px;letter-spacing:10px;border-radius:14px}
+small{margin-top:14px}
+@media(max-width:680px){.pair{display:block}.steps{text-align:center}.steps ol{text-align:left;margin:15px auto;width:max-content;max-width:100%}.actions{margin:14px auto}.pair button{width:100%}main{margin:20px auto}section{padding:20px 6%}form{padding:20px 5%}.steps h2{font-size:19px}li{font-size:14px;margin:6px 0}}
+#hint{padding:12px;color:#456a92}
+#clock{font:600 15px monospace;color:#344d73}
+#clock.urgent{color:#bd2355}
+#renew{font-size:15px;padding:9px 14px;border-radius:12px}
+#renew:hover{background:#dfedff}
+.steps strong{overflow-wrap:anywhere}
+.steps li.active:before{background:#cf396e;color:white}
+.steps li.done:before{background:#dcf7ee;color:#097458;content:"✓"}
+#square.accepted{background:#effbf8;border-color:#d8f5ee}
+#square.accepted b{color:#097458}
+#square.accepted b:before{content:"✓";display:block;font:42px sans-serif}
+@media(max-width:680px){
+.pair{display:flex;flex-direction:column;gap:12px}
+.steps{display:contents}
+.steps h2,.steps>p,.steps ol,.steps .actions{width:100%;margin:0}
+.steps ol{width:fit-content}
+.steps .actions{display:contents}
+.direct{order:-4}
+.steps h2{order:-3}
+.steps>p:first-of-type{order:-2}
+.steps ol{order:2}
+.steps>p:has(#clock){order:-1}
+.scan .pin{margin-top:8px}
+#renew{width:auto;padding:6px 16px}
+.steps>p strong{overflow-wrap:anywhere}
+.scan .pin{margin-bottom:0}
+}
+.identity{display:flex;align-items:center;gap:16px;min-width:0}
+.identity>div{min-width:0;overflow-wrap:anywhere}
+.identity svg{width:54px;padding:12px;flex:none;border-radius:16px;background:#fff1f6;color:#da4277}
+.identity h2{margin:0}
+.linked{display:inline-block;color:#067657;background:#e6f9f2;border-radius:12px;font-size:13px;padding:3px 12px;white-space:nowrap;margin-left:auto}
+.manage{margin-top:26px;border-top:1px solid #e1eaf8;padding:18px 0 6px}
+.manage summary{color:#b52b51;cursor:pointer;width:fit-content}
+.manage p{margin:12px 0;font-size:15px}
+.manage button{padding:9px 18px;font-size:15px;background:#b52b51}
+@media(max-width:460px){.identity{gap:9px}.identity svg{width:40px;padding:8px}.identity p{font-size:13px}.identity h2{font-size:18px}}
+</style></head>
+<body>
+<header><nav><a href="/"><img width="38" height="38" alt="" src="/static/img/qun_avatar.jpg">小秋の垃圾桶</a>{% if not phone %}<a href="/account">← 个人设置</a>{% endif %}</nav></header>
+<main>
+{% for msg in get_flashed_messages() %}<aside role="status">{{ msg }}</aside>{% endfor %}
+<article>
+<section>
+<div class="brand"><svg width="27" height="27" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="2" y="7" width="24" height="18" rx="5"/><path d="M8 2l4 5m8-5-4 5M9 14v4m10-4v4"/></svg>哔哩哔哩</div>
+<h1>{{ '手机确认' if phone else '账号已绑定' if link else '绑定哔哩哔哩' }}</h1>
+<p>{{ '仅确认你本人发起的请求' if phone else '管理你的哔哩哔哩账号关联' if link else '仅关联账号，不改变群站登录方式' }}</p>
+<img src="/static/img/wuxue-run.webp" alt="">
+</section>
+<form method="post"{% if not phone %} action="/account/bilibili"{% endif %}>
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+{% if phone %}
+{% if result %}
+<h2>{{ result }}</h2>
+{% else %}
+<h2>绑定到群站账号「{{ target.display_name }}」</h2>
+<p>请核对电脑页面上的操作和账号。不要扫描他人发来的二维码，也不要把核对码告诉别人。</p>
+<label for="pin">输入电脑上显示的 4 位核对码</label>
+<input id="pin" name="pin" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required>
+<div class="actions"><button>确认并前往哔哩哔哩授权 ↗</button></div>
+{% endif %}
+{% elif link %}
+<div class="identity">
+<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><rect x="2" y="7" width="24" height="18" rx="5"/><path d="M8 2l4 5m8-5-4 5M9 14v4m10-4v4"/></svg>
+<div><h2>{{ link.nickname }}</h2><p>群站账号：{{ user.display_name }}</p></div><span class="linked">已绑定</span>
+</div>
+<details class="manage"><summary>解除绑定</summary>
+<p>确认解除「{{ link.nickname }}」与当前群站账号的关联吗？解绑不会注销账号，也不会改变群站登录方式。</p>
+<button name="action" value="unlink">确认解除绑定</button></details>
+{% elif bili_ready %}
+<div class="pair">
+<div class="scan">
+<div id="square"><img id="qr" alt="群站授权二维码" hidden><b id="hint">正在生成二维码…</b></div>
+<div class="pin" hidden>核对码 <b id="number">····</b></div>
+</div>
+<div class="steps">
+<h2>扫码绑定</h2>
+<p>群站账号：<strong>{{ user.display_name }}</strong></p>
+<ol><li>用手机相机扫码</li><li>输入核对码，前往 B 站授权</li><li>回到这里核对昵称并确认</li></ol>
+<p><span role="status" id="status">准备扫码</span> <span id="clock"></span></p>
+<input type="hidden" name="ticket" id="ticket">
+<div class="actions">
+<button id="finish" formaction="/account/bilibili/confirm" hidden>确认绑定</button>
+<button id="renew" type="button" hidden>刷新二维码</button>
+<button class="direct">在本机授权 ↗</button>
+</div>
+</div>
+</div>
+{% else %}
+<h2>绑定功能暂未开通</h2>
+<p>开通后，你可以用手机扫码，或在当前设备上前往哔哩哔哩授权。</p>
+<div class="actions"><a href="/account">返回个人设置 →</a></div>
+{% endif %}
+<small>群站只保存账号关联标识和 B 站昵称，不保存 B 站密码、登录 Cookie 或授权令牌。</small>
+</form>
+</article>
+</main>
+{% if bili_ready and not link and not phone %}
+<script defer src="/static/js/bili-bind.js"></script>
+{% endif %}
+</body></html>
