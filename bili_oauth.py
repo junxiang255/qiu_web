@@ -51,3 +51,23 @@ def identity(code):
     if not isinstance(oid, str) or not oid or len(oid) > 256:
         raise ValueError("missing openid")
     return hashlib.sha256((CLIENT + ":" + oid).encode()).hexdigest(), str(data["name"])[:80]
+
+
+def authorize(state, callback, mobile):
+    args = dict(client_id=CLIENT, state=state, gourl=callback)
+    if mobile:
+        args.update(navhide=1, callback="skip")
+    route = "h5/account-h5" if mobile else "pc/account-pc"
+    return f"https://account.bilibili.com/{route}/auth/oauth?" + urlencode(args)
+
+
+def qr_image(url):
+    import base64
+    import io
+    import qrcode
+
+    qr = qrcode.QRCode(box_size=6, border=4)
+    qr.add_data(url)
+    buf = io.BytesIO()
+    qr.make_image(fill_color="#162f51", back_color="white").save(buf, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")

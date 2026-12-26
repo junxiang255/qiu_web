@@ -4,6 +4,7 @@ import json
 import uuid
 import time
 import secrets
+import bili_oauth as bili
 from functools import wraps
 from pathlib import Path
 
@@ -1655,7 +1656,8 @@ def csrf_guard():
     """后台写操作同时支持普通表单和同站 fetch 请求。"""
     if request.method not in ('POST', 'PUT', 'PATCH', 'DELETE'):
         return
-    if not request.path.startswith('/manager/') and request.endpoint not in ('member_review', 'bili_page'):
+    if not request.path.startswith('/manager/') and request.endpoint not in (
+            'member_review', 'bili_page', 'bili_scan', 'bili_qr', 'bili_confirm'):
         return
 
     expected = session.get('_csrf')
@@ -2600,7 +2602,6 @@ def api_theme():
 
 SITE_BASE = "https://www.xn--rubbish-o27ow52hy3g.xyz"
 
-import bili_oauth as bili
 
 
 class BiliLink(db.Model):
@@ -2608,6 +2609,137 @@ class BiliLink(db.Model):
     user_id = db.Column(Integer, db.ForeignKey("user.id", ondelete="CASCADE"), primary_key=True)
     identity = db.Column(String(64), unique=True, nullable=False)
     nickname = db.Column(String(80), nullable=False)
+
+
+class BiliPair(db.Model):
+    """Only the initiating browser has the claim secret; the phone sees a scan link."""
+    __tablename__ = "bili_pair"
+    ticket = db.Column(String(64), primary_key=True)
+    claim = db.Column(String(64), nullable=False)
+    target = db.Column(Integer, nullable=True)
+    pin = db.Column(String(4), nullable=False)
+    expires = db.Column(DateTime, nullable=False, index=True)
+    scanned = db.Column(Boolean, nullable=False, default=False)
+    identity = db.Column(String(64))
+    nickname = db.Column(String(80))
+
+
+@app.after_request
+def bili_private(response):
+    if request.path.startswith("/account/bilibili"):
+        response.headers["Cache-Control"] = "private, no-store"
+        response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+def _bili_uid():
+    if g.user and (not g.user.is_active or g.user.status != "active"):
+        abort(403)
+    return g.user.id if g.user else None
+
+
+def _bili_start(ticket=None):
+    state = secrets.token_hex(24)
+    session["bili_flow"] = [_bili_uid(), state, time.time(), ticket]
+    mobile = ticket or re.search("Android|iPhone|iPad|Mobile", request.user_agent.string, re.I)
+    return redirect(bili.authorize(state, SITE_BASE + "/account/bilibili/callback", mobile), 303)
+
+
+def _bili_pair():
+    pair = session.get("bili_pair")
+    if not pair:
+        return None
+    row = db.session.get(BiliPair, pair[0])
+    if (row and row.target == _bili_uid() and row.expires > datetime.now()
+            and secrets.compare_digest(row.claim, pair[1])):
+        return row
+    return None
+
+
+def _bili_clear():
+    pair = session.pop("bili_pair", None)
+    if pair:
+        db.session.execute(db.delete(BiliPair).where(BiliPair.ticket == pair[0],
+                                                    BiliPair.claim == pair[1]))
+        db.session.commit()
+
+
+@app.route("/account/bilibili/qr", methods=["POST", "GET"])
+def bili_qr():
+    if not (bili.CLIENT and bili.SECRET):
+        abort(404)
+    uid = _bili_uid()
+    if request.method == "GET":
+        row = _bili_pair()
+        if not row or row.ticket != request.args.get("ticket"):
+            return jsonify(status="expired")
+        if row.identity:
+            return jsonify(status="ready", nickname=row.nickname)
+        return jsonify(status="scanned" if row.scanned else "waiting")
+    if uid and db.session.get(BiliLink, uid):
+        abort(409)
+    if time.time() - session.get("bili_started", 0) < 2:
+        abort(429)
+    session["bili_started"] = time.time()
+    session.pop("bili_flow", None)
+    _bili_clear()
+    now = datetime.now()
+    db.session.execute(db.delete(BiliPair).where(BiliPair.expires <= now))
+    ticket = secrets.token_hex(24)
+    claim = secrets.token_hex(24)
+    pin = f"{secrets.randbelow(10000):04}"
+    image = bili.qr_image(SITE_BASE + "/account/bilibili/scan/" + ticket)
+    db.session.add(BiliPair(ticket=ticket, claim=claim, target=uid,
+                            pin=pin, expires=now + timedelta(minutes=5)))
+    db.session.commit()
+    session["bili_pair"] = [ticket, claim]
+    return jsonify(image=image, pin=pin, ticket=ticket)
+
+
+def _bili_phone(message):
+    return render_template("bilibili.html", phone=True, result=message)
+
+
+@app.route("/account/bilibili/scan/<ticket>", methods=["GET", "POST"])
+def bili_scan(ticket):
+    if not re.fullmatch("[a-f0-9]{48}", ticket) or not (bili.CLIENT and bili.SECRET):
+        abort(404)
+    row = db.session.get(BiliPair, ticket)
+    if not row or row.expires <= datetime.now() or row.scanned:
+        return _bili_phone("二维码已失效，请在电脑上刷新。")
+    target = db.session.get(User, row.target) if row.target else None
+    if row.target and (not target or not target.is_active or target.status != "active"):
+        return _bili_phone("无法绑定此账号，请重新发起。")
+    if request.method == "GET":
+        return render_template("bilibili.html", phone=True, target=target)
+    # A wrong code invalidates the ticket rather than allowing repeated guesses.
+    updated = db.session.execute(db.update(BiliPair).where(
+        BiliPair.ticket == ticket, BiliPair.scanned.is_(False),
+        BiliPair.expires > datetime.now()).values(scanned=True))
+    if updated.rowcount != 1:
+        return _bili_phone("二维码已失效，请重新发起。")
+    if row.pin != request.form.get("pin"):
+        db.session.delete(row)
+        db.session.commit()
+        return _bili_phone("核对码不匹配，请在电脑上刷新二维码。")
+    db.session.commit()
+    return _bili_start(ticket)
+
+
+@app.post("/account/bilibili/confirm")
+def bili_confirm():
+    row = _bili_pair()
+    if not row or not row.identity or request.form.get("ticket") != row.ticket:
+        return bili_back("授权已失效，请重新扫码。")
+    identity, nickname = row.identity, row.nickname
+    removed = db.session.execute(db.delete(BiliPair).where(
+        BiliPair.ticket == row.ticket, BiliPair.claim == row.claim,
+        BiliPair.expires > datetime.now()))
+    if removed.rowcount != 1:
+        return bili_back("授权已失效，请重新扫码。")
+    session.pop("bili_pair", None)
+    db.session.commit()
+    return _bili_finish(_bili_uid(), identity, nickname)
 
 
 @app.context_processor
@@ -2618,22 +2750,16 @@ def bili_config():
 def bili_back(message=None):
     if message:
         flash(message)
-    response = redirect("/account/bilibili", code=303)
-    response.headers["Referrer-Policy"] = "no-referrer"
-    response.headers["Cache-Control"] = "no-store"
-    return response
+    return redirect("/account/bilibili", code=303)
 
 
 @app.route("/account/bilibili", methods=["GET", "POST"])
 def bili_page():
-    uid = g.user.id if g.user else None
-    if uid and (not g.user.is_active or g.user.status != "active"):
-        abort(403)
+    uid = _bili_uid()
     link = db.session.get(BiliLink, uid) if uid else None
     if request.method == "GET":
-        response = make_response(render_template("bilibili.html", link=link))
-        response.headers["Cache-Control"] = "no-store"
-        return response
+        return render_template("bilibili.html", link=link)
+    _bili_clear()
     session.pop("bili_flow", None)
     if request.form.get("action") == "unlink":
         if not link:
@@ -2643,27 +2769,38 @@ def bili_page():
         return bili_back("已解除群站绑定。")
     if link or not (bili.CLIENT and bili.SECRET):
         return bili_back("暂时无法授权，请刷新页面。")
-    state = secrets.token_hex(24)
-    session["bili_flow"] = [uid, state, time.time()]
-    params = bili.urlencode(dict(client_id=bili.CLIENT, state=state,
-                                 gourl=SITE_BASE + "/account/bilibili/callback"))
-    return redirect("https://account.bilibili.com/pc/account-pc/auth/oauth?" + params, code=303)
+    return _bili_start()
 
 
 @app.get("/account/bilibili/callback")
 def bili_callback():
     flow = session.pop("bili_flow", None)
-    uid = g.user.id if g.user else None
+    uid = _bili_uid()
+    ticket = flow[3] if flow and len(flow) == 4 else None
+    fail = _bili_phone if ticket else bili_back
     state = request.args.get("state", "")
     code = request.args.get("code", "")
     if (not flow or uid != flow[0] or not 0 <= time.time() - flow[2] <= 300
             or not state.isascii() or not secrets.compare_digest(state, flow[1])
             or not code or len(code) > 1024 or not (bili.CLIENT and bili.SECRET)):
-        return bili_back("授权已取消或已过期，请重新发起。")
+        return fail("授权已取消或已过期，请重新发起。")
     try:
         key, nickname = bili.identity(code)
     except (OSError, ValueError, TypeError, KeyError, bili.http.client.HTTPException):
-        return bili_back("暂时无法确认哔哩哔哩账号，请稍后重试。")
+        return fail("暂时无法确认哔哩哔哩账号，请稍后重试。")
+    if ticket:
+        changed = db.session.execute(db.update(BiliPair).where(
+            BiliPair.ticket == ticket, BiliPair.scanned.is_(True),
+            BiliPair.identity.is_(None), BiliPair.expires > datetime.now()
+        ).values(identity=key, nickname=nickname))
+        db.session.commit()
+        if changed.rowcount != 1:
+            return _bili_phone("二维码已失效，请在电脑上刷新。")
+        return _bili_phone("授权成功，请回到电脑核对昵称并确认。")
+    return _bili_finish(uid, key, nickname)
+
+
+def _bili_finish(uid, key, nickname):
     existing = db.session.scalar(db.select(BiliLink).where(BiliLink.identity == key))
     if uid is None:
         account = db.session.get(User, existing.user_id) if existing else None
@@ -2671,7 +2808,7 @@ def bili_callback():
             return bili_back("无法登录，请先用群站账号登录并绑定。")
         account.last_login = datetime.now()
         issue_session(account)
-        return bili_back("已登录群站。")
+        return redirect(url_for("home"), code=303)
     if not g.user.is_active or g.user.status != "active":
         abort(403)
     if existing or db.session.get(BiliLink, uid):

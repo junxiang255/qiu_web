@@ -21,6 +21,21 @@ button:disabled{background:#ecf1f7;color:#637995;cursor:not-allowed}.actions{mar
 small{display:block;border-top:1px solid #edf0fa;padding-top:18px}
 aside{background:#e4efff;color:#265992;padding:12px 20px;margin-bottom:16px;border-radius:16px}
 @media(max-width:560px){main{margin:28px auto}nav a:first-child{font-size:16px}section{padding:26px 5%}section img{width:22%;right:2%}section p{font-size:13px;max-width:76%}form{padding:24px 6%}button{width:100%}}
+[hidden]{display:none!important}
+.pair{display:grid;grid-template-columns:232px minmax(0,1fr);gap:8%;align-items:center}
+.scan{text-align:center}
+#square{display:grid;place-items:center;width:224px;height:224px;margin:auto;border:1px solid #e1eaf8;border-radius:19px;background:white;box-shadow:0 6px 20px #2f61830d}
+#qr{width:210px;height:210px;image-rendering:pixelated}
+.pin{margin:13px auto;color:#547091}.pin b{font:700 21px monospace;letter-spacing:4px;background:#eff5ff;color:#1c549d;padding:5px 10px;border-radius:8px}
+ol{padding:0;list-style:none;counter-reset:steps;color:#466180}
+li{counter-increment:steps;margin:10px 0}
+li:before{content:counter(steps);display:inline-block;text-align:center;line-height:23px;width:23px;border-radius:50%;font-size:13px;margin-right:9px;color:#b93262;background:#ffeaf1}
+#status{color:#1766b6;font-size:15px;overflow-wrap:anywhere}
+#renew{background:#edf5ff;color:#245993}
+label{display:block;margin:20px 0 8px}
+#pin{width:100%;border:1px solid #c1d8f5;background:#f7faff;color:#194369;text-align:center;font:bold 26px monospace;padding:11px;letter-spacing:10px;border-radius:14px}
+small{margin-top:14px}
+@media(max-width:680px){.pair{display:block}.steps{text-align:center}.steps ol{text-align:left;margin:15px auto;width:max-content;max-width:100%}.actions{margin:14px auto}.pair button{width:100%}main{margin:20px auto}section{padding:20px 6%}form{padding:20px 5%}.steps h2{font-size:19px}li{font-size:14px;margin:6px 0}}
 </style></head>
 <body>
 <header><nav><a href="/"><img width="38" height="38" alt="" src="/static/img/qun_avatar.jpg">小秋の垃圾桶</a><a href="{{ '/account' if user else '/login' }}">← {{ '个人设置' if user else '账号登录' }}</a></nav></header>
@@ -29,27 +44,114 @@ aside{background:#e4efff;color:#265992;padding:12px 20px;margin-bottom:16px;bord
 <article>
 <section>
 <div class="brand"><svg width="27" height="27" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="2" y="7" width="24" height="18" rx="5"/><path d="M8 2l4 5m8-5-4 5M9 14v4m10-4v4"/></svg>哔哩哔哩</div>
-<h1>{{ '账号已绑定' if link else '绑定哔哩哔哩' if user else '哔哩哔哩登录' }}</h1>
-<p>{{ '管理你的群站登录方式' if link else '绑定后可用 B 站账号登录群站' if user else '仅限已绑定的群站账号' }}</p>
+<h1>{{ '手机确认' if phone else '账号已绑定' if link else '绑定哔哩哔哩' if user else '哔哩哔哩登录' }}</h1>
+<p>{{ '仅确认你本人发起的请求' if phone else '管理你的群站登录方式' if link else '绑定后可用 B 站账号登录群站' if user else '仅限已绑定的群站账号' }}</p>
 <img src="/static/img/wuxue-run.webp" alt="">
 </section>
 <form method="post">
 <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-{% if link %}
+{% if phone %}
+{% if result %}
+<h2>{{ result }}</h2>
+{% else %}
+<h2>{{ '绑定到群站账号「' ~ target.display_name ~ '」' if target else '允许电脑登录群站' }}</h2>
+<p>请核对电脑页面上的操作和账号。不要扫描他人发来的二维码，也不要把核对码告诉别人。</p>
+<label for="pin">输入电脑上显示的 4 位核对码</label>
+<input id="pin" name="pin" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required>
+<div class="actions"><button>确认并前往哔哩哔哩授权 ↗</button></div>
+{% endif %}
+{% elif link %}
 <h2>{{ link.nickname }}</h2>
 <p>已绑定到群站账号「{{ user.display_name }}」。解绑后请使用群站账号和密码登录。</p>
 <div class="actions"><a href="/">返回首页</a> · <a href="/account">个人设置</a></div>
 <details><summary>解除绑定</summary><button name="action" value="unlink">确认解除绑定</button></details>
+{% elif bili_ready %}
+<div class="pair">
+<div class="scan">
+<div id="square"><img id="qr" alt="群站授权二维码" hidden><b id="hint">正在生成二维码…</b></div>
+<div class="pin">核对码 <b id="number">····</b></div>
+</div>
+<div class="steps">
+<h2>{{ '扫码绑定' if user else '扫码登录' }}</h2>
+{% if user %}<p>群站账号：<strong>{{ user.display_name }}</strong></p>{% endif %}
+<ol><li>用手机相机扫描二维码</li><li>输入核对码，在 B 站完成授权</li><li>回到这里确认 B 站昵称</li></ol>
+<p role="status" id="status">二维码 5 分钟内有效</p>
+<input type="hidden" name="ticket" id="ticket">
+<div class="actions">
+<button id="finish" formaction="/account/bilibili/confirm" hidden>确认{{ '绑定' if user else '登录' }}</button>
+<button id="renew" type="button" hidden>刷新二维码</button>
+<button class="direct">在本机授权 ↗</button>
+</div>
+</div>
+</div>
 {% else %}
 <h2>扫码登录与授权</h2>
-<p>前往哔哩哔哩官方页面，使用哔哩哔哩 App 扫码登录。若已登录，请核对账号后确认授权。</p>
-{% if user %}<p>将绑定到：<strong>{{ user.display_name }}</strong></p>{% endif %}
-<div class="actions">
-{% if bili_ready %}<button>前往哔哩哔哩授权 ↗</button>{% else %}<button disabled>暂未开通</button>{% endif %}
-{% if not user %}<a href="/login">使用账号密码登录</a>{% endif %}
-</div>
+<p>群站尚未开通哔哩哔哩授权。请先使用群站账号密码登录。</p>
+<div class="actions"><button disabled>暂未开通</button></div>
 {% endif %}
+{% if not phone and not user %}<a href="/login">使用账号密码登录</a>{% endif %}
 <small>群站只保存账号关联标识和 B 站昵称，不保存 B 站密码、登录 Cookie 或授权令牌。</small>
 </form>
 </article>
-</main></body></html>
+</main>
+{% if bili_ready and not link and not phone %}
+<script>
+(() => {
+    const el = id => document.getElementById(id);
+    const endpoint = '/account/bilibili/qr';
+    const token = document.querySelector('input[name="_csrf"]').value;
+    let timer, deadline;
+    function stop(message) {
+        clearTimeout(timer);
+        el('qr').hidden = el('finish').hidden = true;
+        el('hint').hidden = el('renew').hidden = false;
+        el('number').textContent = '····';
+        el('hint').textContent = message;
+        el('status').textContent = '请刷新二维码后重试';
+    }
+    async function check() {
+        if (Date.now() >= deadline) return stop('二维码已过期');
+        if (!document.hidden) {
+            try {
+                const res = await fetch(endpoint + '?ticket=' + el('ticket').value, {cache:'no-store'});
+                const info = await res.json();
+                if (info.status === 'expired') return stop('二维码已失效');
+                if (info.status === 'ready') {
+                    el('finish').hidden = el('renew').hidden = el('hint').hidden = false;
+                    el('qr').hidden = document.querySelector('.direct').hidden = true;
+                    el('hint').textContent = '授权成功';
+                    el('number').textContent = '已核对';
+                    el('status').textContent = '请核对 B 站账号：' + info.nickname;
+                    timer = setTimeout(() => stop('授权已过期'), Math.max(0,deadline-Date.now()));
+                    return;
+                }
+                if (info.status === 'scanned') el('status').textContent = '已核对，等待手机授权…';
+            } catch { el('status').textContent = '正在重新连接…'; }
+        }
+        timer = setTimeout(check, 2400);
+    }
+    async function start() {
+        clearTimeout(timer);
+        el('finish').hidden = el('renew').hidden = el('qr').hidden = true;
+        el('hint').hidden = document.querySelector('.direct').hidden = false;
+        el('hint').textContent = '正在生成二维码…';
+        try {
+            const res = await fetch(endpoint, {method:'POST', headers:{'X-CSRF-Token':token}});
+            if (!res.ok) return stop(res.status === 429 ? '请稍后刷新' : '生成失败');
+            const info = await res.json();
+            el('qr').src = info.image;
+            el('qr').hidden = false;
+            el('hint').hidden = true;
+            el('number').textContent = info.pin;
+            el('ticket').value = info.ticket;
+            el('status').textContent = '二维码 5 分钟内有效';
+            deadline = Date.now()+300000;
+            timer = setTimeout(check, 2200);
+        } catch {stop('网络连接失败');}
+    }
+    el('renew').onclick = start;
+    start();
+})();
+</script>
+{% endif %}
+</body></html>
