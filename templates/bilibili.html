@@ -38,14 +38,14 @@ small{margin-top:14px}
 @media(max-width:680px){.pair{display:block}.steps{text-align:center}.steps ol{text-align:left;margin:15px auto;width:max-content;max-width:100%}.actions{margin:14px auto}.pair button{width:100%}main{margin:20px auto}section{padding:20px 6%}form{padding:20px 5%}.steps h2{font-size:19px}li{font-size:14px;margin:6px 0}}
 </style></head>
 <body>
-<header><nav><a href="/"><img width="38" height="38" alt="" src="/static/img/qun_avatar.jpg">小秋の垃圾桶</a><a href="{{ '/account' if user else '/login' }}">← {{ '个人设置' if user else '账号登录' }}</a></nav></header>
+<header><nav><a href="/"><img width="38" height="38" alt="" src="/static/img/qun_avatar.jpg">小秋の垃圾桶</a>{% if not phone %}<a href="/account">← 个人设置</a>{% endif %}</nav></header>
 <main>
 {% for msg in get_flashed_messages() %}<aside role="status">{{ msg }}</aside>{% endfor %}
 <article>
 <section>
 <div class="brand"><svg width="27" height="27" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="2" y="7" width="24" height="18" rx="5"/><path d="M8 2l4 5m8-5-4 5M9 14v4m10-4v4"/></svg>哔哩哔哩</div>
-<h1>{{ '手机确认' if phone else '账号已绑定' if link else '绑定哔哩哔哩' if user else '哔哩哔哩登录' }}</h1>
-<p>{{ '仅确认你本人发起的请求' if phone else '管理你的群站登录方式' if link else '绑定后可用 B 站账号登录群站' if user else '仅限已绑定的群站账号' }}</p>
+<h1>{{ '手机确认' if phone else '账号已绑定' if link else '绑定哔哩哔哩' }}</h1>
+<p>{{ '仅确认你本人发起的请求' if phone else '管理你的哔哩哔哩账号关联' if link else '仅关联账号，不改变群站登录方式' }}</p>
 <img src="/static/img/wuxue-run.webp" alt="">
 </section>
 <form method="post">
@@ -54,7 +54,7 @@ small{margin-top:14px}
 {% if result %}
 <h2>{{ result }}</h2>
 {% else %}
-<h2>{{ '绑定到群站账号「' ~ target.display_name ~ '」' if target else '允许电脑登录群站' }}</h2>
+<h2>绑定到群站账号「{{ target.display_name }}」</h2>
 <p>请核对电脑页面上的操作和账号。不要扫描他人发来的二维码，也不要把核对码告诉别人。</p>
 <label for="pin">输入电脑上显示的 4 位核对码</label>
 <input id="pin" name="pin" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required>
@@ -62,7 +62,7 @@ small{margin-top:14px}
 {% endif %}
 {% elif link %}
 <h2>{{ link.nickname }}</h2>
-<p>已绑定到群站账号「{{ user.display_name }}」。解绑后请使用群站账号和密码登录。</p>
+<p>已绑定到群站账号「{{ user.display_name }}」。解绑不会影响你的群站账号。</p>
 <div class="actions"><a href="/">返回首页</a> · <a href="/account">个人设置</a></div>
 <details><summary>解除绑定</summary><button name="action" value="unlink">确认解除绑定</button></details>
 {% elif bili_ready %}
@@ -72,24 +72,23 @@ small{margin-top:14px}
 <div class="pin">核对码 <b id="number">····</b></div>
 </div>
 <div class="steps">
-<h2>{{ '扫码绑定' if user else '扫码登录' }}</h2>
-{% if user %}<p>群站账号：<strong>{{ user.display_name }}</strong></p>{% endif %}
+<h2>扫码绑定</h2>
+<p>群站账号：<strong>{{ user.display_name }}</strong></p>
 <ol><li>用手机相机扫描二维码</li><li>输入核对码，在 B 站完成授权</li><li>回到这里确认 B 站昵称</li></ol>
 <p role="status" id="status">二维码 5 分钟内有效</p>
 <input type="hidden" name="ticket" id="ticket">
 <div class="actions">
-<button id="finish" formaction="/account/bilibili/confirm" hidden>确认{{ '绑定' if user else '登录' }}</button>
+<button id="finish" formaction="/account/bilibili/confirm" hidden>确认绑定</button>
 <button id="renew" type="button" hidden>刷新二维码</button>
 <button class="direct">在本机授权 ↗</button>
 </div>
 </div>
 </div>
 {% else %}
-<h2>扫码登录与授权</h2>
-<p>群站尚未开通哔哩哔哩授权。请先使用群站账号密码登录。</p>
+<h2>扫码绑定</h2>
+<p>群站尚未开通哔哩哔哩绑定，请稍后再来。</p>
 <div class="actions"><button disabled>暂未开通</button></div>
 {% endif %}
-{% if not phone and not user %}<a href="/login">使用账号密码登录</a>{% endif %}
 <small>群站只保存账号关联标识和 B 站昵称，不保存 B 站密码、登录 Cookie 或授权令牌。</small>
 </form>
 </article>

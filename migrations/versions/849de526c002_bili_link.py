@@ -17,7 +17,7 @@ def upgrade():
     op.create_table("bili_pair",
         sa.Column("ticket", sa.String(64), primary_key=True),
         sa.Column("claim", sa.String(64), nullable=False),
-        sa.Column("target", sa.Integer(), nullable=True),
+        sa.Column("target", sa.Integer(), sa.ForeignKey("user.id", ondelete="CASCADE"), nullable=False),
         sa.Column("pin", sa.String(4), nullable=False),
         sa.Column("expires", sa.DateTime(), nullable=False, index=True),
         sa.Column("scanned", sa.Boolean(), nullable=False),

@@ -2616,7 +2616,7 @@ class BiliPair(db.Model):
     __tablename__ = "bili_pair"
     ticket = db.Column(String(64), primary_key=True)
     claim = db.Column(String(64), nullable=False)
-    target = db.Column(Integer, nullable=True)
+    target = db.Column(Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False)
     pin = db.Column(String(4), nullable=False)
     expires = db.Column(DateTime, nullable=False, index=True)
     scanned = db.Column(Boolean, nullable=False, default=False)
@@ -2633,14 +2633,19 @@ def bili_private(response):
 
 
 def _bili_uid():
-    if g.user and (not g.user.is_active or g.user.status != "active"):
+    if not g.user:
+        abort(401)
+    if not g.user.is_active or g.user.status != "active":
         abort(403)
-    return g.user.id if g.user else None
+    return g.user.id
 
 
 def _bili_start(ticket=None):
     state = secrets.token_hex(24)
-    session["bili_flow"] = [_bili_uid(), state, time.time(), ticket]
+    # The scanning phone may be a guest. It only supplies a Bilibili identity;
+    # the logged-in browser that created the pair must still confirm it.
+    owner = None if ticket else _bili_uid()
+    session["bili_flow"] = [owner, state, time.time(), ticket]
     mobile = ticket or re.search("Android|iPhone|iPad|Mobile", request.user_agent.string, re.I)
     return redirect(bili.authorize(state, SITE_BASE + "/account/bilibili/callback", mobile), 303)
 
@@ -2666,9 +2671,9 @@ def _bili_clear():
 
 @app.route("/account/bilibili/qr", methods=["POST", "GET"])
 def bili_qr():
+    uid = _bili_uid()
     if not (bili.CLIENT and bili.SECRET):
         abort(404)
-    uid = _bili_uid()
     if request.method == "GET":
         row = _bili_pair()
         if not row or row.ticket != request.args.get("ticket"):
@@ -2676,7 +2681,7 @@ def bili_qr():
         if row.identity:
             return jsonify(status="ready", nickname=row.nickname)
         return jsonify(status="scanned" if row.scanned else "waiting")
-    if uid and db.session.get(BiliLink, uid):
+    if db.session.get(BiliLink, uid):
         abort(409)
     if time.time() - session.get("bili_started", 0) < 2:
         abort(429)
@@ -2707,8 +2712,8 @@ def bili_scan(ticket):
     row = db.session.get(BiliPair, ticket)
     if not row or row.expires <= datetime.now() or row.scanned:
         return _bili_phone("二维码已失效，请在电脑上刷新。")
-    target = db.session.get(User, row.target) if row.target else None
-    if row.target and (not target or not target.is_active or target.status != "active"):
+    target = db.session.get(User, row.target)
+    if not target or not target.is_active or target.status != "active":
         return _bili_phone("无法绑定此账号，请重新发起。")
     if request.method == "GET":
         return render_template("bilibili.html", phone=True, target=target)
@@ -2728,6 +2733,7 @@ def bili_scan(ticket):
 
 @app.post("/account/bilibili/confirm")
 def bili_confirm():
+    _bili_uid()
     row = _bili_pair()
     if not row or not row.identity or request.form.get("ticket") != row.ticket:
         return bili_back("授权已失效，请重新扫码。")
@@ -2739,12 +2745,7 @@ def bili_confirm():
         return bili_back("授权已失效，请重新扫码。")
     session.pop("bili_pair", None)
     db.session.commit()
-    return _bili_finish(_bili_uid(), identity, nickname)
-
-
-@app.context_processor
-def bili_config():
-    return {"bili_ready": bool(bili.CLIENT and bili.SECRET)}
+    return _bili_bind(identity, nickname)
 
 
 def bili_back(message=None):
@@ -2754,11 +2755,12 @@ def bili_back(message=None):
 
 
 @app.route("/account/bilibili", methods=["GET", "POST"])
+@login_required
 def bili_page():
     uid = _bili_uid()
-    link = db.session.get(BiliLink, uid) if uid else None
+    link = db.session.get(BiliLink, uid)
     if request.method == "GET":
-        return render_template("bilibili.html", link=link)
+        return render_template("bilibili.html", link=link, bili_ready=bool(bili.CLIENT and bili.SECRET))
     _bili_clear()
     session.pop("bili_flow", None)
     if request.form.get("action") == "unlink":
@@ -2775,12 +2777,12 @@ def bili_page():
 @app.get("/account/bilibili/callback")
 def bili_callback():
     flow = session.pop("bili_flow", None)
-    uid = _bili_uid()
     ticket = flow[3] if flow and len(flow) == 4 else None
     fail = _bili_phone if ticket else bili_back
     state = request.args.get("state", "")
     code = request.args.get("code", "")
-    if (not flow or uid != flow[0] or not 0 <= time.time() - flow[2] <= 300
+    if (not flow or len(flow) != 4 or (not ticket and (not g.user or _bili_uid() != flow[0]))
+            or not 0 <= time.time() - flow[2] <= 300
             or not state.isascii() or not secrets.compare_digest(state, flow[1])
             or not code or len(code) > 1024 or not (bili.CLIENT and bili.SECRET)):
         return fail("授权已取消或已过期，请重新发起。")
@@ -2797,20 +2799,12 @@ def bili_callback():
         if changed.rowcount != 1:
             return _bili_phone("二维码已失效，请在电脑上刷新。")
         return _bili_phone("授权成功，请回到电脑核对昵称并确认。")
-    return _bili_finish(uid, key, nickname)
+    return _bili_bind(key, nickname)
 
 
-def _bili_finish(uid, key, nickname):
+def _bili_bind(key, nickname):
+    uid = _bili_uid()
     existing = db.session.scalar(db.select(BiliLink).where(BiliLink.identity == key))
-    if uid is None:
-        account = db.session.get(User, existing.user_id) if existing else None
-        if not account or not account.is_active or account.status != "active":
-            return bili_back("无法登录，请先用群站账号登录并绑定。")
-        account.last_login = datetime.now()
-        issue_session(account)
-        return redirect(url_for("home"), code=303)
-    if not g.user.is_active or g.user.status != "active":
-        abort(403)
     if existing or db.session.get(BiliLink, uid):
         return bili_back("账号已有绑定，请先解除原绑定。")
     db.session.add(BiliLink(user_id=uid, identity=key, nickname=nickname))
@@ -2819,7 +2813,7 @@ def _bili_finish(uid, key, nickname):
     except IntegrityError:
         db.session.rollback()
         return bili_back("账号已有绑定，请刷新查看。")
-    return bili_back("绑定成功，下次可用哔哩哔哩登录群站。")
+    return bili_back("已绑定哔哩哔哩账号。")
 
 
 
