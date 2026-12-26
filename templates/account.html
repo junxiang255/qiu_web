@@ -110,6 +110,7 @@ input:focus,textarea:focus{outline:3px solid #ebf4ff;border-color:#4d9aff!import
 <article>
 <div class="tabs">
 <a href="#profile">{{ icon('user') }}个人资料</a>
+<a href="/account/bilibili" style="color:#c83767">哔哩哔哩</a>
 <a href="#password">{{ icon('lock') }}修改密码</a>
 </div>
 <form id="profile" method="post" action="{{ url_for('account') }}#profile">
@@ -138,7 +139,7 @@ input:focus,textarea:focus{outline:3px solid #ebf4ff;border-color:#4d9aff!import
 </article></div></main>
 <script>
 (()=>{
-const $=s=>document.querySelector(s),links=[...document.querySelectorAll('.tabs a')];
+const $=s=>document.querySelector(s),links=[...document.querySelectorAll('.tabs a[href^="#"]')];
 function openPane(){
  const current=links.find(a=>a.hash===location.hash)||links[0];
  for(const a of links){

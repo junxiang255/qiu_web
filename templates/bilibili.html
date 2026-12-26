@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>哔哩哔哩账号 · 小秋の垃圾桶</title>
+<style>
+@font-face{font-family:qiu;src:url(/static/fonts/font.ttf)}
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 qiu,sans-serif;color:#19395d;background:linear-gradient(130deg,#fff5f8,#f0f7ff);min-height:100vh}
+a{text-decoration:none;color:#196cc8}header{background:white;border-bottom:1px solid #e2ebfc}
+nav,main{width:min(92%,810px);margin:auto}nav,nav a,.actions{display:flex;align-items:center;gap:12px}nav{justify-content:space-between;height:76px}nav a:first-child{font-size:20px;color:#19395d;font-weight:bold}nav img{border-radius:50%}
+main{margin:8vh auto}article{border:1px solid #e2eafa;border-radius:26px;background:white;overflow:hidden;box-shadow:0 18px 54px #3459910c}
+section{position:relative;padding:40px 7%;background:linear-gradient(105deg,#fff0f6,#eaf5ff)}
+section img{position:absolute;right:5%;bottom:5%;width:25%;max-height:93%;object-fit:contain}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,4vw,34px);margin:12px 0 3px}h2{font-size:21px;margin-bottom:7px;overflow-wrap:anywhere}
+.brand{display:flex;gap:8px;align-items:center;color:#ca3868;font-weight:bold}
+p,small{color:#53708e}form{padding:32px 7% 36px}
+button{background:#cf396e;border:0;color:white;font:inherit;font-weight:bold;padding:13px 24px;border-radius:16px;cursor:pointer}button:hover{background:#b7275b}
+button:disabled{background:#ecf1f7;color:#637995;cursor:not-allowed}.actions{margin:24px 0 20px;flex-wrap:wrap}
+small{display:block;border-top:1px solid #edf0fa;padding-top:18px}
+aside{background:#e4efff;color:#265992;padding:12px 20px;margin-bottom:16px;border-radius:16px}
+@media(max-width:560px){main{margin:28px auto}nav a:first-child{font-size:16px}section{padding:26px 5%}section img{width:22%;right:2%}section p{font-size:13px;max-width:76%}form{padding:24px 6%}button{width:100%}}
+</style></head>
+<body>
+<header><nav><a href="/"><img width="38" height="38" alt="" src="/static/img/qun_avatar.jpg">小秋の垃圾桶</a><a href="{{ '/account' if user else '/login' }}">← {{ '个人设置' if user else '账号登录' }}</a></nav></header>
+<main>
+{% for msg in get_flashed_messages() %}<aside role="status">{{ msg }}</aside>{% endfor %}
+<article>
+<section>
+<div class="brand"><svg width="27" height="27" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="2" y="7" width="24" height="18" rx="5"/><path d="M8 2l4 5m8-5-4 5M9 14v4m10-4v4"/></svg>哔哩哔哩</div>
+<h1>{{ '账号已绑定' if link else '绑定哔哩哔哩' if user else '哔哩哔哩登录' }}</h1>
+<p>{{ '管理你的群站登录方式' if link else '绑定后可用 B 站账号登录群站' if user else '仅限已绑定的群站账号' }}</p>
+<img src="/static/img/wuxue-run.webp" alt="">
+</section>
+<form method="post">
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+{% if link %}
+<h2>{{ link.nickname }}</h2>
+<p>已绑定到群站账号「{{ user.display_name }}」。解绑后请使用群站账号和密码登录。</p>
+<div class="actions"><a href="/">返回首页</a> · <a href="/account">个人设置</a></div>
+<details><summary>解除绑定</summary><button name="action" value="unlink">确认解除绑定</button></details>
+{% else %}
+<h2>扫码登录与授权</h2>
+<p>前往哔哩哔哩官方页面，使用哔哩哔哩 App 扫码登录。若已登录，请核对账号后确认授权。</p>
+{% if user %}<p>将绑定到：<strong>{{ user.display_name }}</strong></p>{% endif %}
+<div class="actions">
+{% if bili_ready %}<button>前往哔哩哔哩授权 ↗</button>{% else %}<button disabled>暂未开通</button>{% endif %}
+{% if not user %}<a href="/login">使用账号密码登录</a>{% endif %}
+</div>
+{% endif %}
+<small>群站只保存账号关联标识和 B 站昵称，不保存 B 站密码、登录 Cookie 或授权令牌。</small>
+</form>
+</article>
+</main></body></html>

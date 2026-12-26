@@ -1655,7 +1655,7 @@ def csrf_guard():
     """后台写操作同时支持普通表单和同站 fetch 请求。"""
     if request.method not in ('POST', 'PUT', 'PATCH', 'DELETE'):
         return
-    if not request.path.startswith('/manager/') and request.endpoint != 'member_review':
+    if not request.path.startswith('/manager/') and request.endpoint not in ('member_review', 'bili_page'):
         return
 
     expected = session.get('_csrf')
@@ -2599,6 +2599,92 @@ def api_theme():
 
 
 SITE_BASE = "https://www.xn--rubbish-o27ow52hy3g.xyz"
+
+import bili_oauth as bili
+
+
+class BiliLink(db.Model):
+    __tablename__ = "bili_link"
+    user_id = db.Column(Integer, db.ForeignKey("user.id", ondelete="CASCADE"), primary_key=True)
+    identity = db.Column(String(64), unique=True, nullable=False)
+    nickname = db.Column(String(80), nullable=False)
+
+
+@app.context_processor
+def bili_config():
+    return {"bili_ready": bool(bili.CLIENT and bili.SECRET)}
+
+
+def bili_back(message=None):
+    if message:
+        flash(message)
+    response = redirect("/account/bilibili", code=303)
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.route("/account/bilibili", methods=["GET", "POST"])
+def bili_page():
+    uid = g.user.id if g.user else None
+    if uid and (not g.user.is_active or g.user.status != "active"):
+        abort(403)
+    link = db.session.get(BiliLink, uid) if uid else None
+    if request.method == "GET":
+        response = make_response(render_template("bilibili.html", link=link))
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    session.pop("bili_flow", None)
+    if request.form.get("action") == "unlink":
+        if not link:
+            abort(403)
+        db.session.delete(link)
+        db.session.commit()
+        return bili_back("已解除群站绑定。")
+    if link or not (bili.CLIENT and bili.SECRET):
+        return bili_back("暂时无法授权，请刷新页面。")
+    state = secrets.token_hex(24)
+    session["bili_flow"] = [uid, state, time.time()]
+    params = bili.urlencode(dict(client_id=bili.CLIENT, state=state,
+                                 gourl=SITE_BASE + "/account/bilibili/callback"))
+    return redirect("https://account.bilibili.com/pc/account-pc/auth/oauth?" + params, code=303)
+
+
+@app.get("/account/bilibili/callback")
+def bili_callback():
+    flow = session.pop("bili_flow", None)
+    uid = g.user.id if g.user else None
+    state = request.args.get("state", "")
+    code = request.args.get("code", "")
+    if (not flow or uid != flow[0] or not 0 <= time.time() - flow[2] <= 300
+            or not state.isascii() or not secrets.compare_digest(state, flow[1])
+            or not code or len(code) > 1024 or not (bili.CLIENT and bili.SECRET)):
+        return bili_back("授权已取消或已过期，请重新发起。")
+    try:
+        key, nickname = bili.identity(code)
+    except (OSError, ValueError, TypeError, KeyError, bili.http.client.HTTPException):
+        return bili_back("暂时无法确认哔哩哔哩账号，请稍后重试。")
+    existing = db.session.scalar(db.select(BiliLink).where(BiliLink.identity == key))
+    if uid is None:
+        account = db.session.get(User, existing.user_id) if existing else None
+        if not account or not account.is_active or account.status != "active":
+            return bili_back("无法登录，请先用群站账号登录并绑定。")
+        account.last_login = datetime.now()
+        issue_session(account)
+        return bili_back("已登录群站。")
+    if not g.user.is_active or g.user.status != "active":
+        abort(403)
+    if existing or db.session.get(BiliLink, uid):
+        return bili_back("账号已有绑定，请先解除原绑定。")
+    db.session.add(BiliLink(user_id=uid, identity=key, nickname=nickname))
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return bili_back("账号已有绑定，请刷新查看。")
+    return bili_back("绑定成功，下次可用哔哩哔哩登录群站。")
+
+
 
 # ── GitHub 贡献图 ──
 # ghchart.rshah.org 一次要 2 秒左右，所以抓下来存到 static/img 里当缓存。
