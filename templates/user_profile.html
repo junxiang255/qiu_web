@@ -132,6 +132,16 @@ h1{font-size:clamp(28px,3vw,38px);line-height:1.35}
 .role.admin{background:#ffedf3;color:#be3056}
 .role.gtag{background:#ece6ff;color:#6641ab}
 .bio{font-size:18px;color:#344e6e;margin:10px 0 15px;white-space:pre-wrap}
+.bili-space{display:flex;align-items:center;gap:8px;width:fit-content;max-width:100%;padding:5px 12px;margin:0 0 13px;
+    border:1px solid #f9d2e1;border-radius:24px;background:#fffcfeef;color:#ba3868;font-size:15px;font-weight:bold;text-shadow:none;
+    box-shadow:0 3px 10px #a63a6510}
+.bili-space:hover,.bili-space:focus-visible{color:#a51c54;background:#fff2f7;box-shadow:0 4px 14px #c5417524}
+.bili-space .tv{color:#f3588c;width:21px;height:21px;stroke-width:2.3}
+.bili-space .i:last-child{width:14px;height:14px}
+.bili-medal{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:14px;
+    font-size:12px;white-space:nowrap;color:#256da3;background:#dff2ff}
+.bili-medal b{font:800 14px/1.35 system-ui,sans-serif;color:#286faa}
+@media(max-width:740px){.bili-space{min-height:40px;margin-bottom:10px;padding:5px 10px;gap:6px;font-size:14px}}
 .meta{font-size:14px;color:#4d6685;gap:12px}
 .meta span{gap:6px}
 .meta .i{width:16px}
@@ -396,6 +406,15 @@ main.wrap{width:93%;margin:16px auto 32px}.paper{border-radius:19px}
         <div class="about">
             <div class="name"><h1>{{ u.display_name }}</h1><span class="role {{ role_tier }}">{{ role_label }}</span><span hidden data-presence-profile data-presence-uid="{{ u.id }}"></span></div>
             <p class="bio">{{ u.bio or '还没有留下个人签名。' }}</p>
+            {% if u.id == 1 %}
+            {# 主页主人提供的公开空间及佩戴信息，与当前访问者无关。 #}
+            <a class="bili-space" href="https://space.bilibili.com/1176532061" target="_blank" rel="noopener noreferrer">
+                <svg class="i tv" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6.5" width="20" height="15" rx="4"/><path d="M6.5 2l4.5 4.5M17.5 2 13 6.5M8 12v4m8-4v4"/></svg>
+                <span><span class="sr">哔哩哔哩空间：</span>俊翔是个毛怪</span>
+                <span class="bili-medal"><span class="sr">粉丝牌：</span>憨毛怪 <b>26</b><span class="sr">级</span></span>
+                {{ ic('ico-external') }}
+            </a>
+            {% endif %}
             <div class="meta"><span>UID {{ '%05d' % u.id }}</span>{% if u.created_at %}<span>{{ ic('calendar') }}{{ u.created_at.strftime('%Y-%m-%d') }} 加入</span>{% endif %}
                 <a class="review-chip" href="#p-reviews" data-jump="reviews">★ {% if review_count %}{{ '%.1f'|format(review_avg) }} · {{ review_count }} 人评价{% elif is_me %}群友评价{% else %}给 TA 评分{% endif %}</a>
             </div>
