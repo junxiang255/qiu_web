@@ -60,10 +60,14 @@ def add_security_headers(resp):
     # 仅在使用 URL.createObjectURL 预览本地图片的表单允许 blob 图片。
     preview_pages = {"art_upload", "fanwork_upload", "manager_wallpaper", "recworks_new", "recworks_edit"}
     preview_src = "blob: " if request.endpoint in preview_pages else ""
+    # 只在 B 站账号页允许加载公开头像，不放开其他图床路径或脚本来源。
+    avatar_src = ""
+    if request.endpoint == "bili_page":
+        avatar_src = "".join(f"https://i{i}.hdslb.com/bfs/face/ " for i in range(3))
     resp.headers.setdefault(
         "Content-Security-Policy",
         "default-src 'self'; media-src 'self' blob:; "
-        f"img-src 'self' data: {preview_src}https://q.qlogo.cn https://www.clarity.ms; "
+        f"img-src 'self' data: {preview_src}{avatar_src}https://q.qlogo.cn https://www.clarity.ms; "
         "script-src 'self' 'unsafe-inline' https://www.clarity.ms https://scripts.clarity.ms; "
         "style-src 'self' 'unsafe-inline'; "
         "font-src 'self' data:; "
