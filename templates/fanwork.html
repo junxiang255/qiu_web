@@ -158,6 +158,8 @@ h2 span{font-size:15px;color:#1766b4;border-radius:25px;background:#e8f2ff;paddi
 .launch .go{background:#096cdd;color:white;border-color:transparent;box-shadow:0 5px 14px #1473ed29}
 .launch .go.github{background:#242936;box-shadow:0 5px 14px #24293620}
 .launch .go.github:hover{background:#384257}
+.launch .web-play{background:#096cdd;color:white;border-color:transparent;box-shadow:0 5px 14px #1473ed29}
+.launch .web-play:hover{background:#005abe}
 .launch .go .i:first-child:not(:last-child){width:17px;height:17px;fill:currentColor}
 .launch .go .i:last-child{width:15px;transition:transform .2s}
 .launch a:hover{transform:translateY(-2px);box-shadow:0 7px 15px #1473ed29}
@@ -242,6 +244,16 @@ h2{font-size:20px;margin:0 0 13px 4px}
 .wall-sky{display:none}.wall-caption{padding:13px}.wall-caption h3{font-size:17px}
 .wall-tip{font-size:13px}.wall-frame button{padding:7px 12px}
 }
+.launch:has(.web-play){container-type:inline-size}
+@container (max-width:460px){
+    .launch a{font-size:14px;padding:0 11px;gap:5px}
+    .launch .github>.i{display:none}
+}
+@container (max-width:350px){
+    .launch .repo-prefix{display:none}
+    .launch a{padding:0 8px;gap:4px}
+}
+@container (max-width:300px){.launch .web-play+a .i{display:none}}
 {% endraw %}</style>
 <!-- Microsoft Clarity -->
     <script>
@@ -405,7 +417,8 @@ h2{font-size:20px;margin:0 0 13px 4px}
                     {% if it.description %}<p class="desc">{{ it.description }}</p>{% endif %}
                     <div class="launch">
                         {% if it.kind == 'link' and (target|lower).startswith('https://github.com/') %}
-                        <a class="go github" href="{{ target }}" target="_blank" rel="noopener noreferrer">{% include '_fanwork_github.html' %}</a>
+                        {% from '_fanwork_github.html' import repo_actions with context %}
+                        {{ repo_actions(target) }}
                         {% elif (target|lower).startswith(('https://','http://')) or (target.startswith('/') and not target.startswith('//') and '\\' not in target) %}
                         <a class="go" href="{{ target }}" target="_blank" rel="noopener noreferrer">{{ ic('play' if game else 'ico-external') }}{{ '获取壁纸' if wallpapers else ('开始游戏' if game else '打开作品') }}{{ ic('ico-external') if game else '' }}</a>
                         {% endif %}

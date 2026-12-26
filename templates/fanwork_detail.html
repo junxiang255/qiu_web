@@ -196,6 +196,8 @@ h1{font-size:30px;line-height:1.36;background:linear-gradient(#ffc2d2,#ffc2d2) l
 .tools-row #source{background:var(--blue);color:white}
 .tools-row #source.github{background:#242936}
 .tools-row #source.github:hover{background:#384257}
+.tools-row .web-play{background:var(--blue);color:white}
+.tools-row .web-play:hover{background:#005abe}
 .tools-row a:hover{box-shadow:0 5px 13px #1175da20;transform:translateY(-2px)}
 .tools-row form{margin-left:auto}
 .tools-row button{background:transparent;color:#b33556;padding:0 4px}
@@ -244,6 +246,14 @@ h1{font-size:30px;line-height:1.36;background:linear-gradient(#ffc2d2,#ffc2d2) l
 @media(max-width:370px){.guest>.i,.guest .primary .i,.tools-row button .i,.trail>a:not(#back) .i{display:none}.trail{font-size:13px;gap:3px}.primary{padding:0 10px}.tools-row{gap:5px}.tools-row a{padding:0 7px}}
 
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.tools-row:has(.web-play){container-type:inline-size}
+@container (max-width:385px){
+    .tools-row a{font-size:14px;padding:0 9px;gap:4px}
+    .tools-row .github>.i{display:none}
+}
+@container (max-width:320px){
+    .tools-row .repo-prefix,.tools-row .web-play+a .i{display:none}
+}
 {% endraw %}</style>
 </head>
 <body>
@@ -349,7 +359,8 @@ h1{font-size:30px;line-height:1.36;background:linear-gradient(#ffc2d2,#ffc2d2) l
                 {% if f.description %}<p class="intro">{{ f.description }}</p>{% endif %}
                 <div class="tools-row">
                     {% if f.kind == 'link' and (target|lower).startswith('https://github.com/') %}
-                    <a href="{{ target }}" target="_blank" rel="noopener noreferrer" id="source" class="github">{% include '_fanwork_github.html' %}</a>
+                    {% from '_fanwork_github.html' import repo_actions with context %}
+                    {{ repo_actions(target, detail=true) }}
                     {% elif f.is_link and ((target|lower).startswith(('https://','http://')) or (target.startswith('/') and not target.startswith('//') and '\\' not in target)) %}
                     <a href="{{ target }}" target="_blank" rel="noopener noreferrer" id="source">{{ ic('ico-touchgal' if game else 'ico-external') }}{{ '获取壁纸' if f.kind=='wallpaper' else ('开始游戏' if game else '打开作品') }}</a>
                     {% elif f.image_url %}<a href="{{ f.image_url }}" target="_blank" rel="noopener noreferrer" id="source">{{ ic('ico-external') }}查看原图</a>{% endif %}
