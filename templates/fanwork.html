@@ -156,6 +156,8 @@ h2 span{font-size:15px;color:#1766b4;border-radius:25px;background:#e8f2ff;paddi
 .launch{margin-top:24px;gap:12px}
 .launch a{border-radius:26px;background:#edf5ff;color:#136bc9;font-weight:600;gap:8px;min-height:48px;padding:0 19px;border:1px solid #cfe4fb}
 .launch .go{background:#096cdd;color:white;border-color:transparent;box-shadow:0 5px 14px #1473ed29}
+.launch .go.github{background:#242936;box-shadow:0 5px 14px #24293620}
+.launch .go.github:hover{background:#384257}
 .launch .go .i:first-child:not(:last-child){width:17px;height:17px;fill:currentColor}
 .launch .go .i:last-child{width:15px;transition:transform .2s}
 .launch a:hover{transform:translateY(-2px);box-shadow:0 7px 15px #1473ed29}
@@ -402,7 +404,11 @@ h2{font-size:20px;margin:0 0 13px 4px}
                     {{ by(it) }}
                     {% if it.description %}<p class="desc">{{ it.description }}</p>{% endif %}
                     <div class="launch">
-                        {% if (target|lower).startswith(('https://','http://')) or (target.startswith('/') and not target.startswith('//') and '\\' not in target) %}<a class="go" href="{{ target }}" target="_blank" rel="noopener noreferrer">{{ ic('play' if game else 'ico-external') }}{{ '获取壁纸' if wallpapers else ('开始游戏' if game else '打开作品') }}{{ ic('ico-external') if game else '' }}</a>{% endif %}
+                        {% if it.kind == 'link' and (target|lower).startswith('https://github.com/') %}
+                        <a class="go github" href="{{ target }}" target="_blank" rel="noopener noreferrer">{% include '_fanwork_github.html' %}</a>
+                        {% elif (target|lower).startswith(('https://','http://')) or (target.startswith('/') and not target.startswith('//') and '\\' not in target) %}
+                        <a class="go" href="{{ target }}" target="_blank" rel="noopener noreferrer">{{ ic('play' if game else 'ico-external') }}{{ '获取壁纸' if wallpapers else ('开始游戏' if game else '打开作品') }}{{ ic('ico-external') if game else '' }}</a>
+                        {% endif %}
                         <a href="{{ url_for('fanwork_detail',fid=it.id) }}">{{ ic('ico-chat') }}详情与评论</a>
                     </div>
                 </div>

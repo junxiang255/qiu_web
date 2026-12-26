@@ -194,6 +194,8 @@ h1{font-size:30px;line-height:1.36;background:linear-gradient(#ffc2d2,#ffc2d2) l
 .tools-row{margin-top:18px;border-top:1px solid var(--edge);padding-top:16px}
 .tools-row a,.tools-row button{min-height:44px;padding:0 15px;border-radius:24px;background:#eef6ff;color:#126ac9;font-size:15px;font-weight:600}
 .tools-row #source{background:var(--blue);color:white}
+.tools-row #source.github{background:#242936}
+.tools-row #source.github:hover{background:#384257}
 .tools-row a:hover{box-shadow:0 5px 13px #1175da20;transform:translateY(-2px)}
 .tools-row form{margin-left:auto}
 .tools-row button{background:transparent;color:#b33556;padding:0 4px}
@@ -346,7 +348,9 @@ h1{font-size:30px;line-height:1.36;background:linear-gradient(#ffc2d2,#ffc2d2) l
                 </div>
                 {% if f.description %}<p class="intro">{{ f.description }}</p>{% endif %}
                 <div class="tools-row">
-                    {% if f.is_link and ((target|lower).startswith(('https://','http://')) or (target.startswith('/') and not target.startswith('//') and '\\' not in target)) %}
+                    {% if f.kind == 'link' and (target|lower).startswith('https://github.com/') %}
+                    <a href="{{ target }}" target="_blank" rel="noopener noreferrer" id="source" class="github">{% include '_fanwork_github.html' %}</a>
+                    {% elif f.is_link and ((target|lower).startswith(('https://','http://')) or (target.startswith('/') and not target.startswith('//') and '\\' not in target)) %}
                     <a href="{{ target }}" target="_blank" rel="noopener noreferrer" id="source">{{ ic('ico-touchgal' if game else 'ico-external') }}{{ '获取壁纸' if f.kind=='wallpaper' else ('开始游戏' if game else '打开作品') }}</a>
                     {% elif f.image_url %}<a href="{{ f.image_url }}" target="_blank" rel="noopener noreferrer" id="source">{{ ic('ico-external') }}查看原图</a>{% endif %}
                     <a href="#comments">{{ ic('ico-chat') }}评论 <span data-total>{{ comments|length }}</span></a>
