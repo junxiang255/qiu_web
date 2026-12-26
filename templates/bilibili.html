@@ -36,6 +36,33 @@ label{display:block;margin:20px 0 8px}
 #pin{width:100%;border:1px solid #c1d8f5;background:#f7faff;color:#194369;text-align:center;font:bold 26px monospace;padding:11px;letter-spacing:10px;border-radius:14px}
 small{margin-top:14px}
 @media(max-width:680px){.pair{display:block}.steps{text-align:center}.steps ol{text-align:left;margin:15px auto;width:max-content;max-width:100%}.actions{margin:14px auto}.pair button{width:100%}main{margin:20px auto}section{padding:20px 6%}form{padding:20px 5%}.steps h2{font-size:19px}li{font-size:14px;margin:6px 0}}
+#hint{padding:12px;color:#456a92}
+#clock{font:600 15px monospace;color:#344d73}
+#clock.urgent{color:#bd2355}
+#renew{font-size:15px;padding:9px 14px;border-radius:12px}
+#renew:hover{background:#dfedff}
+.steps strong{overflow-wrap:anywhere}
+.steps li.active:before{background:#cf396e;color:white}
+.steps li.done:before{background:#dcf7ee;color:#097458;content:"✓"}
+#square.accepted{background:#effbf8;border-color:#d8f5ee}
+#square.accepted b{color:#097458}
+#square.accepted b:before{content:"✓";display:block;font:42px sans-serif}
+@media(max-width:680px){
+.pair{display:flex;flex-direction:column;gap:12px}
+.steps{display:contents}
+.steps h2,.steps>p,.steps ol,.steps .actions{width:100%;margin:0}
+.steps ol{width:fit-content}
+.steps .actions{display:contents}
+.direct{order:-4}
+.steps h2{order:-3}
+.steps>p:first-of-type{order:-2}
+.steps ol{order:2}
+.steps>p:has(#clock){order:-1}
+.scan .pin{margin-top:8px}
+#renew{width:auto;padding:6px 16px}
+.steps>p strong{overflow-wrap:anywhere}
+.scan .pin{margin-bottom:0}
+}
 </style></head>
 <body>
 <header><nav><a href="/"><img width="38" height="38" alt="" src="/static/img/qun_avatar.jpg">小秋の垃圾桶</a>{% if not phone %}<a href="/account">← 个人设置</a>{% endif %}</nav></header>
@@ -69,13 +96,13 @@ small{margin-top:14px}
 <div class="pair">
 <div class="scan">
 <div id="square"><img id="qr" alt="群站授权二维码" hidden><b id="hint">正在生成二维码…</b></div>
-<div class="pin">核对码 <b id="number">····</b></div>
+<div class="pin" hidden>核对码 <b id="number">····</b></div>
 </div>
 <div class="steps">
 <h2>扫码绑定</h2>
 <p>群站账号：<strong>{{ user.display_name }}</strong></p>
-<ol><li>用手机相机扫描二维码</li><li>输入核对码，在 B 站完成授权</li><li>回到这里确认 B 站昵称</li></ol>
-<p role="status" id="status">二维码 5 分钟内有效</p>
+<ol><li>用手机相机扫码</li><li>输入核对码，前往 B 站授权</li><li>回到这里核对昵称并确认</li></ol>
+<p><span role="status" id="status">准备扫码</span> <span id="clock"></span></p>
 <input type="hidden" name="ticket" id="ticket">
 <div class="actions">
 <button id="finish" formaction="/account/bilibili/confirm" hidden>确认绑定</button>
@@ -94,63 +121,6 @@ small{margin-top:14px}
 </article>
 </main>
 {% if bili_ready and not link and not phone %}
-<script>
-(() => {
-    const el = id => document.getElementById(id);
-    const endpoint = '/account/bilibili/qr';
-    const token = document.querySelector('input[name="_csrf"]').value;
-    let timer, deadline;
-    function stop(message) {
-        clearTimeout(timer);
-        el('qr').hidden = el('finish').hidden = true;
-        el('hint').hidden = el('renew').hidden = false;
-        el('number').textContent = '····';
-        el('hint').textContent = message;
-        el('status').textContent = '请刷新二维码后重试';
-    }
-    async function check() {
-        if (Date.now() >= deadline) return stop('二维码已过期');
-        if (!document.hidden) {
-            try {
-                const res = await fetch(endpoint + '?ticket=' + el('ticket').value, {cache:'no-store'});
-                const info = await res.json();
-                if (info.status === 'expired') return stop('二维码已失效');
-                if (info.status === 'ready') {
-                    el('finish').hidden = el('renew').hidden = el('hint').hidden = false;
-                    el('qr').hidden = document.querySelector('.direct').hidden = true;
-                    el('hint').textContent = '授权成功';
-                    el('number').textContent = '已核对';
-                    el('status').textContent = '请核对 B 站账号：' + info.nickname;
-                    timer = setTimeout(() => stop('授权已过期'), Math.max(0,deadline-Date.now()));
-                    return;
-                }
-                if (info.status === 'scanned') el('status').textContent = '已核对，等待手机授权…';
-            } catch { el('status').textContent = '正在重新连接…'; }
-        }
-        timer = setTimeout(check, 2400);
-    }
-    async function start() {
-        clearTimeout(timer);
-        el('finish').hidden = el('renew').hidden = el('qr').hidden = true;
-        el('hint').hidden = document.querySelector('.direct').hidden = false;
-        el('hint').textContent = '正在生成二维码…';
-        try {
-            const res = await fetch(endpoint, {method:'POST', headers:{'X-CSRF-Token':token}});
-            if (!res.ok) return stop(res.status === 429 ? '请稍后刷新' : '生成失败');
-            const info = await res.json();
-            el('qr').src = info.image;
-            el('qr').hidden = false;
-            el('hint').hidden = true;
-            el('number').textContent = info.pin;
-            el('ticket').value = info.ticket;
-            el('status').textContent = '二维码 5 分钟内有效';
-            deadline = Date.now()+300000;
-            timer = setTimeout(check, 2200);
-        } catch {stop('网络连接失败');}
-    }
-    el('renew').onclick = start;
-    start();
-})();
-</script>
+<script defer src="/static/js/bili-bind.js"></script>
 {% endif %}
 </body></html>
