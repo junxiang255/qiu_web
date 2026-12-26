@@ -115,7 +115,7 @@ input:focus,textarea:focus{outline:3px solid #ebf4ff;border-color:#4d9aff!import
 </dl>
 <a class="bili-entry" href="/account/bilibili">
 <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><rect x="2" y="7" width="24" height="18" rx="5"/><path d="M8 2l4 5m8-5-4 5M9 14v4m10-4v4"/></svg>
-<span><strong>哔哩哔哩</strong><em>{% if bili_link %}已绑定 · {{ bili_link.nickname }}{% elif bili_ready %}未绑定 · 去绑定{% else %}暂未开通{% endif %}</em></span>
+<span><strong>哔哩哔哩</strong><em>{% if bili_logged %}已登录 · 去管理{% else %}未登录 · 去扫码{% endif %}</em></span>
 <b aria-hidden="true">→</b>
 </a>
 </div></aside>
