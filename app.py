@@ -1328,7 +1328,9 @@ def register():
 @login_required
 def account():
     if request.method == "GET":
-        return render_template("account.html")
+        return render_template("account.html",
+                               bili_link=db.session.get(BiliLink, g.user.id),
+                               bili_ready=bool(bili.CLIENT and bili.SECRET))
 
     action = request.form.get("action")
 
@@ -2754,6 +2756,7 @@ def bili_back(message=None):
     return redirect("/account/bilibili", code=303)
 
 
+@app.get("/bili")
 @app.route("/account/bilibili", methods=["GET", "POST"])
 @login_required
 def bili_page():

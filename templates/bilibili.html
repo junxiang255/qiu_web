@@ -63,6 +63,16 @@ small{margin-top:14px}
 .steps>p strong{overflow-wrap:anywhere}
 .scan .pin{margin-bottom:0}
 }
+.identity{display:flex;align-items:center;gap:16px;min-width:0}
+.identity>div{min-width:0;overflow-wrap:anywhere}
+.identity svg{width:54px;padding:12px;flex:none;border-radius:16px;background:#fff1f6;color:#da4277}
+.identity h2{margin:0}
+.linked{display:inline-block;color:#067657;background:#e6f9f2;border-radius:12px;font-size:13px;padding:3px 12px;white-space:nowrap;margin-left:auto}
+.manage{margin-top:26px;border-top:1px solid #e1eaf8;padding:18px 0 6px}
+.manage summary{color:#b52b51;cursor:pointer;width:fit-content}
+.manage p{margin:12px 0;font-size:15px}
+.manage button{padding:9px 18px;font-size:15px;background:#b52b51}
+@media(max-width:460px){.identity{gap:9px}.identity svg{width:40px;padding:8px}.identity p{font-size:13px}.identity h2{font-size:18px}}
 </style></head>
 <body>
 <header><nav><a href="/"><img width="38" height="38" alt="" src="/static/img/qun_avatar.jpg">小秋の垃圾桶</a>{% if not phone %}<a href="/account">← 个人设置</a>{% endif %}</nav></header>
@@ -75,7 +85,7 @@ small{margin-top:14px}
 <p>{{ '仅确认你本人发起的请求' if phone else '管理你的哔哩哔哩账号关联' if link else '仅关联账号，不改变群站登录方式' }}</p>
 <img src="/static/img/wuxue-run.webp" alt="">
 </section>
-<form method="post">
+<form method="post"{% if not phone %} action="/account/bilibili"{% endif %}>
 <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
 {% if phone %}
 {% if result %}
@@ -88,10 +98,13 @@ small{margin-top:14px}
 <div class="actions"><button>确认并前往哔哩哔哩授权 ↗</button></div>
 {% endif %}
 {% elif link %}
-<h2>{{ link.nickname }}</h2>
-<p>已绑定到群站账号「{{ user.display_name }}」。解绑不会影响你的群站账号。</p>
-<div class="actions"><a href="/">返回首页</a> · <a href="/account">个人设置</a></div>
-<details><summary>解除绑定</summary><button name="action" value="unlink">确认解除绑定</button></details>
+<div class="identity">
+<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><rect x="2" y="7" width="24" height="18" rx="5"/><path d="M8 2l4 5m8-5-4 5M9 14v4m10-4v4"/></svg>
+<div><h2>{{ link.nickname }}</h2><p>群站账号：{{ user.display_name }}</p></div><span class="linked">已绑定</span>
+</div>
+<details class="manage"><summary>解除绑定</summary>
+<p>确认解除「{{ link.nickname }}」与当前群站账号的关联吗？解绑不会注销账号，也不会改变群站登录方式。</p>
+<button name="action" value="unlink">确认解除绑定</button></details>
 {% elif bili_ready %}
 <div class="pair">
 <div class="scan">
@@ -112,9 +125,9 @@ small{margin-top:14px}
 </div>
 </div>
 {% else %}
-<h2>扫码绑定</h2>
-<p>群站尚未开通哔哩哔哩绑定，请稍后再来。</p>
-<div class="actions"><button disabled>暂未开通</button></div>
+<h2>绑定功能暂未开通</h2>
+<p>开通后，你可以用手机扫码，或在当前设备上前往哔哩哔哩授权。</p>
+<div class="actions"><a href="/account">返回个人设置 →</a></div>
 {% endif %}
 <small>群站只保存账号关联标识和 B 站昵称，不保存 B 站密码、登录 Cookie 或授权令牌。</small>
 </form>
